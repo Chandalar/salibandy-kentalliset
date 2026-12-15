@@ -2,7 +2,7 @@
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Kentälliset Simple – Nopea kokoonpano & Live</title>
     
     <!-- Web App & PWA Settings -->
@@ -10,7 +10,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0b1120">
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.svg">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="simple.css?v=82.0">
+    <link rel="stylesheet" href="simple.css?v=84.0">
 
     <script>
     (function() {
@@ -54,12 +55,24 @@
     <div class="event-bar">
         <div class="event-row">
             <select class="event-select" id="simple-event-select"></select>
+            <button class="btn-header btn-undo-lineup" id="btn-simple-undo" disabled title="Kumoa viimeisin kentällismuutos (Ctrl+Z)">↩️ Kumoa</button>
             <button class="btn-header highlight" id="btn-open-lineup-copy-modal" title="Kopioi tai tallenna kentälliset">📋 Kopioi</button>
             <button class="btn-header" id="btn-open-sync-modal" title="Hae tapahtumat verkosta (Nimenhuuto / myClub)">🔄 Hae</button>
             <button class="btn-header" id="btn-open-sync-settings" title="Aseta Nimenhuuto/myClub -osoite">⚙️</button>
         </div>
         <div class="stats-bar" id="simple-stats-bar">
             <!-- Dynamic attendance stat chips -->
+        </div>
+    </div>
+
+    <!-- OUT-PLAYER CONFLICT ALERT BANNER (v84.0) -->
+    <div id="simple-out-alert-banner" class="out-alert-banner" style="display: none;">
+        <div class="out-alert-content">
+            <div class="out-alert-text" id="simple-out-alert-text">⚠️ Kentällisessä on POISSA-pelaajia!</div>
+            <div class="out-alert-actions">
+                <button type="button" class="btn-banner-action primary" id="btn-simple-auto-replace-out">🔄 Vaihda vapaa IN tilalle</button>
+                <button type="button" class="btn-banner-action danger" id="btn-simple-clear-out">🗑️ Poista OUT</button>
+            </div>
         </div>
     </div>
 
@@ -143,9 +156,16 @@
                 <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 6px;">
                     Hae ottelut, treenit ja ilmoittautuneet pelaajat Nimenhuudosta tai myClubista:
                 </p>
-                <div style="display: flex; gap: 6px; margin-bottom: 12px;">
-                    <input type="url" id="input-sync-url" class="team-select" style="flex: 1; max-width: none; font-size: 0.88rem;" placeholder="https://sekta.nimenhuuto.com/events">
+                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+                    <input type="url" id="input-sync-url" class="team-select" style="flex: 1; max-width: none; font-size: 0.88rem;" placeholder="https://joukkue.nimenhuuto.com/events">
                     <button class="btn-header highlight" id="btn-do-fetch-events" style="padding: 10px 16px; font-size: 0.88rem;">🔄 Hae</button>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label for="input-custom-cors-proxy" style="display: block; font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 4px;">⚡ Oma CORS-välityspalvelin (valinnainen Cloudflare Worker -osoite):</label>
+                    <div style="display: flex; gap: 6px;">
+                        <input type="url" id="input-custom-cors-proxy" class="team-select" style="flex: 1; max-width: none; font-size: 0.78rem;" placeholder="https://oma-proxy.workers.dev/?url=">
+                        <button type="button" class="btn-header" id="btn-save-cors-proxy" style="padding: 6px 10px; font-size: 0.76rem;">Tallenna</button>
+                    </div>
                 </div>
                 
                 <div style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 8px;">
@@ -319,9 +339,10 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <!-- Firebase Config & Simple Engine (v82.0) -->
-    <script src="firebase-config.js?v=82.0"></script>
-    <script src="simple.js?v=82.0"></script>
+    <!-- Shared Core, Firebase Config & Simple Engine (v84.0) -->
+    <script src="shared-core.js?v=84.0"></script>
+    <script src="firebase-config.js?v=84.0"></script>
+    <script src="simple.js?v=84.0"></script>
 
     <!-- Service Worker Registration for Instant Updates -->
     <script>

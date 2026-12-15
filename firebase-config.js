@@ -155,8 +155,11 @@ window.SalibandyFirebase = (function() {
                 const result = await auth.signInWithPopup(provider);
                 return result.user;
             } catch (error) {
+                if (error.code === 'auth/popup-closed-by-user') {
+                    return null; // User intentionally dismissed the login popup
+                }
                 console.warn('[Firebase] Popup login failed, trying redirect:', error);
-                if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request' || error.code === 'auth/popup-closed-by-user') {
+                if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request' || error.code === 'auth/operation-not-supported-in-this-environment') {
                     await auth.signInWithRedirect(provider);
                     return null; // Will redirect
                 }
@@ -168,9 +171,15 @@ window.SalibandyFirebase = (function() {
                 const result = await auth.signInWithPopup(provider);
                 return result.user;
             } catch (err) {
-                console.log('[Firebase] Mobile popup blocked, redirecting to Google auth...');
-                await auth.signInWithRedirect(provider);
-                return null; // Will redirect
+                if (err.code === 'auth/popup-closed-by-user') {
+                    return null; // User intentionally dismissed the login popup
+                }
+                if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request' || err.code === 'auth/operation-not-supported-in-this-environment') {
+                    console.log('[Firebase] Mobile popup blocked, redirecting to Google auth...');
+                    await auth.signInWithRedirect(provider);
+                    return null; // Will redirect
+                }
+                throw err;
             }
         }
     }

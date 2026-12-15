@@ -327,70 +327,86 @@
     }
 
     // Normalize team name/ID to canonical key to prevent duplicates
-    function isLocalDraftTeam(team) {
-        if (!team) return false;
-        if (team.isLocalDraft === true) return true;
-        if (String(team.id || '').startsWith('local_')) return true;
-        const nameLow = (team.name || '').toLowerCase();
-        if (nameLow.includes('luonnos') || nameLow.includes('lokaali') || nameLow.includes('oma kopio')) return true;
-        return false;
+    const Core = (typeof window !== 'undefined' && window.SalibandyCore) ? window.SalibandyCore : null;
+    const appUndoManager = Core ? Core.createUndoManager(10) : { push(){}, undo(){ return null; }, canUndo(){ return false; }, count(){ return 0; }, clear(){} };
+
+    function updateAppUndoUI() {
+        const btn = document.getElementById('btn-live-undo');
+        if (!btn) return;
+        const cnt = appUndoManager.count();
+        btn.disabled = cnt === 0;
+        btn.textContent = cnt > 0 ? `↩️ Kumoa (${cnt})` : '↩️ Kumoa';
     }
 
-    // Normalize team name/ID to canonical key to prevent duplicates
+    function pushLineupUndoSnapshot() {
+        if (!currentTeamId) return;
+        appUndoManager.push({
+            teamId: currentTeamId,
+            eventId: activeEventId,
+            lineups: JSON.parse(JSON.stringify(lineups || {})),
+            reserves: JSON.parse(JSON.stringify(lineupReserves || {}))
+        });
+        updateAppUndoUI();
+    }
+
+    function performLineupUndo() {
+        const snap = appUndoManager.undo();
+        updateAppUndoUI();
+        if (!snap) {
+            showToast('Ei kumottavia muutoksia.');
+            return;
+        }
+        if (snap.teamId && snap.teamId !== currentTeamId) {
+            showToast('Kumoa koski toista joukkuetta – tyhjennetty.');
+            appUndoManager.clear();
+            updateAppUndoUI();
+            return;
+        }
+        lineups = snap.lineups || {};
+        lineupReserves = snap.reserves || {};
+        saveState(true);
+        renderRoster();
+        if (activeLineupKey === 'live') {
+            renderLiveView();
+        } else {
+            renderActiveLineupSlots();
+            renderCourtBoards();
+        }
+        showToast('↩️ Viimeisin muutos kumottu!');
+    }
+
+    function isLocalDraftTeam(team) {
+        return Core ? Core.isLocalDraftTeam(team) : !!(team && (team.isLocalDraft === true || String(team.id || '').startsWith('local_')));
+    }
+
     function normalizeTeamKey(nameOrId, teamObj) {
-        if (teamObj && isLocalDraftTeam(teamObj)) {
-            return 'local_' + teamObj.id;
-        }
-        if (!nameOrId) return '';
-        const s = String(nameOrId).trim().toLowerCase().replace(/^🤝\s*/, '').trim();
-        if (s.includes('luonnos') || s.includes('lokaali') || s.includes('oma kopio') || s.startsWith('local_')) {
-            return 'local_' + s;
-        }
-        if (s === 'team_sekta' || s === 'default_team' || s === 'st_team_sekta' || s === 'shared_st_team_sekta' || s === 'sekta' || s.startsWith('sekta ') || s.includes('sekta')) {
-            return 'sekta';
-        }
-        if (s === 'team_akatemia' || s === 'team_fbc_akatemia' || s === 'team_1786787084772' || s === 'st_team_akatemia' || s === 'shared_st_team_akatemia' || s === 'akatemia' || s.includes('akatemia')) {
-            return 'akatemia';
-        }
-        if (s === 'team_edustus' || s === 'st_team_edustus' || s.includes('edustus')) {
-            return 'edustus';
-        }
-        if (s === 'team_junnut' || s === 'st_team_junnut' || s.includes('junnut') || s.includes('juniorit')) {
-            return 'junnut';
-        }
-        return '';
+        return Core ? Core.normalizeTeamKey(nameOrId, teamObj) : '';
     }
 
     function getTeamCanonicalKey(t) {
-        if (!t) return '';
-        if (isLocalDraftTeam(t)) return 'local_' + (t.id || 'draft');
-        const byId = normalizeTeamKey(t.id, t);
-        if (byId) return byId;
-        const byName = normalizeTeamKey(t.name, t);
-        if (byName) return byName;
-        const byShare = normalizeTeamKey(t.shareId, t);
-        if (byShare) return byShare;
-        return String(t.id || t.name || '').replace(/[^a-z0-9_]/gi, '');
+        return Core ? Core.getTeamCanonicalKey(t) : String(t?.id || t?.name || '');
     }
 
     function getJoinedShareIds() {
-        try {
-            const raw = localStorage.getItem('salibandy_joined_share_ids');
-            return raw ? JSON.parse(raw) : [];
-        } catch(e) {
-            return [];
-        }
+        return Core ? Core.getJoinedShareIds() : [];
     }
 
     function addJoinedShareId(shareId) {
-        if (!shareId) return;
-        try {
-            const list = getJoinedShareIds();
-            if (!list.includes(shareId)) {
-                list.push(shareId);
-                localStorage.setItem('salibandy_joined_share_ids', JSON.stringify(list));
-            }
-        } catch(e) {}
+        if (Core) Core.addJoinedShareId(shareId);
+    }
+
+    function removeJoinedShareId(shareId) {
+        if (Core) Core.removeJoinedShareId(shareId);
+    }
+
+    function unmarkDeletedShareTeam(shareId, teamId) {
+        if (!Array.isArray(deletedTeamIds)) deletedTeamIds = [];
+        const idsToClear = [shareId, shareId ? ('shared_' + shareId) : null, teamId].filter(Boolean);
+        const before = deletedTeamIds.length;
+        deletedTeamIds = deletedTeamIds.filter(id => !idsToClear.includes(id));
+        if (deletedTeamIds.length !== before) {
+            try { localStorage.setItem('salibandy_deleted_team_ids', JSON.stringify(deletedTeamIds)); } catch(e) {}
+        }
     }
 
     function hasUserAddedPlayers(teamId) {
@@ -417,32 +433,7 @@
     }
 
     function filterPermittedTeams(teamsList, urlShareId) {
-        if (!Array.isArray(teamsList)) return [];
-        const joinedShareIds = getJoinedShareIds();
-        if (urlShareId) addJoinedShareId(urlShareId);
-
-        return teamsList.filter(t => {
-            if (!t || !t.id) return false;
-            const deletedIds = Array.isArray(deletedTeamIds) ? deletedTeamIds : [];
-            if (deletedIds.includes(t.id)) return false;
-
-            // 1. Has link (URL or joined in past)
-            if (urlShareId && (t.shareId === urlShareId || t.id === 'shared_' + urlShareId)) return true;
-            if (t.shareId && joinedShareIds.includes(t.shareId)) return true;
-            if (t.isJoinedViaLink === true) return true;
-
-            // 2. User created
-            if (t.isUserCreated === true) return true;
-            if (String(t.id).startsWith('local_')) return true;
-            const legacyDefaultIds = ['team_sekta', 'default_team', 'team_akatemia', 'team_edustus', 'team_junnut'];
-            if (!legacyDefaultIds.includes(t.id) && !t.shareId) return true; // custom local team
-
-            // 3. User added players
-            if (hasUserAddedPlayers(t.id)) return true;
-
-            // Otherwise, it was an uninvited legacy default team with no link and no user players
-            return false;
-        });
+        return Core ? Core.filterPermittedTeams(teamsList, urlShareId, deletedTeamIds) : (Array.isArray(teamsList) ? teamsList : []);
     }
 
     // Deduplicate and merge teams into canonical representations
@@ -566,6 +557,9 @@
 
     const initialParams = (typeof window !== 'undefined' && window.location && window.location.search) ? new URLSearchParams(window.location.search) : null;
     const initialUrlTeamShare = initialParams ? initialParams.get('teamShare') : null;
+    if (initialUrlTeamShare) {
+        unmarkDeletedShareTeam(initialUrlTeamShare);
+    }
 
     let rawTeams = loadFromStorage('salibandy_teams_v1', DEFAULT_TEAMS);
     let permittedTeams = filterPermittedTeams(rawTeams, initialUrlTeamShare);
@@ -855,7 +849,13 @@
                 opponents: (tId === currentTeamId) ? lineupOpponents : loadFromStorage(`salibandy_opponents_${tId}`, {}),
                 extraPlayers: (tId === currentTeamId) ? lineupExtraPlayers : loadFromStorage(`salibandy_extra_players_${tId}`, {}),
                 textNotes: (tId === currentTeamId) ? lineupTextNotes : loadFromStorage(`salibandy_text_notes_${tId}`, {}),
-                pages: (tId === currentTeamId) ? lineupPages : loadFromStorage(`salibandy_pages_${tId}`, {})
+                gridPaper: (tId === currentTeamId) ? lineupGridPaper : loadFromStorage(`salibandy_grid_paper_${tId}`, {}),
+                pages: (tId === currentTeamId) ? lineupPages : loadFromStorage(`salibandy_pages_${tId}`, {}),
+                events: (tId === currentTeamId) ? teamEvents : loadFromStorage(`salibandy_events_${tId}`, []),
+                defaultLineups: loadFromStorage(`salibandy_default_lineups_${tId}`, null),
+                defaultReserves: loadFromStorage(`salibandy_default_reserves_${tId}`, null),
+                eventLineups: loadFromStorage(`salibandy_event_lineups_${tId}`, null),
+                eventReserves: loadFromStorage(`salibandy_event_reserves_${tId}`, null)
             };
         });
 
@@ -884,9 +884,13 @@
                     return;
                 }
 
-                if (confirm(`Palautetaanko varmuuskopio (${data.teams.length} joukkuetta)? Nykyiset tiedot korvataan.`)) {
-                    teams = data.teams;
-                    currentTeamId = data.currentTeamId || teams[0].id;
+                (async () => {
+                const ok = Core ? await Core.showAppConfirm({ title: 'Palauta varmuuskopio', message: `Palautetaanko varmuuskopio (${data.teams.length} joukkuetta)? Nykyiset tiedot korvataan.`, confirmText: 'Palauta', danger: true }) : confirm(`Palautetaanko varmuuskopio (${data.teams.length} joukkuetta)? Nykyiset tiedot korvataan.`);
+                if (ok) {
+                    teams = data.teams.map(t => t ? { ...t, isUserCreated: true } : t).filter(Boolean);
+                    currentTeamId = (data.currentTeamId && teams.some(t => t.id === data.currentTeamId))
+                        ? data.currentTeamId
+                        : (teams[0] ? teams[0].id : null);
                     if (data.theme) appTheme = data.theme;
                     if (data.courtColor) courtColor = data.courtColor;
                     if (data.labelMode) labelMode = data.labelMode;
@@ -911,15 +915,30 @@
                             if (tObj.opponents) localStorage.setItem(`salibandy_opponents_${tId}`, JSON.stringify(tObj.opponents));
                             if (tObj.extraPlayers) localStorage.setItem(`salibandy_extra_players_${tId}`, JSON.stringify(tObj.extraPlayers));
                             if (tObj.textNotes) localStorage.setItem(`salibandy_text_notes_${tId}`, JSON.stringify(tObj.textNotes));
+                            if (tObj.gridPaper) localStorage.setItem(`salibandy_grid_paper_${tId}`, JSON.stringify(tObj.gridPaper));
                             if (tObj.pages) localStorage.setItem(`salibandy_pages_${tId}`, JSON.stringify(tObj.pages));
+                            if (tObj.events) localStorage.setItem(`salibandy_events_${tId}`, JSON.stringify(tObj.events));
+                            if (tObj.defaultLineups) localStorage.setItem(`salibandy_default_lineups_${tId}`, JSON.stringify(tObj.defaultLineups));
+                            if (tObj.defaultReserves) localStorage.setItem(`salibandy_default_reserves_${tId}`, JSON.stringify(tObj.defaultReserves));
+                            if (tObj.eventLineups) localStorage.setItem(`salibandy_event_lineups_${tId}`, JSON.stringify(tObj.eventLineups));
+                            if (tObj.eventReserves) localStorage.setItem(`salibandy_event_reserves_${tId}`, JSON.stringify(tObj.eventReserves));
                         });
                     }
 
                     applyThemeAndSettings();
-                    switchTeam(currentTeamId);
+                    if (currentTeamId) {
+                        switchTeam(currentTeamId);
+                    } else {
+                        renderTeamDropdown();
+                        renderTabs();
+                        renderRoster();
+                        renderActiveLineupSlots();
+                        renderCourtBoards();
+                    }
                     closeModal();
                     showToast('Varmuuskopio palautettu onnistuneesti! 🎉');
                 }
+                })();
             } catch (err) {
                 console.error('Backup restore error:', err);
                 alert('Virhe varmuuskopion lukemisessa: ' + err.message);
@@ -946,8 +965,17 @@
             return;
         }
         const shareId = getShareIdForCurrentTeam();
+        if (!curTeam.editKey && Core) {
+            curTeam.editKey = Core.generateEditKey();
+        }
+        if (currentUser && currentUser.uid && !curTeam.ownerUid && !curTeam.isJoinedViaLink) {
+            curTeam.ownerUid = currentUser.uid;
+        }
+        currentSharedTeamId = shareId;
+        curTeam.isLocalDraft = false;
         curTeam.isShared = true;
         curTeam.cloudSynced = true;
+        unmarkDeletedShareTeam(shareId, curTeam.id);
         addJoinedShareId(shareId);
         saveTeamsToStorage();
         renderTeamDropdown();
@@ -959,7 +987,8 @@
         if (teamLabel) teamLabel.textContent = teamName;
 
         const baseUrl = (typeof window !== 'undefined') ? `${window.location.origin}${window.location.pathname.replace(/[^\/]*$/, '')}` : 'https://kokoonpano.web.app/';
-        const coachUrl = `${baseUrl}simple.html?teamShare=${shareId}&role=coach`;
+        const keyParam = curTeam.editKey ? `&key=${encodeURIComponent(curTeam.editKey)}` : '';
+        const coachUrl = `${baseUrl}simple.html?teamShare=${shareId}&role=coach${keyParam}`;
         const viewerUrl = `${baseUrl}simple.html?teamShare=${shareId}&role=viewer`;
 
         const coachInput = document.getElementById('share-link-coach');
@@ -1034,6 +1063,8 @@
 
             const payload = {
                 shareId: shareId,
+                ...(teamObj && teamObj.editKey ? { editKey: teamObj.editKey } : {}),
+                ...(teamObj && teamObj.ownerUid ? { ownerUid: teamObj.ownerUid } : {}),
                 teamId: currentTeamId,
                 teamName: cleanTeamName,
                 teamMeta: teamMeta,
@@ -1044,7 +1075,7 @@
                 lineupConfigs: lineupConfigs,
                 lineups: lineups,
                 reserves: lineupReserves,
-                drawings: sanitizeDrawings({ [currentTeamId]: lineupDrawings })[currentTeamId] || lineupDrawings,
+                drawings: sanitizeDrawings(lineupDrawings),
                 positions: lineupCourtPositions,
                 balls: lineupBalls,
                 cones: lineupCones,
@@ -1054,6 +1085,10 @@
                 gridPaper: lineupGridPaper,
                 pages: lineupPages,
                 events: teamEvents,
+                defaultLineups: loadFromStorage(`salibandy_default_lineups_${currentTeamId}`, null),
+                defaultReserves: loadFromStorage(`salibandy_default_reserves_${currentTeamId}`, null),
+                eventLineups: loadFromStorage(`salibandy_event_lineups_${currentTeamId}`, {}),
+                eventReserves: loadFromStorage(`salibandy_event_reserves_${currentTeamId}`, {}),
                 deletedPlayerIds: getDeletedPlayerIds(currentTeamId)
             };
 
@@ -1074,6 +1109,8 @@
                 gridPaper: lineupGridPaper,
                 pages: lineupPages,
                 events: teamEvents,
+                defaultLineups: payload.defaultLineups,
+                eventLineups: payload.eventLineups,
                 deletedPlayerIds: payload.deletedPlayerIds
             };
             const compStr = JSON.stringify(comparable);
@@ -1088,6 +1125,7 @@
             db.collection('shared_teams').doc(shareId).set(safePayload, { merge: true }).then(() => {
                 console.log(`[Advanced] Shared team '${cleanTeamName}' synced to cloud (${shareId})`);
             }).catch(err => {
+                lastPushedSharedPayloadMap.delete(shareId);
                 console.warn('Share Firestore write warning:', err);
                 if (err && (err.code === 'resource-exhausted' || (err.message && err.message.includes('Quota exceeded')))) {
                     showToast('⚠️ Firestore-päiväkiintiö täynnä (Quota exceeded)! Vaihda Firebase Blaze-sopimukseen tai odota nollaantumista.');
@@ -1107,16 +1145,17 @@
         const params = (window.location && window.location.search) ? new URLSearchParams(window.location.search) : null;
         const teamShareId = params ? params.get('teamShare') : null;
         const role = params ? (params.get('role') || 'coach') : 'coach';
+        const urlEditKey = params ? (params.get('key') || '') : '';
 
         if (teamShareId) {
             currentSharedTeamId = teamShareId;
+            unmarkDeletedShareTeam(teamShareId);
             addJoinedShareId(teamShareId);
             isViewerMode = (role === 'viewer');
 
             if (isViewerMode) {
-                const banner = document.getElementById('viewer-mode-banner');
-                if (banner) banner.style.display = 'block';
                 document.body.classList.add('viewer-mode');
+                showToast('👁️ Katselutila (vain lukuoikeus)');
             }
 
             const normKey = normalizeTeamKey(teamShareId);
@@ -1127,11 +1166,13 @@
                 matchedTeam.cloudSynced = true;
                 matchedTeam.isJoinedViaLink = true;
                 matchedTeam.shareId = teamShareId;
+                if (!isViewerMode && urlEditKey) matchedTeam.editKey = urlEditKey;
             } else {
                 matchedTeam = {
                     id: (normKey === 'sekta') ? 'team_sekta' : ((normKey === 'akatemia') ? 'team_akatemia' : ('shared_' + teamShareId)),
                     name: 'Jaettu joukkue',
                     shareId: teamShareId,
+                    ...(!isViewerMode && urlEditKey ? { editKey: urlEditKey } : {}),
                     isShared: true,
                     cloudSynced: true,
                     isJoinedViaLink: true
@@ -1321,6 +1362,22 @@
             if (data.gridPaper) lineupGridPaper = data.gridPaper;
             if (data.pages) lineupPages = data.pages;
             if (data.events) teamEvents = data.events;
+            if (data.defaultLineups && currentTeamId) {
+                try { localStorage.setItem(`salibandy_default_lineups_${currentTeamId}`, JSON.stringify(data.defaultLineups)); } catch(e) {}
+                if (activeEventId === '__default__') lineups = data.defaultLineups;
+            }
+            if (data.defaultReserves && currentTeamId) {
+                try { localStorage.setItem(`salibandy_default_reserves_${currentTeamId}`, JSON.stringify(data.defaultReserves)); } catch(e) {}
+            }
+            if (data.eventLineups && currentTeamId) {
+                try { localStorage.setItem(`salibandy_event_lineups_${currentTeamId}`, JSON.stringify(data.eventLineups)); } catch(e) {}
+                if (activeEventId && activeEventId !== '__default__' && data.eventLineups[activeEventId]) {
+                    lineups = data.eventLineups[activeEventId];
+                }
+            }
+            if (data.eventReserves && currentTeamId) {
+                try { localStorage.setItem(`salibandy_event_reserves_${currentTeamId}`, JSON.stringify(data.eventReserves)); } catch(e) {}
+            }
 
             // Cache normalized incoming payload so local client doesn't bounce it back
             const incomingComp = {
@@ -1640,7 +1697,7 @@
                 <span class="mobile-action-icon">🏑</span> Luo uusi joukkue
             </button>
             <div style="padding: 12px 0; text-align: center; opacity: 0.5; font-size: 0.72rem; font-family: var(--font-heading);">
-                Kentälliset v40.0 – PWA Offline Ready 🏑
+                Kentälliset v83.0 – PWA Offline Ready 🏑
             </div>
         `;
         workspace.appendChild(morePanel);
@@ -1653,8 +1710,7 @@
             if (action === 'force-refresh') {
                 forceAppRefreshAndSync();
             } else if (action === 'sync-cloud') {
-                if (typeof triggerFullCloudSync === 'function') triggerFullCloudSync();
-                else showToast('Synkronoidaan pilveen... ☁️');
+                forceCloudSync();
             } else if (action === 'open-settings-modal') {
                 document.getElementById('settings-modal')?.classList.add('active');
             } else if (action === 'open-auth-modal') {
@@ -1662,7 +1718,7 @@
             } else if (action === 'user-logout') {
                 handleLogout();
             } else if (action === 'open-share-modal') {
-                document.getElementById('share-modal')?.classList.add('active');
+                openShareModal();
             } else if (action === 'add-player') {
                 document.getElementById('btn-add-player')?.click();
             } else if (action === 'export-text') {
@@ -1889,10 +1945,7 @@
             }
         }
 
-        const altBadge = document.getElementById('cloudSyncBadge');
-        if (altBadge) {
-            altBadge.className = isCloudActive ? 'cloud-sync-badge' : 'cloud-sync-badge is-offline';
-        }
+
     }
 
     function handleLogout() {
@@ -1930,6 +1983,10 @@
         const gridPaperMap = {};
         const pagesMap = {};
         const eventsMap = {};
+        const defaultLineupsMap = {};
+        const defaultReservesMap = {};
+        const eventLineupsMap = {};
+        const eventReservesMap = {};
 
         teams.forEach(t => {
             if (!t || !t.id || deletedTeamIds.includes(t.id)) return;
@@ -1948,6 +2005,10 @@
             gridPaperMap[tId] = (tId === currentTeamId) ? lineupGridPaper : loadFromStorage(`salibandy_grid_paper_${tId}`, {});
             pagesMap[tId] = (tId === currentTeamId) ? lineupPages : loadFromStorage(`salibandy_pages_${tId}`, {});
             eventsMap[tId] = (tId === currentTeamId) ? teamEvents : loadFromStorage(`salibandy_events_${tId}`, []);
+            defaultLineupsMap[tId] = loadFromStorage(`salibandy_default_lineups_${tId}`, {});
+            defaultReservesMap[tId] = loadFromStorage(`salibandy_default_reserves_${tId}`, {});
+            eventLineupsMap[tId] = loadFromStorage(`salibandy_event_lineups_${tId}`, {});
+            eventReservesMap[tId] = loadFromStorage(`salibandy_event_reserves_${tId}`, {});
         });
 
         const serverTs = (typeof window !== 'undefined' && window.firebase && window.firebase.firestore && window.firebase.firestore.FieldValue)
@@ -1974,7 +2035,11 @@
             textNotes: textNotesMap,
             gridPaper: gridPaperMap,
             pages: pagesMap,
-            events: eventsMap
+            events: eventsMap,
+            defaultLineups: defaultLineupsMap,
+            defaultReserves: defaultReservesMap,
+            eventLineups: eventLineupsMap,
+            eventReserves: eventReservesMap
         };
         const safePayload = JSON.parse(JSON.stringify(payload, (k, v) => (v === undefined ? null : v)));
         safePayload.updatedAt = serverTs;
@@ -1997,7 +2062,7 @@
             totalPlayersCount += r.length;
         });
 
-        db.collection('users').doc(currentUser.uid).set(payload)
+        (Core ? Core.writeUserCloudWithSubcollections(db, currentUser.uid, payload) : db.collection('users').doc(currentUser.uid).set(payload))
             .then(() => {
                 updateCloudSyncBadge(true);
                 showToast(`🎉 Kaikki ${teams.length} joukkuetta, ${totalPlayersCount} pelaajaa ja kentälliset tallennettu pilveen!`);
@@ -2017,7 +2082,7 @@
 
         if (unsubscribeFirestore) unsubscribeFirestore();
 
-        unsubscribeFirestore = userRef.onSnapshot({ includeMetadataChanges: true }, (doc) => {
+        unsubscribeFirestore = userRef.onSnapshot({ includeMetadataChanges: true }, async (doc) => {
             // Ignore uncommitted local writes
             if (doc.metadata && doc.metadata.hasPendingWrites) {
                 return;
@@ -2039,8 +2104,11 @@
                 return;
             }
 
-            const cloudData = doc.data();
+            let cloudData = doc.data();
             if (!cloudData) return;
+            if (Core && (cloudData.usesTeamSubcollection || cloudData.rootStrippedForSize)) {
+                cloudData = await Core.mergeTeamSubcollectionsIntoCloudData(db, user.uid, cloudData);
+            }
 
             // If this snapshot was created by OUR OWN client instance, NEVER reload the DOM!
             if (cloudData._lastModifiedBy === clientInstanceId) {
@@ -2177,8 +2245,8 @@
                         localStorage.removeItem(`salibandy_drawings_${tId}`);
                         return;
                     }
-                    const sanitized = sanitizeDrawings({ [tId]: cloudData.drawings[tId] });
-                    localStorage.setItem(`salibandy_drawings_${tId}`, JSON.stringify(sanitized[tId]));
+                    const sanitized = sanitizeDrawings(cloudData.drawings[tId]);
+                    localStorage.setItem(`salibandy_drawings_${tId}`, JSON.stringify(sanitized));
                 });
             }
             if (cloudData.positions) {
@@ -2244,6 +2312,15 @@
                     localStorage.setItem(`salibandy_pages_${tId}`, JSON.stringify(cloudData.pages[tId]));
                 });
             }
+            if (cloudData.gridPaper) {
+                Object.keys(cloudData.gridPaper).forEach(tId => {
+                    if (deletedTeamIds.includes(tId)) {
+                        localStorage.removeItem(`salibandy_grid_paper_${tId}`);
+                        return;
+                    }
+                    localStorage.setItem(`salibandy_grid_paper_${tId}`, JSON.stringify(cloudData.gridPaper[tId]));
+                });
+            }
             if (cloudData.events) {
                 Object.keys(cloudData.events).forEach(tId => {
                     if (deletedTeamIds.includes(tId)) {
@@ -2251,6 +2328,46 @@
                         return;
                     }
                     localStorage.setItem(`salibandy_events_${tId}`, JSON.stringify(cloudData.events[tId]));
+                });
+            }
+            if (cloudData.defaultLineups) {
+                Object.keys(cloudData.defaultLineups).forEach(tId => {
+                    if (deletedTeamIds.includes(tId)) {
+                        localStorage.removeItem(`salibandy_default_lineups_${tId}`);
+                        return;
+                    }
+                    if (tId === currentTeamId && isCurShared) return;
+                    localStorage.setItem(`salibandy_default_lineups_${tId}`, JSON.stringify(cloudData.defaultLineups[tId]));
+                });
+            }
+            if (cloudData.defaultReserves) {
+                Object.keys(cloudData.defaultReserves).forEach(tId => {
+                    if (deletedTeamIds.includes(tId)) {
+                        localStorage.removeItem(`salibandy_default_reserves_${tId}`);
+                        return;
+                    }
+                    if (tId === currentTeamId && isCurShared) return;
+                    localStorage.setItem(`salibandy_default_reserves_${tId}`, JSON.stringify(cloudData.defaultReserves[tId]));
+                });
+            }
+            if (cloudData.eventLineups) {
+                Object.keys(cloudData.eventLineups).forEach(tId => {
+                    if (deletedTeamIds.includes(tId)) {
+                        localStorage.removeItem(`salibandy_event_lineups_${tId}`);
+                        return;
+                    }
+                    if (tId === currentTeamId && isCurShared) return;
+                    localStorage.setItem(`salibandy_event_lineups_${tId}`, JSON.stringify(cloudData.eventLineups[tId]));
+                });
+            }
+            if (cloudData.eventReserves) {
+                Object.keys(cloudData.eventReserves).forEach(tId => {
+                    if (deletedTeamIds.includes(tId)) {
+                        localStorage.removeItem(`salibandy_event_reserves_${tId}`);
+                        return;
+                    }
+                    if (tId === currentTeamId && isCurShared) return;
+                    localStorage.setItem(`salibandy_event_reserves_${tId}`, JSON.stringify(cloudData.eventReserves[tId]));
                 });
             }
 
@@ -2379,6 +2496,7 @@
                 emptyLineups[c.id] = createEmptyLineupSlots();
             });
         }
+        return emptyLineups;
     }
 
     function loadLineupConfigs(teamId) {
@@ -2530,7 +2648,7 @@
                 const db = window.SalibandyFirebase.getDb();
                 const payload = buildFullCloudPayload();
                 lastLoadedCloudPayloadString = JSON.stringify(payload);
-                db.collection('users').doc(currentUser.uid).set(payload, { merge: true })
+                (Core ? Core.writeUserCloudWithSubcollections(db, currentUser.uid, payload) : db.collection('users').doc(currentUser.uid).set(payload, { merge: true }))
                     .then(() => {
                         updateCloudSyncBadge(true);
                     })
@@ -2568,13 +2686,16 @@
         return found ? found.name : 'Kentällinen';
     }
 
+    let toastHideTimer = null;
     function showToast(message) {
         const toastEl = document.getElementById('toast');
         if (!toastEl) return;
         toastEl.textContent = message;
         toastEl.classList.add('show');
-        setTimeout(() => {
+        if (toastHideTimer) clearTimeout(toastHideTimer);
+        toastHideTimer = setTimeout(() => {
             toastEl.classList.remove('show');
+            toastHideTimer = null;
         }, 3200);
     }
 
@@ -2640,6 +2761,8 @@
 
     function switchTeam(teamId) {
         saveStateLocalOnly();
+        appUndoManager.clear();
+        updateAppUndoUI();
         currentTeamId = teamId;
         localStorage.setItem('salibandy_active_team_id', JSON.stringify(currentTeamId));
 
@@ -2658,17 +2781,25 @@
         lineupPages = loadFromStorage(`salibandy_pages_${currentTeamId}`, {});
         teamEvents = loadTeamEvents(currentTeamId);
         const savedActive = loadFromStorage(`salibandy_active_event_id_${currentTeamId}`, null);
-        activeEventId = (savedActive && teamEvents.some(e => e.id === savedActive)) ? savedActive : (teamEvents[0]?.id || null);
+        if (savedActive === '__default__') {
+            activeEventId = '__default__';
+        } else {
+            activeEventId = (savedActive && teamEvents.some(e => e.id === savedActive)) ? savedActive : (teamEvents[0]?.id || '__default__');
+        }
 
-        activeLineupKey = lineupConfigs[0] ? lineupConfigs[0].id : '1';
+        const keepLive = (activeLineupKey === 'live');
+        activeLineupKey = keepLive ? 'live' : (lineupConfigs[0] ? lineupConfigs[0].id : '1');
         applyThemeAndSettings();
         renderTeamDropdown();
         renderTabs();
         renderTacticalPageBadges();
         updateRosterCounters();
         renderRoster();
-        renderActiveLineupSlots();
-        renderCourtBoards();
+        if (keepLive) {
+            renderLiveView();
+        } else {
+            switchTab(activeLineupKey);
+        }
 
         const selectedTeam = teams.find(t => t.id === currentTeamId);
         const joinedShareIds = getJoinedShareIds();
@@ -2736,7 +2867,8 @@
         const dataKeys = [
             'reserves', 'drawings', 'positions', 'balls', 'cones',
             'opponents', 'extra_players', 'text_notes', 'grid_paper',
-            'pages', 'events'
+            'pages', 'events', 'active_event_id',
+            'default_lineups', 'default_reserves', 'event_lineups', 'event_reserves'
         ];
         dataKeys.forEach(k => {
             try {
@@ -2758,7 +2890,7 @@
         showToast(`✨ Luotu oma lokaali kopio: "${newTeamName}"! Voit tehdä muutoksia vapaasti, ne eivät näy muille.`);
     }
 
-    function deleteActiveTeam() {
+    async function deleteActiveTeam() {
         if (!teams || teams.length === 0 || !currentTeamId) {
             showToast('Ei poistettavaa joukkuetta.', 'warning');
             return;
@@ -2767,7 +2899,10 @@
         const team = teams.find(t => t.id === currentTeamId);
         if (!team) return;
 
-        if (!confirm(`Haluatko varmasti poistaa joukkueen '${team.name}' kaikkine pelaajineen ja kentällisineen?`)) {
+        const ok = Core
+            ? await Core.showAppConfirm({ title: 'Poista joukkue', message: `Haluatko varmasti poistaa joukkueen '${team.name}' kaikkine pelaajineen ja kentällisineen?`, confirmText: 'Poista', danger: true })
+            : confirm(`Haluatko varmasti poistaa joukkueen '${team.name}' kaikkine pelaajineen ja kentällisineen?`);
+        if (!ok) {
             return;
         }
 
@@ -2785,6 +2920,7 @@
             deletedTeamIds.push(deleteId);
         }
         if (team.shareId) {
+            removeJoinedShareId(team.shareId);
             if (!deletedTeamIds.includes('shared_' + team.shareId)) {
                 deletedTeamIds.push('shared_' + team.shareId);
             }
@@ -2828,6 +2964,8 @@
             renderRoster();
             renderActiveLineupSlots();
             renderCourtBoards();
+            if (activeLineupKey === 'live') renderLiveView();
+            saveState(true);
             document.getElementById('team-customize-modal')?.classList.remove('active');
             showToast(`🗑️ Joukkue '${team.name}' poistettu.`);
             return;
@@ -2836,6 +2974,7 @@
         // 6. Select next team and reload
         const nextTeamId = teams[0].id;
         switchTeam(nextTeamId);
+        saveState(true);
 
         document.getElementById('team-customize-modal')?.classList.remove('active');
         showToast(`🗑️ Joukkue '${team.name}' poistettu onnistuneesti.`);
@@ -5958,6 +6097,7 @@
         if (!tLk || !tPos || tPos === 'general') return;
         if (sLk === tLk && sPos === tPos && !source.isReserve) return;
 
+        pushLineupUndoSnapshot();
         if (source.isReserve) {
             const pid = source.playerId;
             if (sPos === 'general') {
@@ -5977,7 +6117,7 @@
                 renderCourtBoards();
             }
             renderRoster();
-            const p = roster.find(x => x.id === pid);
+            const p = findPlayerInRoster(pid);
             showToast(`Siirretty varamiehistä: ${p ? p.name : 'Pelaaja'} ➔ ${getLineupName(tLk)} (${tPos}) 👍`);
             return;
         }
@@ -5990,12 +6130,12 @@
 
         if (!sPid) return;
 
-        const sPlayer = roster.find(p => p.id === sPid);
+        const sPlayer = findPlayerInRoster(sPid);
         const sName = sPlayer ? sPlayer.name : 'Pelaaja';
 
         if (tPid) {
             // SWAP
-            const tPlayer = roster.find(p => p.id === tPid);
+            const tPlayer = findPlayerInRoster(tPid);
             const tName = tPlayer ? tPlayer.name : 'Pelaaja';
 
             lineups[sLk][sPos] = tPid;
@@ -6036,6 +6176,7 @@
 
     function executeRemoveFromSlotEverywhere(source) {
         if (!source) return;
+        pushLineupUndoSnapshot();
         const sLk = source.sourceLineup;
         const sPos = source.sourcePos;
         const pid = source.playerId;
@@ -6378,255 +6519,8 @@
         renderLiveView();
     }
 
-    function renderSummaryRosterGrid() {
-        const grid = document.getElementById('summary-roster-grid');
-        if (!grid) return;
-        grid.innerHTML = '';
-
-        const posKeys = ['MV', 'VP', 'OP', 'VH', 'KH', 'OH'];
-        const displayConfigs = lineupConfigs.filter(c => c.id !== 'custom' && c.id !== 'freeform' && c.type !== 'drawing_only');
-
-        // Calculate player assignments across all active lineups
-        const playerAssignments = {};
-        roster.forEach(p => { playerAssignments[p.id] = []; });
-
-        displayConfigs.forEach(cConfig => {
-            const lk = cConfig.id;
-            const lName = cConfig.name;
-            const curLineup = lineups[lk] || {};
-            posKeys.forEach(pos => {
-                const pid = curLineup[pos];
-                if (pid && playerAssignments[pid]) {
-                    playerAssignments[pid].push({ lineupKey: lk, lineupName: lName, pos: pos });
-                }
-                const reserves = getPosReserves(lk, pos);
-                if (reserves && Array.isArray(reserves)) {
-                    reserves.forEach(rId => {
-                        if (playerAssignments[rId]) {
-                            playerAssignments[rId].push({ lineupKey: lk, lineupName: lName, pos: `↳${pos}` });
-                        }
-                    });
-                }
-            });
-            const genReserves = getGeneralReserves(lk);
-            if (genReserves && Array.isArray(genReserves)) {
-                genReserves.forEach(rId => {
-                    if (playerAssignments[rId]) {
-                        playerAssignments[rId].push({ lineupKey: lk, lineupName: lName, pos: '🪑VM' });
-                    }
-                });
-            }
-        });
-
-        // Filter players
-        let filtered = roster.filter(p => {
-            if (summaryRosterSearchQuery) {
-                const q = summaryRosterSearchQuery.toLowerCase();
-                const match = (p.name && p.name.toLowerCase().includes(q)) || 
-                              (String(p.number).includes(q)) ||
-                              (p.position && p.position.toLowerCase().includes(q));
-                if (!match) return false;
-            }
-
-            if (summaryRosterFilter === 'unassigned') {
-                return (playerAssignments[p.id] || []).length === 0;
-            }
-            if (summaryRosterFilter === 'mv') return p.position === 'MV';
-            if (summaryRosterFilter === 'vp') return p.position === 'VP';
-            if (summaryRosterFilter === 'op') return p.position === 'OP';
-            if (summaryRosterFilter === 'vh') return p.position === 'VH';
-            if (summaryRosterFilter === 'kh') return p.position === 'KH';
-            if (summaryRosterFilter === 'oh') return p.position === 'OH';
-            return true;
-        });
-
-        // Sort: unassigned first, then by number
-        filtered.sort((a, b) => {
-            const aUnassigned = (playerAssignments[a.id] || []).length === 0 ? 0 : 1;
-            const bUnassigned = (playerAssignments[b.id] || []).length === 0 ? 0 : 1;
-            if (aUnassigned !== bUnassigned) return aUnassigned - bUnassigned;
-            return a.number - b.number;
-        });
-
-        // Update unassigned count in filter pill
-        const unassignedCount = roster.filter(p => (playerAssignments[p.id] || []).length === 0).length;
-        const unassignedBtn = document.querySelector('[data-summary-filter="unassigned"]');
-        if (unassignedBtn) {
-            unassignedBtn.textContent = `🟡 Vapaat (${unassignedCount})`;
-        }
-
-        if (filtered.length === 0) {
-            grid.innerHTML = '<div style="grid-column: 1 / -1; padding: 1.5rem; text-align: center; color: var(--text-secondary);">Ei hakuehtoja vastaavia pelaajia.</div>';
-            return;
-        }
-
-        filtered.forEach(p => {
-            const assigns = playerAssignments[p.id] || [];
-            const isUnassigned = assigns.length === 0;
-            const isMv = p.position === 'MV';
-
-            const posClass = `pos-${(p.position || '').toLowerCase()}`;
-            const card = document.createElement('div');
-            card.className = `summary-player-card ${isMv ? 'is-mv' : 'is-field'} ${isUnassigned ? 'is-unassigned' : 'is-assigned'}`;
-            card.draggable = true;
-            card.dataset.playerId = p.id;
-            card.title = `${escapeHtml(p.name)} (#${p.number}) - Klikkaa sijoittaaksesi pelaajan kentälliseen, tai raahaa yläpuolen ruutuun!`;
-
-            let assignTagsHtml = '';
-            if (isUnassigned) {
-                assignTagsHtml = `<span class="summary-unassigned-tag">🟡 Vapaa</span>`;
-            } else {
-                assigns.forEach(a => {
-                    const shortName = a.lineupName.replace('Kenttä', 'K.').replace('Ylivoima (YV)', 'YV').replace('Alivoima (AV)', 'AV');
-                    assignTagsHtml += `<span class="summary-assign-tag" title="${escapeHtml(a.lineupName)}: ${a.pos}">${escapeHtml(shortName)}: ${a.pos}</span>`;
-                });
-            }
-
-            card.innerHTML = `
-                <div class="summary-p-badge">#${p.number}</div>
-                <div class="summary-p-details">
-                    <div class="summary-p-name-row">
-                        <div class="summary-p-name-left">
-                            <span class="summary-p-name" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</span>
-                            <span class="summary-p-pos-tag ${posClass}">${escapeHtml(p.position)}</span>
-                            ${p.isLoan ? '<span class="loan-pill-tiny" title="Lainapelaaja">⭐</span>' : ''}
-                        </div>
-                    </div>
-                    <div class="summary-p-assignments">
-                        ${assignTagsHtml}
-                    </div>
-                </div>
-            `;
-
-            card.addEventListener('dragstart', (e) => {
-                draggedLineupSlot = null;
-                draggedLiveSlot = null;
-                draggedRosterPlayerId = p.id;
-                isAnyDraggingActive = true;
-                e.dataTransfer.effectAllowed = 'copyMove';
-                e.dataTransfer.setData('text/plain', p.id);
-                e.dataTransfer.setData('application/json', JSON.stringify({ type: 'roster-player', playerId: p.id }));
-                card.classList.add('is-dragging');
-            });
-            card.addEventListener('dragend', () => {
-                card.classList.remove('is-dragging');
-                draggedRosterPlayerId = null;
-                isAnyDraggingActive = false;
-                document.querySelectorAll('.drag-target-hover, .drag-swap-hover, .is-dragging, .drag-bank-hover').forEach(el => {
-                    el.classList.remove('drag-target-hover', 'drag-swap-hover', 'is-dragging', 'drag-bank-hover');
-                });
-            });
-
-            card.addEventListener('click', () => {
-                openAssignPlayerToLineupModal(p);
-            });
-
-            grid.appendChild(card);
-        });
-    }
-
-    function openAssignPlayerToLineupModal(player) {
-        activeAssigningPlayerId = player.id;
-        const modal = document.getElementById('assign-player-modal');
-        const titleEl = document.getElementById('assign-player-modal-title');
-        const bodyEl = document.getElementById('assign-player-body');
-        if (!modal || !bodyEl) return;
-
-        if (titleEl) {
-            titleEl.innerHTML = `Sijoita: <strong>#${player.number} ${escapeHtml(player.name)}</strong> <span class="pos-badge">${player.position}</span>`;
-        }
-
-        const posKeys = ['MV', 'VP', 'OP', 'VH', 'KH', 'OH'];
-        const displayConfigs = lineupConfigs.filter(c => c.id !== 'custom' && c.id !== 'freeform' && c.type !== 'drawing_only');
-
-        let html = '';
-        displayConfigs.forEach(cConfig => {
-            const lk = cConfig.id;
-            const lName = cConfig.name;
-            const curLineup = lineups[lk] || {};
-
-            let buttonsHtml = '';
-            posKeys.forEach(pos => {
-                const currentPid = curLineup[pos];
-                const isThisPlayer = (currentPid === player.id);
-                const otherPlayer = currentPid ? roster.find(p => p.id === currentPid) : null;
-                const occLabel = otherPlayer && !isThisPlayer ? ` (#${otherPlayer.number})` : '';
-
-                buttonsHtml += `
-                    <button class="assign-pos-btn ${isThisPlayer ? 'is-active' : ''}" data-lineup="${lk}" data-pos="${pos}">
-                        ${pos}${occLabel}${isThisPlayer ? ' ✓' : ''}
-                    </button>
-                `;
-            });
-
-            // Varamies button
-            const posReserves = getPosReserves(lk, player.position) || [];
-            const isReserve = posReserves.includes(player.id);
-            buttonsHtml += `
-                <button class="assign-pos-btn ${isReserve ? 'is-active' : ''}" data-lineup="${lk}" data-pos="reserve_${player.position}">
-                    ↳ VM (${player.position})${isReserve ? ' ✓' : ''}
-                </button>
-            `;
-
-            html += `
-                <div class="assign-lineup-row">
-                    <div class="assign-lineup-row-title">
-                        <span>${escapeHtml(lName)}</span>
-                    </div>
-                    <div class="assign-btn-group">
-                        ${buttonsHtml}
-                    </div>
-                </div>
-            `;
-        });
-
-        bodyEl.innerHTML = html;
-
-        bodyEl.querySelectorAll('.assign-pos-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const lk = e.currentTarget.dataset.lineup;
-                const pos = e.currentTarget.dataset.pos;
-                if (!lk || !pos) return;
-
-                if (pos.startsWith('reserve_')) {
-                    const rPos = pos.replace('reserve_', '');
-                    const curRes = getPosReserves(lk, rPos) || [];
-                    if (curRes.includes(player.id)) {
-                        removePosReserve(lk, rPos, player.id);
-                        showToast(`Pelaaja poistettu kentän ${getLineupName(lk)} varapaikalta.`);
-                    } else {
-                        addPosReserve(lk, rPos, player.id);
-                        showToast(`Pelaaja #${player.number} ${player.name} asetettu varamieheksi (${getLineupName(lk)} - ${rPos})! 👍`);
-                    }
-                } else {
-                    const curPid = (lineups[lk] || {})[pos];
-                    if (curPid === player.id) {
-                        lineups[lk][pos] = '';
-                        showToast(`Pelaaja poistettu paikalta ${getLineupName(lk)} - ${pos}.`);
-                    } else {
-                        if (!lineups[lk]) lineups[lk] = createEmptyLineupSlots();
-                        lineups[lk][pos] = player.id;
-                        showToast(`Pelaaja #${player.number} ${player.name} asetettu paikkaan ${getLineupName(lk)} - ${pos}! 👍`);
-                    }
-                }
-
-                saveState(true);
-                if (activeLineupKey === 'summary') {
-                    renderSummaryView();
-                } else if (activeLineupKey === 'live') {
-                    renderLiveView();
-                } else {
-                    renderActiveLineupSlots();
-                    renderCourtBoards();
-                }
-                openAssignPlayerToLineupModal(player); // Refresh modal buttons
-            });
-        });
-
-        modal.classList.add('active');
-    }
-
     function removePlayerFromAllLineups(playerId) {
+        pushLineupUndoSnapshot();
         if (!playerId) return;
         const player = roster.find(p => p.id === playerId);
         const pName = player ? '#' + player.number + ' ' + player.name : 'Pelaaja';
@@ -6658,7 +6552,7 @@
             renderActiveLineupSlots();
             renderCourtBoards();
         }
-        document.getElementById('assign-player-modal')?.classList.remove('active');
+        updateAppUndoUI();
         showToast(`${pName} poistettu kaikista kentällisistä!`);
     }
 
@@ -6988,22 +6882,31 @@
             showToast(`Haetaan tapahtumia joukkueelle ${teamName}... ⏳`);
         }
 
-        const proxyUrls = [
+        const customProxy = Core ? Core.getCustomCorsProxyUrl() : '';
+        const proxyUrls = [];
+        if (customProxy) {
+            const enc = encodeURIComponent(targetUrl);
+            const sep = customProxy.includes('?') ? '&url=' : '?url=';
+            proxyUrls.push(customProxy.includes('{url}') ? customProxy.replace('{url}', enc) : (customProxy + sep + enc));
+        }
+        proxyUrls.push(
             `https://r.jina.ai/${targetUrl}`,
             `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
-            `https://api.allorigins.win/raw=${encodeURIComponent(targetUrl)}`,
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
             `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
             targetUrl
-        ];
+        );
 
         let rawText = '';
         let fetchSuccess = false;
 
         for (const pUrl of proxyUrls) {
+            const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const tId = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
             try {
                 const isJinaReader = pUrl.includes('r.jina.ai');
                 const headers = isJinaReader ? { 'Accept': 'text/html' } : {};
-                const res = await fetch(pUrl, { cache: 'no-cache', headers: headers });
+                const res = await fetch(pUrl, { cache: 'no-cache', headers: headers, ...(ctrl ? { signal: ctrl.signal } : {}) });
                 if (res.ok) {
                     if (pUrl.includes('allorigins.win/get')) {
                         const json = await res.json();
@@ -7022,6 +6925,8 @@
                 }
             } catch (err) {
                 console.warn('Fetch attempt failed:', pUrl, err);
+            } finally {
+                if (tId) clearTimeout(tId);
             }
         }
 
@@ -7190,7 +7095,7 @@
         }
 
         if (!teamEvents || teamEvents.length === 0) {
-            loadTeamEvents(currentTeamId);
+            teamEvents = loadTeamEvents(currentTeamId);
         }
 
         const curTeam = teams.find(t => t.id === currentTeamId);
@@ -7240,20 +7145,22 @@
         }
 
         const hasEvents = teamEvents && teamEvents.length > 0;
-        const curEvent = hasEvents ? (teamEvents.find(e => e.id === activeEventId) || teamEvents[0]) : null;
+        const isDefaultMode = (activeEventId === '__default__');
+        const curEvent = (!isDefaultMode && hasEvents) ? (teamEvents.find(e => e.id === activeEventId) || teamEvents[0]) : null;
 
-        if (hasEvents && curEvent) {
-            renderLiveEventSelect();
-            const attendeesMap = curEvent.attendees || {};
+        renderLiveEventSelect();
+        const attendeesMap = (curEvent && curEvent.attendees) ? curEvent.attendees : {};
+        {
             let inCount = 0, outCount = 0, maybeCount = 0, unansweredCount = 0;
-            roster.forEach(p => {
-                const att = attendeesMap[p.id] || { status: 'unanswered' };
-                if (att.status === 'in') inCount++;
-                else if (att.status === 'out') outCount++;
-                else if (att.status === 'maybe') maybeCount++;
-                else unansweredCount++;
-            });
-
+            if (curEvent) {
+                roster.forEach(p => {
+                    const att = attendeesMap[p.id] || { status: 'unanswered' };
+                    if (att.status === 'in') inCount++;
+                    else if (att.status === 'out') outCount++;
+                    else if (att.status === 'maybe') maybeCount++;
+                    else unansweredCount++;
+                });
+            }
             const statIn = document.getElementById('stat-count-in');
             const statOut = document.getElementById('stat-count-out');
             const statMaybe = document.getElementById('stat-count-maybe');
@@ -7264,8 +7171,6 @@
             if (statMaybe) statMaybe.textContent = `🟡 Ehkä: ${maybeCount}`;
             if (statUnanswered) statUnanswered.textContent = `⚪ Ei vastannut: ${unansweredCount}`;
         }
-
-        const attendeesMap = (curEvent && curEvent.attendees) ? curEvent.attendees : {};
 
         // Render Lineup Cards with Attendance Badges
         const nonDrawingConfigs = lineupConfigs.filter(c => c.id !== 'custom' && c.id !== 'freeform' && c.type !== 'drawing_only');
@@ -7554,6 +7459,7 @@
                 const removeSlotBtn = e.target.closest('[data-action="summary-remove-slot"]');
                 if (removeSlotBtn) {
                     e.stopPropagation();
+                    pushLineupUndoSnapshot();
                     const lk = removeSlotBtn.dataset.lineup;
                     const pos = removeSlotBtn.dataset.pos;
                     if (lineups[lk]) {
@@ -7598,7 +7504,7 @@
         // Helper: Bank drop
         function executeBankDrop(playerId, targetLk, targetPos) {
             if (!playerId || !targetLk || !targetPos || targetPos === 'general') return;
-            const curEv = teamEvents.find(e => e.id === activeEventId) || teamEvents[0];
+            const curEv = (activeEventId === '__default__') ? null : (teamEvents.find(e => e.id === activeEventId) || teamEvents[0]);
             const attMap = curEv ? (curEv.attendees || {}) : {};
             const pAtt = attMap[playerId] || { status: 'unanswered' };
             if (pAtt.status === 'out') {
@@ -7617,8 +7523,80 @@
             if (ghost) ghost.remove();
         }
 
+        // Render OUT-player conflict alert banner (v84.0)
+        renderLiveOutAlertBanner(attendeesMap);
+        updateAppUndoUI();
+
         // Render lower live roster grid
         renderLiveRosterGrid();
+    }
+
+    function renderLiveOutAlertBanner(attendeesMap) {
+        const banner = document.getElementById('live-out-alert-banner');
+        const textEl = document.getElementById('live-out-alert-text');
+        if (!banner || !textEl) return;
+        if (!Core || activeEventId === '__default__' || !attendeesMap) {
+            banner.style.display = 'none';
+            return;
+        }
+        const conflicts = Core.findOutPlayersInLineups(lineups, roster, attendeesMap, lineupConfigs);
+        if (conflicts.length === 0) {
+            banner.style.display = 'none';
+            return;
+        }
+        const listStr = conflicts.slice(0, 4).map(c => `#${c.player.number} ${c.player.name} (${c.lineupName} ${c.displayPos})`).join(', ');
+        const extra = conflicts.length > 4 ? ` + ${conflicts.length - 4} muuta` : '';
+        textEl.textContent = `⚠️ Huomio: ${conflicts.length} kentälliseen merkittyä pelaajaa on POISSA (OUT): ${listStr}${extra}`;
+        banner.style.display = 'block';
+    }
+
+    function autoReplaceOutPlayersLive() {
+        if (!Core || activeEventId === '__default__') return;
+        const curEvent = teamEvents.find(e => e.id === activeEventId);
+        const attendeesMap = curEvent ? (curEvent.attendees || {}) : {};
+        const conflicts = Core.findOutPlayersInLineups(lineups, roster, attendeesMap, lineupConfigs);
+        if (conflicts.length === 0) return;
+
+        pushLineupUndoSnapshot();
+        const usedIds = new Set();
+        let replaced = 0;
+        let cleared = 0;
+        conflicts.forEach(c => {
+            const sub = Core.findBestReplacementForSlot(c.pos, lineups, roster, attendeesMap, usedIds);
+            if (!lineups[c.lineupKey]) return;
+            if (sub) {
+                usedIds.add(sub.id);
+                lineups[c.lineupKey][c.pos] = sub.id;
+                if (c.pos === '6P') lineups[c.lineupKey]['VM'] = sub.id;
+                replaced++;
+            } else {
+                lineups[c.lineupKey][c.pos] = '';
+                if (c.pos === '6P' && lineups[c.lineupKey]['VM']) lineups[c.lineupKey]['VM'] = '';
+                cleared++;
+            }
+        });
+        saveState(true);
+        renderLiveView();
+        showToast(`🔄 Vaihdettu ${replaced} vapaata IN-pelaajaa${cleared > 0 ? `, vapautettu ${cleared} paikkaa` : ''}! (Kumoa-napilla voit perua)`);
+    }
+
+    function clearOutPlayersLive() {
+        if (!Core || activeEventId === '__default__') return;
+        const curEvent = teamEvents.find(e => e.id === activeEventId);
+        const attendeesMap = curEvent ? (curEvent.attendees || {}) : {};
+        const conflicts = Core.findOutPlayersInLineups(lineups, roster, attendeesMap, lineupConfigs);
+        if (conflicts.length === 0) return;
+
+        pushLineupUndoSnapshot();
+        conflicts.forEach(c => {
+            if (lineups[c.lineupKey]) {
+                lineups[c.lineupKey][c.pos] = '';
+                if (c.pos === '6P' && lineups[c.lineupKey]['VM']) lineups[c.lineupKey]['VM'] = '';
+            }
+        });
+        saveState(true);
+        renderLiveView();
+        showToast(`🗑️ Poistettu ${conflicts.length} POISSA-pelaajaa kentällisistä. (Kumoa-napilla voit perua)`);
     }
 
     function renderLiveRosterGrid() {
@@ -7626,10 +7604,10 @@
         if (!grid) return;
         grid.innerHTML = '';
 
-        const curEvent = teamEvents.find(e => e.id === activeEventId) || teamEvents[0];
+        const curEvent = (activeEventId === '__default__') ? null : (teamEvents.find(e => e.id === activeEventId) || teamEvents[0]);
         const attendeesMap = curEvent ? (curEvent.attendees || {}) : {};
 
-        const posKeys = ['MV', 'VP', 'OP', 'VH', 'KH', 'OH'];
+        const posKeys = ['MV', 'VP', 'OP', 'VH', 'KH', 'OH', '6P'];
         const displayConfigs = lineupConfigs.filter(c => c.id !== 'custom' && c.id !== 'freeform' && c.type !== 'drawing_only');
 
         const playerAssignments = {};
@@ -7640,7 +7618,7 @@
             const lName = cConfig.name;
             const curLineup = lineups[lk] || {};
             posKeys.forEach(pos => {
-                const pid = curLineup[pos];
+                const pid = (pos === '6P') ? (curLineup['6P'] || curLineup['VM']) : curLineup[pos];
                 if (pid && playerAssignments[pid]) {
                     playerAssignments[pid].push({ lineupKey: lk, lineupName: lName, pos: pos });
                 }
@@ -8019,7 +7997,7 @@
         renderLiveView();
     }
 
-    function deleteCurrentLiveEvent() {
+    async function deleteCurrentLiveEvent() {
         if (teamEvents.length <= 1) {
             showToast('Et voi poistaa ainoaa tapahtumaa.');
             return;
@@ -8027,7 +8005,10 @@
         const cur = teamEvents.find(e => e.id === activeEventId);
         if (!cur) return;
 
-        if (confirm(`Haluatko varmasti poistaa tapahtuman '${cur.title}'?`)) {
+        const ok = Core
+            ? await Core.showAppConfirm({ title: 'Poista tapahtuma', message: `Haluatko varmasti poistaa tapahtuman '${cur.title}'?`, confirmText: 'Poista', danger: true })
+            : confirm(`Haluatko varmasti poistaa tapahtuman '${cur.title}'?`);
+        if (ok) {
             teamEvents = teamEvents.filter(e => e.id !== cur.id);
             activeEventId = teamEvents[0].id;
             saveState();
@@ -8122,6 +8103,8 @@
 
         if (nhInput) nhInput.value = (team && (team.nimenhuutoUrl || team.eventsUrl)) ? (team.nimenhuutoUrl || team.eventsUrl) : '';
         if (mcInput) mcInput.value = (team && team.myclubUrl) ? team.myclubUrl : '';
+        const proxyInput = document.getElementById('form-custom-cors-proxy');
+        if (proxyInput && Core) proxyInput.value = Core.getCustomCorsProxyUrl();
         if (modal) modal.classList.add('active');
     }
 
@@ -8260,7 +8243,7 @@
         document.getElementById('lineup-config-modal')?.classList.add('active');
     }
 
-    function deleteLineupConfig(id) {
+    async function deleteLineupConfig(id) {
         if (id === 'summary' || id === 'live') {
             showToast('Päänäkymää ei voi poistaa. 🔒');
             return;
@@ -8272,7 +8255,10 @@
         const c = lineupConfigs.find(item => item.id === id);
         if (!c) return;
 
-        if (confirm(`Haluatko varmasti poistaa kentällisen '${c.name}'?`)) {
+        const ok = Core
+            ? await Core.showAppConfirm({ title: 'Poista kentällinen', message: `Haluatko varmasti poistaa kentällisen '${c.name}'?`, confirmText: 'Poista', danger: true })
+            : confirm(`Haluatko varmasti poistaa kentällisen '${c.name}'?`);
+        if (ok) {
             lineupConfigs = lineupConfigs.filter(item => item.id !== id);
             delete lineups[id];
             delete lineupDrawings[id];
@@ -8507,6 +8493,7 @@
     }
 
     function assignPlayerToLineupSlot(lineupKey, pos, playerId) {
+        pushLineupUndoSnapshot();
         if (!lineups[lineupKey]) lineups[lineupKey] = createEmptyLineupSlots();
         lineups[lineupKey][pos] = playerId;
         if (pos === '6P') lineups[lineupKey]['VM'] = playerId;
@@ -8566,6 +8553,10 @@
     }
 
     function openModal(editPlayer = null) {
+        if (!currentTeamId || !teams || teams.length === 0) {
+            showToast('Luo ensin joukkue tai liity jaettuun joukkueeseen.');
+            return;
+        }
         const modalTitle = document.getElementById('modal-title');
         const formPlayerId = document.getElementById('form-player-id');
         const formName = document.getElementById('form-name');
@@ -8604,8 +8595,11 @@
         document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
     }
 
-    function deletePlayer(id) {
-        if (!confirm('Haluatko varmasti poistaa pelaajan ringistä?')) return;
+    async function deletePlayer(id) {
+        const ok = Core
+            ? await Core.showAppConfirm({ title: 'Poista pelaaja', message: 'Haluatko varmasti poistaa pelaajan ringistä ja kaikista kentällisistä?', confirmText: 'Poista', danger: true })
+            : confirm('Haluatko varmasti poistaa pelaajan ringistä?');
+        if (!ok) return;
         lastLocalMutationAt = Date.now();
         addDeletedPlayerId(id, currentTeamId);
         roster = roster.filter(p => p.id !== id);
@@ -8638,6 +8632,28 @@
                     delete evt.attendees[id];
                 }
             });
+        }
+
+        // Purge from stored defaultLineups & eventLineups too
+        if (currentTeamId) {
+            try {
+                const defL = loadFromStorage(`salibandy_default_lineups_${currentTeamId}`, null);
+                if (defL && typeof defL === 'object') {
+                    Object.keys(defL).forEach(lk => {
+                        Object.keys(defL[lk] || {}).forEach(pos => { if (defL[lk][pos] === id) defL[lk][pos] = ''; });
+                    });
+                    localStorage.setItem(`salibandy_default_lineups_${currentTeamId}`, JSON.stringify(defL));
+                }
+                const evL = loadFromStorage(`salibandy_event_lineups_${currentTeamId}`, null);
+                if (evL && typeof evL === 'object') {
+                    Object.keys(evL).forEach(eid => {
+                        Object.keys(evL[eid] || {}).forEach(lk => {
+                            Object.keys(evL[eid][lk] || {}).forEach(pos => { if (evL[eid][lk][pos] === id) evL[eid][lk][pos] = ''; });
+                        });
+                    });
+                    localStorage.setItem(`salibandy_event_lineups_${currentTeamId}`, JSON.stringify(evL));
+                }
+            } catch(e) {}
         }
 
         saveState(true);
@@ -9559,6 +9575,10 @@
     let activeAiImportTab = 'text';
 
     function openPhotoModal() {
+        if (!currentTeamId || !teams || teams.length === 0) {
+            showToast('Luo ensin joukkue tai liity jaettuun joukkueeseen.');
+            return;
+        }
         const fileDropArea = document.getElementById('file-drop-area');
         const ocrStatus = document.getElementById('ocr-status');
         const photoPreviewStep = document.getElementById('photo-preview-step');
@@ -9701,63 +9721,14 @@
     }
 
     async function callGeminiVision(file, apiKey) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = async () => {
-                try {
-                    const base64Data = reader.result;
-                    const mimeType = file.type || 'image/jpeg';
-                    const cleanBase64 = String(base64Data).replace(/^data:[^;]+;base64,/, '');
-
-                    const prompt = `You are an expert sports/floorball assistant. Analyze this image (roster, whiteboard, match sheet, paper, lineup, screenshot).
+        const prompt = `You are an expert sports/floorball assistant. Analyze this image (roster, whiteboard, match sheet, paper, lineup, screenshot).
 Extract all player names, jersey numbers, and positions.
 Map positions to: "MV" (goalkeeper), "VP" (left defender), "OP" (right defender), "P" (defender), "VH" (left wing), "KH" (center), "OH" (right wing), "H" (forward). If position is unknown, default to "H".
 Output MUST be a valid, raw JSON array of objects with NO markdown formatting, NO code block ticks, like:
 [{"number": 23, "name": "Matias V", "position": "MV"}]
 If number is not visible, provide a number or null. Only return the JSON array.`;
-
-                    const body = {
-                        contents: [{
-                            parts: [
-                                { text: prompt },
-                                {
-                                    inline_data: {
-                                        mime_type: mimeType,
-                                        data: cleanBase64
-                                    }
-                                }
-                            ]
-                        }],
-                        generationConfig: {
-                            temperature: 0.1,
-                            maxOutputTokens: 2048
-                        }
-                    };
-
-                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(body)
-                    });
-
-                    if (!response.ok) {
-                        const errBody = await response.text();
-                        throw new Error(`Gemini API error (${response.status}): ${errBody}`);
-                    }
-
-                    const json = await response.json();
-                    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                    const cleanJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-                    const parsed = JSON.parse(cleanJson);
-                    resolve(parsed);
-                } catch (e) {
-                    reject(e);
-                }
-            };
-            reader.onerror = (e) => reject(e);
-            reader.readAsDataURL(file);
-        });
+        if (!Core) throw new Error('SalibandyCore not loaded');
+        return Core.callGeminiVision(file, apiKey, prompt);
     }
 
     async function processPhotoFile(file) {
@@ -9910,16 +9881,20 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             if (input) input.value = '';
             teamModal.classList.add('active');
             setTimeout(() => input?.focus(), 50);
-        } else {
-            const name = prompt('Anna uuden joukkueen nimi:');
-            if (name && name.trim()) {
-                createNewTeam(name.trim());
-            }
+        } else if (Core) {
+            Core.showAppPrompt({ title: '➕ Luo uusi joukkue', message: 'Anna uuden joukkueen nimi:', placeholder: 'esim. Edustusjoukkue', confirmText: 'Luo joukkue' }).then(name => {
+                if (name && name.trim()) createNewTeam(name.trim());
+            });
         }
     }
 
     function createNewTeam(cleanName) {
         saveStateLocalOnly();
+        if (unsubscribeSharedTeam) {
+            unsubscribeSharedTeam();
+            unsubscribeSharedTeam = null;
+        }
+        currentSharedTeamId = null;
         const newTeamId = 'team_' + Date.now();
         const newTeam = {
             id: newTeamId,
@@ -9957,8 +9932,15 @@ If number is not visible, provide a number or null. Only return the JSON array.`
         showToast(`Uusi joukkue '${cleanName}' luotu! 🎉`);
     }
 
-    function promptJoinTeamByLink() {
-        const input = prompt('Liity jaettuun joukkueeseen:\nSyötä valmentajan jakolinkki tai jakokoodi (esim. https://kokoonpano.web.app/?teamShare=st_team_... tai st_team_...):');
+    async function promptJoinTeamByLink() {
+        const input = Core
+            ? await Core.showAppPrompt({
+                title: '🔗 Liity jaettuun joukkueeseen',
+                message: 'Syötä valmentajan jakolinkki tai jakokoodi (esim. https://kokoonpano.web.app/?teamShare=st_team_... tai st_team_...):',
+                placeholder: 'https://kokoonpano.web.app/simple.html?teamShare=...',
+                confirmText: 'Liity'
+            })
+            : prompt('Liity jaettuun joukkueeseen:');
         if (input && input.trim()) {
             joinTeamByShareCode(input.trim());
         }
@@ -9967,10 +9949,14 @@ If number is not visible, provide a number or null. Only return the JSON array.`
     function joinTeamByShareCode(rawInput) {
         if (!rawInput) return;
         let shareId = rawInput.trim();
+        let extractedEditKey = '';
+        let extractedRole = 'coach';
         try {
             if (shareId.includes('teamShare=')) {
                 const url = new URL(shareId.startsWith('http') ? shareId : ('https://dummy.local/' + shareId));
                 shareId = url.searchParams.get('teamShare') || shareId;
+                extractedEditKey = url.searchParams.get('key') || '';
+                extractedRole = url.searchParams.get('role') || 'coach';
             }
         } catch(e){}
 
@@ -9980,20 +9966,25 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             return;
         }
 
+        unmarkDeletedShareTeam(shareId);
         addJoinedShareId(shareId);
         currentSharedTeamId = shareId;
 
-        let existing = teams.find(t => t.shareId === shareId);
+        let existing = teams.find(t => t.shareId === shareId || t.id === 'shared_' + shareId);
         if (!existing) {
             existing = {
                 id: 'shared_' + shareId,
                 name: '🤝 Jaettu joukkue',
                 shareId: shareId,
+                ...(extractedRole !== 'viewer' && extractedEditKey ? { editKey: extractedEditKey } : {}),
                 isShared: true,
                 cloudSynced: true,
                 isJoinedViaLink: true
             };
             teams.push(existing);
+            localStorage.setItem('salibandy_teams_v1', JSON.stringify(teams));
+        } else if (extractedRole !== 'viewer' && extractedEditKey) {
+            existing.editKey = extractedEditKey;
             localStorage.setItem('salibandy_teams_v1', JSON.stringify(teams));
         }
         currentTeamId = existing.id;
@@ -10026,7 +10017,6 @@ If number is not visible, provide a number or null. Only return the JSON array.`
         document.getElementById('btn-delete-team')?.addEventListener('click', deleteActiveTeam);
         document.getElementById('btn-modal-delete-team')?.addEventListener('click', deleteActiveTeam);
         document.getElementById('cloud-sync-badge')?.addEventListener('click', forceCloudSync);
-        document.getElementById('cloudSyncBadge')?.addEventListener('click', forceCloudSync);
 
         // Firebase Auth Modal & Google Sign-In
         document.getElementById('btn-google-login')?.addEventListener('click', async () => {
@@ -10436,18 +10426,7 @@ If number is not visible, provide a number or null. Only return the JSON array.`
 
         document.getElementById('btn-open-import-modal')?.addEventListener('click', openImportPlayersModal);
 
-        document.getElementById('btn-reset-defaults')?.addEventListener('click', () => {
-            if (confirm('Haluatko palauttaa 19 oletuspelaajaa ja valmiit 1., 2. & YV/AV-kentälliset?')) {
-                roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
-                lineups = JSON.parse(JSON.stringify(DEFAULT_LINEUPS));
-                saveState();
-                updateRosterCounters();
-                renderRoster();
-                renderActiveLineupSlots();
-                renderCourtBoards();
-                showToast('Oletuspelaajat ja kentälliset palautettu! 🎉');
-            }
-        });
+
 
         document.getElementById('import-source-team-select')?.addEventListener('change', (e) => {
             renderImportChecklist(e.target.value);
@@ -10529,8 +10508,11 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             }
         });
 
-        document.getElementById('btn-reset-default-lineups')?.addEventListener('click', () => {
-            if (confirm('Palautetaanko oletuskentälliset (1., 2., 3., YV, AV, 6v5)?')) {
+        document.getElementById('btn-reset-default-lineups')?.addEventListener('click', async () => {
+            const ok = Core
+                ? await Core.showAppConfirm({ title: 'Palauta oletuskentälliset', message: 'Palautetaanko oletuskentälliset (1., 2., 3., YV, AV, 6v5)?', confirmText: 'Palauta', danger: true })
+                : confirm('Palautetaanko oletuskentälliset (1., 2., 3., YV, AV, 6v5)?');
+            if (ok) {
                 lineupConfigs = JSON.parse(JSON.stringify(DEFAULT_LINEUP_CONFIGS));
                 saveState();
                 renderTabs();
@@ -10590,47 +10572,21 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             }
         });
 
-        document.getElementById('btn-add-lineup-summary')?.addEventListener('click', () => openLineupConfigModal());
-        document.getElementById('btn-manage-lineups-summary')?.addEventListener('click', () => openManageLineupsModal());
         document.getElementById('btn-add-lineup-live')?.addEventListener('click', () => openLineupConfigModal());
         document.getElementById('btn-manage-lineups-live')?.addEventListener('click', () => openManageLineupsModal());
 
-        // Summary Lineup Group Filter Pills (1-4, special, all)
-        document.getElementById('summary-group-pills')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('.lineup-group-pill');
-            if (!btn) return;
-            document.querySelectorAll('#summary-group-pills .lineup-group-pill').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            summaryGroupFilter = btn.dataset.summaryGroup || '1-4';
-            renderSummaryView();
-        });
-
-        // Summary Roster Search
-        document.getElementById('summary-roster-search')?.addEventListener('input', (e) => {
-            summaryRosterSearchQuery = e.target.value || '';
-            renderSummaryRosterGrid();
-        });
-
-        // Summary Roster Filter Pills
-        document.getElementById('summary-filter-pills')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('.pill-btn');
-            if (!btn) return;
-            document.querySelectorAll('#summary-filter-pills .pill-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            summaryRosterFilter = btn.dataset.summaryFilter || 'all';
-            renderSummaryRosterGrid();
-        });
-
-        // Assign Player Modal Close & Remove
-        document.getElementById('btn-close-assign-player-modal')?.addEventListener('click', () => {
-            document.getElementById('assign-player-modal')?.classList.remove('active');
-        });
-        document.getElementById('btn-close-assign-player-bottom')?.addEventListener('click', () => {
-            document.getElementById('assign-player-modal')?.classList.remove('active');
-        });
-        document.getElementById('btn-remove-player-all-lineups')?.addEventListener('click', () => {
-            if (activeAssigningPlayerId) {
-                removePlayerFromAllLineups(activeAssigningPlayerId);
+        // Undo & OUT-conflict alert actions (v84.0)
+        document.getElementById('btn-live-undo')?.addEventListener('click', performLineupUndo);
+        document.getElementById('btn-live-auto-replace-out')?.addEventListener('click', autoReplaceOutPlayersLive);
+        document.getElementById('btn-live-clear-out')?.addEventListener('click', clearOutPlayersLive);
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+                const tag = (document.activeElement?.tagName || '').toLowerCase();
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+                if (appUndoManager.canUndo()) {
+                    e.preventDefault();
+                    performLineupUndo();
+                }
             }
         });
 
@@ -10667,7 +10623,9 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             }
             saveState();
             renderLiveView();
-            renderAllLineups();
+            renderActiveLineupSlots();
+            renderCourtBoards();
+            renderRoster();
         });
 
         document.getElementById('live-roster-search')?.addEventListener('input', (e) => {
@@ -10739,11 +10697,15 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             const curTeam = teams.find(t => t.id === currentTeamId);
             const nhInput = document.getElementById('form-nimenhuuto-url');
             const mcInput = document.getElementById('form-myclub-url');
+            const proxyInput = document.getElementById('form-custom-cors-proxy');
+            if (proxyInput && Core) {
+                Core.setCustomCorsProxyUrl(proxyInput.value.trim());
+            }
             if (curTeam) {
                 curTeam.nimenhuutoUrl = nhInput ? nhInput.value.trim() : '';
                 curTeam.myclubUrl = mcInput ? mcInput.value.trim() : '';
                 saveState();
-                showToast('Nimenhuuto / myClub -linkit tallennettu! 🔗');
+                showToast('Tapahtumalähteet tallennettu! 🔗');
             }
             document.getElementById('nimenhuuto-config-modal')?.classList.remove('active');
         });
@@ -10821,29 +10783,18 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             if (hiddenPosInput) hiddenPosInput.value = selected.join(', ');
         });
 
-        // Photo upload listener
-        document.getElementById('form-photo-input')?.addEventListener('change', (e) => {
+        // Photo upload listener (WebP compressed via SalibandyCore)
+        document.getElementById('form-photo-input')?.addEventListener('change', async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (evt) => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    const size = 160;
-                    canvas.width = size;
-                    canvas.height = size;
-                    const ctx = canvas.getContext('2d');
-                    const minDim = Math.min(img.width, img.height);
-                    const sx = (img.width - minDim) / 2;
-                    const sy = (img.height - minDim) / 2;
-                    ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            if (Core) {
+                try {
+                    const dataUrl = await Core.compressImageFile(file, 160, 0.72);
                     setPlayerPhotoPreview(dataUrl);
-                };
-                img.src = evt.target.result;
-            };
-            reader.readAsDataURL(file);
+                } catch (err) {
+                    showToast('Kuvan lataus epäonnistui.');
+                }
+            }
         });
 
         document.getElementById('btn-remove-photo')?.addEventListener('click', () => {
@@ -10866,7 +10817,7 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             const positions = activePills.length > 0 ? activePills : ['H'];
             const position = positions.join(', ');
 
-            const id = (formPlayerId && formPlayerId.value) ? formPlayerId.value : ('p_' + Date.now());
+            const id = (formPlayerId && formPlayerId.value) ? formPlayerId.value : ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
             const name = formName ? formName.value.trim() : '';
             const number = formNumber ? parseInt(formNumber.value, 10) : NaN;
             const isLoan = formIsLoan ? formIsLoan.checked : false;
@@ -11088,7 +11039,7 @@ If number is not visible, provide a number or null. Only return the JSON array.`
                         roster[existingIdx].positions = [position];
                     } else {
                         roster.push({
-                            id: 'p_ai_' + Date.now() + '_' + (addedCount++),
+                            id: 'p_ai_' + Date.now() + '_' + addedCount + '_' + Math.random().toString(36).slice(2, 5),
                             name: name,
                             number: number,
                             position: position,
@@ -11102,9 +11053,13 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             });
 
             if (addedCount > 0) {
+                if (currentTeamId) {
+                    try { localStorage.setItem('salibandy_user_added_players_' + currentTeamId, 'true'); } catch(e) {}
+                }
                 saveState();
                 updateRosterCounters();
                 renderRoster();
+                if (activeLineupKey === 'live') renderLiveView();
                 document.getElementById('photo-modal')?.classList.remove('active');
                 showToast(`${addedCount} pelaajaa tallennettu rinkiin! 🎉`);
             } else {
@@ -11313,9 +11268,13 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             });
         });
 
-        document.getElementById('btn-clear-pitch')?.addEventListener('click', () => {
+        document.getElementById('btn-clear-pitch')?.addEventListener('click', async () => {
             const lName = getLineupName(activeLineupKey);
-            if (confirm(`Tyhjennetäänkö ${lName} kaikilta alustoilta?`)) {
+            const ok = Core
+                ? await Core.showAppConfirm({ title: 'Tyhjennä kentällinen', message: `Tyhjennetäänkö ${lName} kaikilta alustoilta?`, confirmText: 'Tyhjennä', danger: true })
+                : confirm(`Tyhjennetäänkö ${lName} kaikilta alustoilta?`);
+            if (ok) {
+                pushLineupUndoSnapshot();
                 lineups[activeLineupKey] = createEmptyLineupSlots();
                 saveState(true);
                 renderActiveLineupSlots();
@@ -11342,7 +11301,7 @@ If number is not visible, provide a number or null. Only return the JSON array.`
 
         document.getElementById('btn-export-text')?.addEventListener('click', () => openExportTextModal(null));
         document.getElementById('btn-copy-this-lineup')?.addEventListener('click', () => openExportTextModal(activeLineupKey));
-        document.getElementById('btn-copy-all-summary')?.addEventListener('click', () => openExportTextModal(null));
+
 
         // EXPORT PREVIEW MODAL EVENTS
         document.getElementById('btn-close-export-modal')?.addEventListener('click', () => {
@@ -11424,13 +11383,18 @@ If number is not visible, provide a number or null. Only return the JSON array.`
             }
         });
 
-        document.getElementById('btn-regenerate-share-link')?.addEventListener('click', () => {
+        document.getElementById('btn-regenerate-share-link')?.addEventListener('click', async () => {
             const curTeam = teams.find(t => t.id === currentTeamId);
-            if (curTeam && confirm('Luodaanko uusi jakotunniste? Vanhat jakolinkit lakkaavat toimimasta.')) {
+            if (!curTeam) return;
+            const ok = Core
+                ? await Core.showAppConfirm({ title: 'Luo uusi jakotunniste', message: 'Luodaanko uusi jakotunniste ja muokkausavain? Vanhat jakolinkit lakkaavat toimimasta.', confirmText: 'Luo uusi', danger: true })
+                : confirm('Luodaanko uusi jakotunniste? Vanhat jakolinkit lakkaavat toimimasta.');
+            if (ok) {
                 curTeam.shareId = 'st_' + currentTeamId.replace(/[^a-zA-Z0-9]/g, '') + '_' + Math.random().toString(36).substr(2, 6);
+                if (Core) curTeam.editKey = Core.generateEditKey();
                 saveState();
                 openShareModal();
-                showToast('Uusi jakotunniste luotu! 🔄');
+                showToast('Uusi jakotunniste ja avain luotu! 🔄');
             }
         });
 
@@ -11517,7 +11481,8 @@ If number is not visible, provide a number or null. Only return the JSON array.`
                         const sx = (img.width - minDim) / 2;
                         const sy = (img.height - minDim) / 2;
                         ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-                        tempTeamLogo = canvas.toDataURL('image/jpeg', 0.85);
+                        const webp = canvas.toDataURL('image/webp', 0.75);
+                        tempTeamLogo = (webp && webp.startsWith('data:image/webp')) ? webp : canvas.toDataURL('image/jpeg', 0.78);
                         updateLogoPreviewDisplay();
                     };
                     img.src = evt.target.result;

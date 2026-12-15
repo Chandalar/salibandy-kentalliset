@@ -7,8 +7,14 @@
     "public": ".",
     "ignore": [
       "firebase.json",
+      "firestore.rules",
       "**/.*",
       "**/node_modules/**",
+      "test_screenshots/**",
+      "cloudflare-worker/**",
+      "functions/**",
+      "package.json",
+      "package-lock.json",
       "gen_icons.js",
       "create_ball.py",
       "deploy.ps1"

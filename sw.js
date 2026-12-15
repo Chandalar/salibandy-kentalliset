@@ -1,12 +1,13 @@
 /* ============================================================
-   SERVICE WORKER – Kentälliset PWA v82.0
+   SERVICE WORKER – Kentälliset PWA v84.0
    Fast, ultra-lightweight, 100% offline-ready & local-first
    ============================================================ */
 
-const CACHE_NAME = 'kentalliset-v82.0';
+const CACHE_NAME = 'kentalliset-v84.0';
 const APP_SHELL = [
     './',
     './index.html',
+    './shared-core.js',
     './app.js',
     './styles.css',
     './simple.html',
@@ -56,20 +57,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
 
-    // Skip non-GET requests
-    if (event.request.method !== 'GET') return;
+    // Skip non-GET and non-HTTP(S) requests (e.g. chrome-extension://)
+    if (event.request.method !== 'GET' || !url.protocol.startsWith('http')) return;
 
-    // Pass through Firebase Firestore / Auth / Proxies
-    if (url.hostname.includes('firestore.googleapis.com') ||
-        url.hostname.includes('firebase') ||
-        url.hostname.includes('googleapis.com') ||
-        url.hostname.includes('allorigins') ||
-        url.hostname.includes('corsproxy') ||
-        url.hostname.includes('jina.ai')) {
-        return;
-    }
-
-    // Google Fonts: Cache-First
+    // Google Fonts: Cache-First (must come BEFORE general googleapis.com pass-through!)
     if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
         event.respondWith(
             caches.open(FONT_CACHE).then((cache) =>
@@ -78,10 +69,20 @@ self.addEventListener('fetch', (event) => {
                     return fetch(event.request).then((response) => {
                         if (response.ok) cache.put(event.request, response.clone());
                         return response;
-                    }).catch(() => cached);
+                    }).catch(() => cached || Response.error());
                 })
             )
         );
+        return;
+    }
+
+    // Pass through Firebase Firestore / Auth / APIs / Proxies
+    if (url.hostname.includes('firestore.googleapis.com') ||
+        url.hostname.includes('firebase') ||
+        url.hostname.includes('googleapis.com') ||
+        url.hostname.includes('allorigins') ||
+        url.hostname.includes('corsproxy') ||
+        url.hostname.includes('jina.ai')) {
         return;
     }
 
@@ -94,7 +95,7 @@ self.addEventListener('fetch', (event) => {
                     return fetch(event.request).then((response) => {
                         if (response.ok) cache.put(event.request, response.clone());
                         return response;
-                    }).catch(() => cached);
+                    }).catch(() => cached || Response.error());
                 })
             )
         );
@@ -115,8 +116,9 @@ self.addEventListener('fetch', (event) => {
                     return networkResponse;
                 })
                 .catch(() => {
-                    return caches.match(event.request)
-                        .then((cached) => cached || caches.match('./simple.html') || caches.match('./index.html'));
+                    const fallbackPage = url.pathname.includes('simple') ? './simple.html' : './index.html';
+                    return caches.match(event.request, { ignoreSearch: true })
+                        .then((cached) => cached || caches.match(fallbackPage) || caches.match('./index.html') || caches.match('./simple.html'));
                 })
         );
         return;
@@ -124,7 +126,7 @@ self.addEventListener('fetch', (event) => {
 
     // App Shell Assets (JS, CSS, SVG): Stale-While-Revalidate
     event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
+        caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
             const fetchPromise = fetch(event.request)
                 .then((networkResponse) => {
                     if (networkResponse && networkResponse.ok) {
@@ -133,9 +135,7 @@ self.addEventListener('fetch', (event) => {
                     }
                     return networkResponse;
                 })
-                .catch((err) => {
-                    return cachedResponse;
-                });
+                .catch(() => cachedResponse || Response.error());
 
             return cachedResponse || fetchPromise;
         })

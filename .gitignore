@@ -4,3 +4,4 @@ node_modules/
 *.log
 .system_generated/
 test_screenshots/
+.firebase/

@@ -38,6 +38,7 @@
     let draggedSlotData = null; // { type: 'simple-slot', sourceLineup, sourcePos, playerId }
     let draggedRosterPlayerId = null;
     let lastLocalMutationAt = 0;
+    let isViewerMode = false;
 
     function createEmptyCanonicalLineups() {
         const empty = {};
@@ -291,49 +292,67 @@
         }) || null;
     }
 
+    const Core = (typeof window !== 'undefined' && window.SalibandyCore) ? window.SalibandyCore : null;
+    const simpleUndoManager = Core ? Core.createUndoManager(10) : { push(){}, undo(){ return null; }, canUndo(){ return false; }, count(){ return 0; }, clear(){} };
+
+    function updateSimpleUndoUI() {
+        const btn = document.getElementById('btn-simple-undo');
+        if (!btn) return;
+        const cnt = simpleUndoManager.count();
+        btn.disabled = cnt === 0 || !currentTeamId;
+        btn.textContent = cnt > 0 ? `↩️ Kumoa (${cnt})` : '↩️ Kumoa';
+    }
+
+    function pushSimpleUndoSnapshot() {
+        if (!currentTeamId) return;
+        simpleUndoManager.push({
+            teamId: currentTeamId,
+            eventId: activeEventId,
+            lineups: JSON.parse(JSON.stringify(lineups || {})),
+            reserves: JSON.parse(JSON.stringify(lineupReserves || {}))
+        });
+        updateSimpleUndoUI();
+    }
+
+    function performSimpleUndo() {
+        const snap = simpleUndoManager.undo();
+        updateSimpleUndoUI();
+        if (!snap) {
+            showToast('Ei kumottavia muutoksia.');
+            return;
+        }
+        if (snap.teamId && snap.teamId !== currentTeamId) {
+            simpleUndoManager.clear();
+            updateSimpleUndoUI();
+            showToast('Kumoa koski toista joukkuetta.');
+            return;
+        }
+        lineups = snap.lineups || createEmptyCanonicalLineups();
+        lineupReserves = snap.reserves || {};
+        ensureCanonicalLineups(lineups);
+        if (activeEventId === '__default__') {
+            defaultLineups = lineups;
+            defaultReserves = lineupReserves;
+        } else if (activeEventId) {
+            eventLineups[activeEventId] = lineups;
+            eventReserves[activeEventId] = lineupReserves;
+        }
+        saveState(true);
+        renderAll(true);
+        checkEmptyEventBanner();
+        showToast('↩️ Viimeisin muutos kumottu!');
+    }
+
     function isLocalDraftTeam(team) {
-        if (!team) return false;
-        if (team.isLocalDraft === true) return true;
-        if (String(team.id || '').startsWith('local_')) return true;
-        const nameLow = (team.name || '').toLowerCase();
-        if (nameLow.includes('luonnos') || nameLow.includes('lokaali') || nameLow.includes('oma kopio')) return true;
-        return false;
+        return Core ? Core.isLocalDraftTeam(team) : !!(team && (team.isLocalDraft === true || String(team.id || '').startsWith('local_')));
     }
 
     function normalizeTeamKey(nameOrId, teamObj) {
-        if (teamObj && isLocalDraftTeam(teamObj)) {
-            return 'local_' + teamObj.id;
-        }
-        if (!nameOrId) return '';
-        const s = String(nameOrId).trim().toLowerCase().replace(/^🤝\s*/, '').trim();
-        if (s.includes('luonnos') || s.includes('lokaali') || s.includes('oma kopio') || s.startsWith('local_')) {
-            return 'local_' + s;
-        }
-        if (s === 'team_sekta' || s === 'default_team' || s === 'st_team_sekta' || s === 'shared_st_team_sekta' || s === 'sekta' || s.startsWith('sekta ') || s.includes('sekta')) {
-            return 'sekta';
-        }
-        if (s === 'team_akatemia' || s === 'team_fbc_akatemia' || s === 'team_1786787084772' || s === 'st_team_akatemia' || s === 'shared_st_team_akatemia' || s === 'akatemia' || s.includes('akatemia')) {
-            return 'akatemia';
-        }
-        if (s === 'team_edustus' || s === 'st_team_edustus' || s.includes('edustus')) {
-            return 'edustus';
-        }
-        if (s === 'team_junnut' || s === 'st_team_junnut' || s.includes('junnut') || s.includes('juniorit')) {
-            return 'junnut';
-        }
-        return '';
+        return Core ? Core.normalizeTeamKey(nameOrId, teamObj) : '';
     }
 
     function getTeamCanonicalKey(t) {
-        if (!t) return '';
-        if (isLocalDraftTeam(t)) return 'local_' + (t.id || 'draft');
-        const byId = normalizeTeamKey(t.id, t);
-        if (byId) return byId;
-        const byName = normalizeTeamKey(t.name, t);
-        if (byName) return byName;
-        const byShare = normalizeTeamKey(t.shareId, t);
-        if (byShare) return byShare;
-        return String(t.id || t.name || '').replace(/[^a-z0-9_]/gi, '');
+        return Core ? Core.getTeamCanonicalKey(t) : String(t?.id || t?.name || '');
     }
 
     function getCanonicalShareId(teamId, teamObj) {
@@ -343,23 +362,25 @@
     }
 
     function getJoinedShareIds() {
-        try {
-            const raw = localStorage.getItem('salibandy_joined_share_ids');
-            return raw ? JSON.parse(raw) : [];
-        } catch(e) {
-            return [];
-        }
+        return Core ? Core.getJoinedShareIds() : [];
     }
 
     function addJoinedShareId(shareId) {
-        if (!shareId) return;
-        try {
-            const list = getJoinedShareIds();
-            if (!list.includes(shareId)) {
-                list.push(shareId);
-                localStorage.setItem('salibandy_joined_share_ids', JSON.stringify(list));
-            }
-        } catch(e) {}
+        if (Core) Core.addJoinedShareId(shareId);
+    }
+
+    function removeJoinedShareId(shareId) {
+        if (Core) Core.removeJoinedShareId(shareId);
+    }
+
+    function unmarkDeletedShareTeam(shareId, teamId) {
+        if (!Array.isArray(deletedTeamIds)) deletedTeamIds = [];
+        const idsToClear = [shareId, shareId ? ('shared_' + shareId) : null, teamId].filter(Boolean);
+        const before = deletedTeamIds.length;
+        deletedTeamIds = deletedTeamIds.filter(id => !idsToClear.includes(id));
+        if (deletedTeamIds.length !== before) {
+            try { localStorage.setItem('salibandy_deleted_team_ids', JSON.stringify(deletedTeamIds)); } catch(e) {}
+        }
     }
 
     function hasUserAddedPlayers(teamId) {
@@ -386,32 +407,7 @@
     }
 
     function filterPermittedTeams(teamsList, urlShareId) {
-        if (!Array.isArray(teamsList)) return [];
-        const joinedShareIds = getJoinedShareIds();
-        if (urlShareId) addJoinedShareId(urlShareId);
-
-        return teamsList.filter(t => {
-            if (!t || !t.id) return false;
-            const deletedIds = Array.isArray(deletedTeamIds) ? deletedTeamIds : [];
-            if (deletedIds.includes(t.id)) return false;
-
-            // 1. Has link (URL or joined in past)
-            if (urlShareId && (t.shareId === urlShareId || t.id === 'shared_' + urlShareId)) return true;
-            if (t.shareId && joinedShareIds.includes(t.shareId)) return true;
-            if (t.isJoinedViaLink === true) return true;
-
-            // 2. User created
-            if (t.isUserCreated === true) return true;
-            if (String(t.id).startsWith('local_')) return true;
-            const legacyDefaultIds = ['team_sekta', 'default_team', 'team_akatemia', 'team_edustus', 'team_junnut'];
-            if (!legacyDefaultIds.includes(t.id) && !t.shareId) return true; // custom local team
-
-            // 3. User added players
-            if (hasUserAddedPlayers(t.id)) return true;
-
-            // Otherwise, it was an uninvited legacy default team with no link and no user players
-            return false;
-        });
+        return Core ? Core.filterPermittedTeams(teamsList, urlShareId, deletedTeamIds) : (Array.isArray(teamsList) ? teamsList : []);
     }
 
     function deduplicateTeams(rawTeams) {
@@ -716,6 +712,7 @@
             // Check if URL has ?teamShare=
             const urlParams = (typeof window !== 'undefined' && window.location.search) ? new URLSearchParams(window.location.search) : null;
             const urlShareId = urlParams ? urlParams.get('teamShare') : null;
+            if (urlShareId) unmarkDeletedShareTeam(urlShareId);
 
             teams = deduplicateTeams(parsedTeams);
             teams = filterPermittedTeams(teams, urlShareId);
@@ -930,6 +927,11 @@
 
     function saveToStorageLocalOnly() {
         try {
+            localStorage.setItem('salibandy_teams_v1', JSON.stringify(teams));
+            if (!currentTeamId) {
+                localStorage.removeItem('salibandy_active_team_id');
+                return;
+            }
             // Keep legacy keys in sync for advanced mode compatibility
             if (lineups['yv1']) lineups['yv'] = { ...lineups['yv1'] };
             if (lineups['av1']) lineups['av'] = { ...lineups['av1'] };
@@ -1096,6 +1098,8 @@
 
             const payload = {
                 shareId: shareId,
+                ...(teamObj && teamObj.editKey ? { editKey: teamObj.editKey } : {}),
+                ...(teamObj && teamObj.ownerUid ? { ownerUid: teamObj.ownerUid } : {}),
                 teamId: currentTeamId,
                 teamName: cleanTeamName,
                 teamMeta: teamMeta,
@@ -1136,6 +1140,7 @@
             db.collection('shared_teams').doc(shareId).set(safePayload, { merge: true }).then(() => {
                 console.log(`[Simple][${clientInstanceId}] Shared team '${cleanTeamName}' synced to cloud (${shareId})`);
             }).catch(err => {
+                lastPushedSharedPayloadMap.delete(shareId);
                 console.warn(`[Simple][${clientInstanceId}] Share Firestore write warning:`, err);
                 if (err && (err.code === 'resource-exhausted' || (err.message && err.message.includes('Quota exceeded')))) {
                     showToast('⚠️ Firestore-päiväkiintiö täynnä (Quota exceeded)! Vaihda Firebase Blaze-sopimukseen tai odota nollaantumista.');
@@ -1192,6 +1197,7 @@
             const cleanSharedName = sharedTeamName.replace(/^🤝\s*/, '').trim();
             const normKey = normalizeTeamKey(shareId) || normalizeTeamKey(cleanSharedName);
 
+            addJoinedShareId(shareId);
             let foundTeam = teams.find(t => t.shareId === shareId || (normKey && normalizeTeamKey(t.id) === normKey));
             const newLogo = meta.logo || meta.photo;
 
@@ -1200,6 +1206,9 @@
                     id: (normKey === 'sekta') ? 'team_sekta' : ((normKey === 'akatemia') ? 'team_akatemia' : ('shared_' + shareId)), 
                     name: cleanSharedName, 
                     shareId: shareId,
+                    isShared: true,
+                    cloudSynced: true,
+                    isJoinedViaLink: true,
                     logo: newLogo || '🏑',
                     photo: meta.photo || newLogo || '',
                     primaryColor: meta.primaryColor || '#2563eb',
@@ -1215,6 +1224,9 @@
             } else {
                 foundTeam.name = cleanSharedName;
                 foundTeam.shareId = shareId;
+                foundTeam.isShared = true;
+                foundTeam.cloudSynced = true;
+                foundTeam.isJoinedViaLink = true;
                 if (newLogo) {
                     foundTeam.logo = newLogo;
                     foundTeam.photo = newLogo;
@@ -1304,11 +1316,11 @@
                     };
                 } else if (lineups['6v5_1'] && !lineups['6v5']) {
                     lineups['6v5'] = {
-                        VP: lineups['6v5'].VP || '',
-                        OP: lineups['6v5'].OP || '',
-                        VH: lineups['6v5'].VH || '',
-                        KH: lineups['6v5'].KH || '',
-                        OH: lineups['6v5'].OH || '',
+                        VP: lineups['6v5_1'].VP || '',
+                        OP: lineups['6v5_1'].OP || '',
+                        VH: lineups['6v5_1'].VH || '',
+                        KH: lineups['6v5_1'].KH || '',
+                        OH: lineups['6v5_1'].OH || '',
                         VM: lineups['6v5_1']['6P'] || lineups['6v5_1']['VM'] || ''
                     };
                 }
@@ -1370,7 +1382,7 @@
 
         if (unsubscribeFirestore) unsubscribeFirestore();
 
-        unsubscribeFirestore = userRef.onSnapshot({ includeMetadataChanges: true }, (doc) => {
+        unsubscribeFirestore = userRef.onSnapshot({ includeMetadataChanges: true }, async (doc) => {
             if (doc.metadata && doc.metadata.hasPendingWrites) return;
             if (isCloudLoading) return;
 
@@ -1388,8 +1400,11 @@
                 return;
             }
 
-            const cloudData = doc.data();
+            let cloudData = doc.data();
             if (!cloudData) return;
+            if (Core && (cloudData.usesTeamSubcollection || cloudData.rootStrippedForSize)) {
+                cloudData = await Core.mergeTeamSubcollectionsIntoCloudData(db, user.uid, cloudData);
+            }
 
             if (cloudData._lastModifiedBy === clientInstanceId) {
                 updateCloudButtonUI(true);
@@ -1414,23 +1429,18 @@
 
             // 1. Merge deletedTeamIds
             if (cloudData.deletedTeamIds && Array.isArray(cloudData.deletedTeamIds)) {
-                deletedTeamIds = Array.from(new Set([...deletedTeamIds, ...cloudData.deletedTeamIds])).filter(id => {
-                    if (!id) return false;
-                    const low = String(id).toLowerCase();
-                    const isSekta = low === 'team_sekta' || low === 'default_team' || low.includes('sekta');
-                    const isAkatemia = low === 'team_akatemia' || low === 'team_fbc_akatemia' || low === 'team_1786787084772' || low.includes('akatemia');
-                    return !isSekta && !isAkatemia;
-                });
+                deletedTeamIds = Array.from(new Set([...deletedTeamIds, ...cloudData.deletedTeamIds])).filter(Boolean);
                 localStorage.setItem('salibandy_deleted_team_ids', JSON.stringify(deletedTeamIds));
             }
 
             if (cloudData.teams && Array.isArray(cloudData.teams)) {
                 const cleanCloudTeams = cloudData.teams.filter(t => t && t.id && !deletedTeamIds.includes(t.id));
-                teams = deduplicateTeams(cleanCloudTeams.concat(teams));
-
-                // Protect active shared team: don't switch away if currently viewing a shared team
                 const params = (typeof window !== 'undefined' && window.location && window.location.search) ? new URLSearchParams(window.location.search) : null;
                 const urlTeamShare = params ? params.get('teamShare') : null;
+                const combined = deduplicateTeams(cleanCloudTeams.concat(teams));
+                teams = filterPermittedTeams(combined, urlTeamShare);
+
+                // Protect active shared team: don't switch away if currently viewing a shared team
                 const curTeamObj = teams.find(t => t.id === currentTeamId);
                 const isViewingShared = !!(urlTeamShare || currentSharedTeamId || (curTeamObj && (curTeamObj.shareId || curTeamObj.isShared)));
 
@@ -1438,13 +1448,13 @@
                     if (cloudData.currentTeamId && teams.some(t => t.id === cloudData.currentTeamId)) {
                         currentTeamId = cloudData.currentTeamId;
                     } else if (!teams.some(t => t.id === currentTeamId)) {
-                        currentTeamId = teams[0].id;
+                        currentTeamId = (teams.length > 0) ? teams[0].id : null;
                     }
                 }
             }
 
             const curTeam = teams.find(t => t.id === currentTeamId);
-            const isCurShared = (curTeam && (curTeam.isShared || curTeam.shareId || curTeam.cloudSynced)) || (currentTeamId === 'team_sekta' || currentTeamId === 'default_team' || (curTeam && (curTeam.name || '').toLowerCase().includes('sekta')));
+            const isCurShared = !!(curTeam && !isLocalDraftTeam(curTeam) && (curTeam.isShared || curTeam.shareId || curTeam.cloudSynced));
 
             if (cloudData.rosters) {
                 Object.keys(cloudData.rosters).forEach(tId => {
@@ -1584,7 +1594,7 @@
 
         const db = window.SalibandyFirebase.getDb();
         const payload = buildFullCloudPayload();
-        db.collection('users').doc(currentUser.uid).set(payload)
+        (Core ? Core.writeUserCloudWithSubcollections(db, currentUser.uid, payload) : db.collection('users').doc(currentUser.uid).set(payload))
             .then(() => {
                 updateCloudButtonUI(true);
                 showToast(`🎉 Kaikki ${teams.length} joukkuetta tallennettu pilveen!`);
@@ -1624,88 +1634,123 @@
 
     function openShareModal() {
         if (!shareModal || !shareModalBody) return;
-        const curTeam = teams.find(t => t.id === currentTeamId) || { name: 'Joukkue' };
+        const curTeam = teams.find(t => t.id === currentTeamId);
+        if (!curTeam) {
+            showToast('Luo ensin joukkue jakamista varten.');
+            return;
+        }
+        const shareId = getShareIdForCurrentTeam();
+        if (!curTeam.editKey && Core) {
+            curTeam.editKey = Core.generateEditKey();
+        }
+        if (currentUser && currentUser.uid && !curTeam.ownerUid && !curTeam.isJoinedViaLink) {
+            curTeam.ownerUid = currentUser.uid;
+        }
+        currentSharedTeamId = shareId;
+        curTeam.isLocalDraft = false;
         curTeam.isShared = true;
         curTeam.cloudSynced = true;
+        unmarkDeletedShareTeam(shareId, curTeam.id);
+        addJoinedShareId(shareId);
         saveState();
         renderTeamHeader();
         const teamName = (curTeam.name || 'Joukkue').replace(/^🤝\s*/, '');
-        const shareId = getShareIdForCurrentTeam();
         pushSharedTeamToCloud(shareId, curTeam);
         // Start listening immediately so Coach A receives changes made by Coach B live!
         listenToSharedTeamFirestore(shareId);
 
         const baseUrl = window.location.origin + window.location.pathname.replace(/[^\/]*$/, '');
-        const simpleUrl = `${baseUrl}simple.html?teamShare=${shareId}&role=coach`;
-        const advUrl = `${baseUrl}index.html?mode=advanced&teamShare=${shareId}&role=coach`;
+        const keyParam = curTeam.editKey ? `&key=${encodeURIComponent(curTeam.editKey)}` : '';
+        const simpleUrl = `${baseUrl}simple.html?teamShare=${shareId}&role=coach${keyParam}`;
+        const viewerUrl = `${baseUrl}simple.html?teamShare=${shareId}&role=viewer`;
+        const advUrl = `${baseUrl}index.html?mode=advanced&teamShare=${shareId}&role=coach${keyParam}`;
 
         shareModalBody.innerHTML = `
             <div style="margin-bottom: 12px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 8px; padding: 10px 12px;">
                 <div style="font-size: 0.72rem; color: #93c5fd; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 2px;">Jaettava joukkue</div>
                 <div style="font-size: 1.15rem; font-weight: 800; color: #fff; display: flex; align-items: center; justify-content: space-between;">
                     <span>${escapeHtml(teamName)}</span>
-                    <span style="font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; background: rgba(16,185,129,0.2); color: #10b981; font-weight: 600;">⚡ Pysyvä linkki</span>
+                    <span style="font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; background: rgba(16,185,129,0.2); color: #10b981; font-weight: 600;">🔒 Suojattu linkki</span>
                 </div>
             </div>
 
-            <p style="color: var(--text-secondary); font-size: 0.82rem; line-height: 1.4; margin-bottom: 14px;">
-                Tämä linkki pysyy samana tälle joukkueelle, joten voit lähettää sen kerran toiselle valmentajalle tai joukkueelle. Kaikki kentälliset ja pelaajat synkronoituvat reaaliajassa laitteiden välillä!
-            </p>
-
-            <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+            <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin-bottom: 10px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <label style="font-size: 0.78rem; font-weight: 600; color: #60a5fa;">📱 Kevytversio (Kännykkä & Tabletti)</label>
-                    <span style="font-size: 0.7rem; color: var(--text-muted);">Suositeltu</span>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: #60a5fa;">🛠️ Valmentajalinkki (Muokkausoikeus)</label>
+                    <span style="font-size: 0.7rem; color: #93c5fd;">Suojattu avaimella</span>
                 </div>
-                <input type="text" id="input-simple-share-url" value="${escapeHtml(simpleUrl)}" readonly style="width: 100%; background: #0b1120; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; color: #fff; font-size: 0.8rem; margin-bottom: 8px;">
+                <input type="text" id="input-simple-share-url" value="${escapeHtml(simpleUrl)}" readonly style="width: 100%; background: #0b1120; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; color: #fff; font-size: 0.78rem; margin-bottom: 8px;">
                 <div style="display: flex; gap: 6px;">
-                    <button class="btn-tool primary" id="btn-copy-simple-link" style="flex: 1; padding: 9px 12px; font-size: 0.84rem;">📋 Kopioi linkki</button>
-                    <button class="btn-header highlight" id="btn-wa-simple-link" style="padding: 9px 14px; font-size: 0.84rem; background: #22c55e; color: #fff;">💬 WhatsApp</button>
+                    <button class="btn-tool primary" id="btn-copy-simple-link" style="flex: 1; padding: 8px 12px; font-size: 0.82rem;">📋 Kopioi valmentajalinkki</button>
+                    <button class="btn-header highlight" id="btn-wa-simple-link" style="padding: 8px 12px; font-size: 0.82rem; background: #22c55e; color: #fff;">💬 WhatsApp</button>
                 </div>
             </div>
 
-            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; margin-bottom: 12px;">
-                <label style="display: block; font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px;">💻 Taktinen fläppitaulu (Advanced / Läppäri)</label>
+            <div style="background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 11px; margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <label style="font-size: 0.78rem; font-weight: 700; color: #34d399;">👁️ Katselulinkki (Pelaajat & Vanhemmat)</label>
+                    <span style="font-size: 0.7rem; color: #6ee7b7;">Vain luku</span>
+                </div>
+                <input type="text" id="input-viewer-share-url" value="${escapeHtml(viewerUrl)}" readonly style="width: 100%; background: #0b1120; border: 1px solid var(--border-color); border-radius: 6px; padding: 7px 8px; color: #cbd5e1; font-size: 0.76rem; margin-bottom: 8px;">
                 <div style="display: flex; gap: 6px;">
-                    <input type="text" id="input-adv-share-url" value="${escapeHtml(advUrl)}" readonly style="flex: 1; background: #0b1120; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 8px; color: #fff; font-size: 0.75rem;">
+                    <button class="btn-header" id="btn-copy-viewer-link-simple" style="flex: 1; padding: 7px 10px; font-size: 0.8rem;">📋 Kopioi katselulinkki</button>
+                    <button class="btn-header" id="btn-wa-viewer-link-simple" style="padding: 7px 12px; font-size: 0.8rem; background: #16a34a; color: #fff;">💬 WhatsApp</button>
+                </div>
+            </div>
+
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; margin-bottom: 10px;">
+                <label style="display: block; font-size: 0.74rem; color: #94a3b8; margin-bottom: 4px;">💻 Taktinen fläppitaulu (Valmentaja / Läppäri)</label>
+                <div style="display: flex; gap: 6px;">
+                    <input type="text" id="input-adv-share-url" value="${escapeHtml(advUrl)}" readonly style="flex: 1; background: #0b1120; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 8px; color: #fff; font-size: 0.74rem;">
                     <button class="btn-header" id="btn-copy-adv-link" style="padding: 6px 12px; font-size: 0.78rem;">📋 Kopioi</button>
                 </div>
             </div>
 
-            <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+            <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;">
                 <div style="font-size: 0.76rem; font-weight: 700; color: #93c5fd; margin-bottom: 4px;">💾 Oma lokaali luonnos (Yksityinen kokeilu)</div>
-                <p style="font-size: 0.78rem; color: #cbd5e1; margin: 0 0 8px 0; line-height: 1.35;">
-                    Haluatko tehdä omia kokeiluja kentällisistä ilman, että ne näkyvät muille? Monista tämä joukkue omaksi luonnokseksi!
+                <p style="font-size: 0.76rem; color: #cbd5e1; margin: 0 0 8px 0; line-height: 1.35;">
+                    Monista tämä joukkue omaksi luonnokseksi kokeiluja varten ilman, että muut näkevät muutoksia.
                 </p>
                 <button type="button" class="btn-tool primary" id="btn-simple-modal-copy-local" style="width: 100%; padding: 8px 12px; font-size: 0.82rem; font-weight: 700;">📋 Monista omaksi lokaaliksi luonnokseksi</button>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 4px;">
                 <button type="button" id="btn-simple-regenerate-link" style="background: none; border: none; color: #ef4444; font-size: 0.75rem; cursor: pointer; padding: 4px 0; text-decoration: underline;">
-                    🔄 Luo uusi jakotunniste (jos haluat mitätöidä vanhan)
+                    🔄 Luo uusi jakotunniste ja avain (mitätöi vanhan)
                 </button>
             </div>
         `;
 
         document.getElementById('btn-copy-simple-link')?.addEventListener('click', () => {
-            navigator.clipboard.writeText(simpleUrl).then(() => showToast('Kevytversion jakolinkki kopioitu! 📋'));
+            (Core ? Core.copyTextToClipboard(simpleUrl) : navigator.clipboard.writeText(simpleUrl)).then(() => showToast('Valmentajalinkki kopioitu! 📋'));
         });
         document.getElementById('btn-wa-simple-link')?.addEventListener('click', () => {
-            const text = encodeURIComponent(`Tässä joukkueen ${teamName} kokoonpanot ja kentälliset reaaliaikaisena:\n${simpleUrl}`);
+            const text = encodeURIComponent(`Tässä joukkueen ${teamName} valmentajalinkki (muokkausoikeus):\n${simpleUrl}`);
+            window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+        });
+        document.getElementById('btn-copy-viewer-link-simple')?.addEventListener('click', () => {
+            (Core ? Core.copyTextToClipboard(viewerUrl) : navigator.clipboard.writeText(viewerUrl)).then(() => showToast('Katselulinkki kopioitu! 👁️'));
+        });
+        document.getElementById('btn-wa-viewer-link-simple')?.addEventListener('click', () => {
+            const text = encodeURIComponent(`Tässä joukkueen ${teamName} kokoonpanot (katselulinkki):\n${viewerUrl}`);
             window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
         });
         document.getElementById('btn-copy-adv-link')?.addEventListener('click', () => {
-            navigator.clipboard.writeText(advUrl).then(() => showToast('Fläppitaulun jakolinkki kopioitu! 📋'));
+            (Core ? Core.copyTextToClipboard(advUrl) : navigator.clipboard.writeText(advUrl)).then(() => showToast('Fläppitaulun jakolinkki kopioitu! 📋'));
         });
         document.getElementById('btn-simple-modal-copy-local')?.addEventListener('click', () => {
             duplicateTeamAsLocal();
         });
-        document.getElementById('btn-simple-regenerate-link')?.addEventListener('click', () => {
-            if (confirm(`Haluatko luoda uuden jakotunnisteen joukkueelle '${teamName}'? Vanhat jakolinkit lakkaavat toimimasta.`)) {
+        document.getElementById('btn-simple-regenerate-link')?.addEventListener('click', async () => {
+            const ok = Core
+                ? await Core.showAppConfirm({ title: 'Luo uusi jakotunniste', message: `Haluatko luoda uuden jakotunnisteen ja muokkausavaimen joukkueelle '${teamName}'? Vanhat jakolinkit lakkaavat toimimasta.`, confirmText: 'Luo uusi', danger: true })
+                : confirm(`Haluatko luoda uuden jakotunnisteen joukkueelle '${teamName}'? Vanhat jakolinkit lakkaavat toimimasta.`);
+            if (ok) {
                 curTeam.shareId = 'st_' + (curTeam.id || 'team').replace(/[^a-zA-Z0-9_]/g, '') + '_' + Math.random().toString(36).substr(2, 6);
+                if (Core) curTeam.editKey = Core.generateEditKey();
                 saveState();
                 openShareModal();
-                showToast('Uusi jakotunniste luotu! 🔗');
+                showToast('Uusi jakotunniste ja avain luotu! 🔗');
             }
         });
 
@@ -1788,9 +1833,17 @@
         if (typeof window === 'undefined') return;
         const params = (window.location && window.location.search) ? new URLSearchParams(window.location.search) : null;
         const teamShareId = params ? params.get('teamShare') : null;
+        const role = params ? (params.get('role') || 'coach') : 'coach';
+        const urlEditKey = params ? (params.get('key') || '') : '';
         if (teamShareId) {
+            isViewerMode = (role === 'viewer');
             currentSharedTeamId = teamShareId;
+            unmarkDeletedShareTeam(teamShareId);
             addJoinedShareId(teamShareId);
+            if (isViewerMode) {
+                document.body.classList.add('viewer-mode');
+                showToast('👁️ Katselutila (muutokset eivät tallennu pilveen)');
+            }
             let matchedTeam = teams.find(t => t.shareId === teamShareId || t.id === 'shared_' + teamShareId);
             if (matchedTeam) {
                 currentTeamId = matchedTeam.id;
@@ -1798,11 +1851,13 @@
                 matchedTeam.cloudSynced = true;
                 matchedTeam.isJoinedViaLink = true;
                 matchedTeam.shareId = teamShareId;
+                if (!isViewerMode && urlEditKey) matchedTeam.editKey = urlEditKey;
             } else {
                 matchedTeam = {
                     id: 'shared_' + teamShareId,
                     name: '🤝 Jaettu joukkue',
                     shareId: teamShareId,
+                    ...(!isViewerMode && urlEditKey ? { editKey: urlEditKey } : {}),
                     isShared: true,
                     cloudSynced: true,
                     isJoinedViaLink: true
@@ -1866,7 +1921,7 @@
             const db = window.SalibandyFirebase.getDb();
             const payload = buildFullCloudPayload();
             lastLoadedCloudPayloadString = JSON.stringify(payload);
-            db.collection('users').doc(currentUser.uid).set(payload, { merge: true })
+            (Core ? Core.writeUserCloudWithSubcollections(db, currentUser.uid, payload) : db.collection('users').doc(currentUser.uid).set(payload, { merge: true }))
                 .then(() => {
                     updateCloudButtonUI(true);
                 })
@@ -1888,10 +1943,10 @@
             }
         }
 
-        // 2. Sync to Shared Team Cloud if team is shared
+        // 2. Sync to Shared Team Cloud ONLY if active team itself is a cloud-shared team (never leak local drafts!)
         const curTeam = teams.find(t => t.id === currentTeamId);
-        const activeShareId = getCanonicalShareId(currentTeamId, curTeam) || currentSharedTeamId;
-        if (activeShareId && window.SalibandyFirebase) {
+        const activeShareId = (curTeam && !isLocalDraftTeam(curTeam) && curTeam.shareId && (curTeam.isShared || curTeam.cloudSynced)) ? curTeam.shareId : null;
+        if (activeShareId && !isViewerMode && window.SalibandyFirebase) {
             if (sharedTeamSyncDebounceTimer) clearTimeout(sharedTeamSyncDebounceTimer);
             if (immediateSync) {
                 pushSharedTeamToCloud(activeShareId, curTeam);
@@ -1905,6 +1960,8 @@
 
     function switchTeam(teamId) {
         saveToStorageLocalOnly();
+        simpleUndoManager.clear();
+        updateSimpleUndoUI();
         currentTeamId = teamId;
         localStorage.setItem('salibandy_active_team_id', JSON.stringify(currentTeamId));
         loadState(currentTeamId);
@@ -1915,9 +1972,12 @@
         if (shareIdToListen) {
             currentSharedTeamId = shareIdToListen;
             listenToSharedTeamFirestore(shareIdToListen);
-        } else if (unsubscribeSharedTeam) {
-            unsubscribeSharedTeam();
-            unsubscribeSharedTeam = null;
+        } else {
+            if (unsubscribeSharedTeam) {
+                unsubscribeSharedTeam();
+                unsubscribeSharedTeam = null;
+            }
+            currentSharedTeamId = null;
         }
 
         showToast(`Joukkue vaihdettu: ${teams.find(t => t.id === currentTeamId)?.name || ''}`);
@@ -1985,8 +2045,10 @@
         showToast(`✨ Luotu oma lokaali kopio: "${newTeamName}"! Voit tehdä muutoksia vapaasti, ne eivät näy muille.`);
     }
 
-    function promptCreateNewTeam() {
-        const name = prompt('Anna uuden joukkueen nimi:');
+    async function promptCreateNewTeam() {
+        const name = Core
+            ? await Core.showAppPrompt({ title: '➕ Luo uusi joukkue', message: 'Anna uuden joukkueen nimi:', placeholder: 'esim. Edustusjoukkue', confirmText: 'Luo joukkue' })
+            : prompt('Anna uuden joukkueen nimi:');
         if (name && name.trim()) {
             createNewTeam(name.trim());
         }
@@ -1994,6 +2056,11 @@
 
     function createNewTeam(cleanName) {
         saveToStorageLocalOnly();
+        if (unsubscribeSharedTeam) {
+            unsubscribeSharedTeam();
+            unsubscribeSharedTeam = null;
+        }
+        currentSharedTeamId = null;
         const newTeamId = 'team_' + Date.now();
         const newTeam = {
             id: newTeamId,
@@ -2027,8 +2094,15 @@
         showToast(`Uusi joukkue '${cleanName}' luotu! 🎉`);
     }
 
-    function promptJoinTeamByLink() {
-        const input = prompt('Liity jaettuun joukkueeseen:\nSyötä valmentajan jakolinkki tai jakokoodi (esim. https://kokoonpano.web.app/?teamShare=st_team_... tai st_team_...):');
+    async function promptJoinTeamByLink() {
+        const input = Core
+            ? await Core.showAppPrompt({
+                title: '🔗 Liity jaettuun joukkueeseen',
+                message: 'Syötä valmentajan jakolinkki tai jakokoodi (esim. https://kokoonpano.web.app/?teamShare=st_team_... tai st_team_...):',
+                placeholder: 'https://kokoonpano.web.app/simple.html?teamShare=...',
+                confirmText: 'Liity'
+            })
+            : prompt('Liity jaettuun joukkueeseen:');
         if (input && input.trim()) {
             joinTeamByShareCode(input.trim());
         }
@@ -2037,10 +2111,14 @@
     function joinTeamByShareCode(rawInput) {
         if (!rawInput) return;
         let shareId = rawInput.trim();
+        let extractedEditKey = '';
+        let extractedRole = 'coach';
         try {
             if (shareId.includes('teamShare=')) {
                 const url = new URL(shareId.startsWith('http') ? shareId : ('https://dummy.local/' + shareId));
                 shareId = url.searchParams.get('teamShare') || shareId;
+                extractedEditKey = url.searchParams.get('key') || '';
+                extractedRole = url.searchParams.get('role') || 'coach';
             }
         } catch(e){}
 
@@ -2050,20 +2128,25 @@
             return;
         }
 
+        unmarkDeletedShareTeam(shareId);
         addJoinedShareId(shareId);
         currentSharedTeamId = shareId;
 
-        let existing = teams.find(t => t.shareId === shareId);
+        let existing = teams.find(t => t.shareId === shareId || t.id === 'shared_' + shareId);
         if (!existing) {
             existing = {
                 id: 'shared_' + shareId,
                 name: '🤝 Jaettu joukkue',
                 shareId: shareId,
+                ...(extractedRole !== 'viewer' && extractedEditKey ? { editKey: extractedEditKey } : {}),
                 isShared: true,
                 cloudSynced: true,
                 isJoinedViaLink: true
             };
             teams.push(existing);
+            localStorage.setItem('salibandy_teams_v1', JSON.stringify(teams));
+        } else if (extractedRole !== 'viewer' && extractedEditKey) {
+            existing.editKey = extractedEditKey;
             localStorage.setItem('salibandy_teams_v1', JSON.stringify(teams));
         }
         currentTeamId = existing.id;
@@ -2075,11 +2158,14 @@
         showToast(`Liitytty joukkueeseen (${shareId})! Ladataan pilvestä... 🔄`);
     }
 
-    function deleteActiveTeam() {
+    async function deleteActiveTeam() {
         const team = teams.find(t => t.id === currentTeamId);
         if (!team) return;
 
-        if (!confirm(`Haluatko varmasti poistaa joukkueen '${team.name}' kaikkine pelaajineen ja kentällisineen?`)) {
+        const ok = Core
+            ? await Core.showAppConfirm({ title: 'Poista joukkue', message: `Haluatko varmasti poistaa joukkueen '${team.name}' kaikkine pelaajineen ja kentällisineen?`, confirmText: 'Poista', danger: true })
+            : confirm(`Haluatko varmasti poistaa joukkueen '${team.name}' kaikkine pelaajineen ja kentällisineen?`);
+        if (!ok) {
             return;
         }
 
@@ -2090,12 +2176,14 @@
             unsubscribeSharedTeam();
             unsubscribeSharedTeam = null;
         }
+        currentSharedTeamId = null;
 
         // 2. Add to deletedTeamIds
         if (!deletedTeamIds.includes(deleteId)) {
             deletedTeamIds.push(deleteId);
         }
         if (team.shareId) {
+            removeJoinedShareId(team.shareId);
             if (!deletedTeamIds.includes('shared_' + team.shareId)) {
                 deletedTeamIds.push('shared_' + team.shareId);
             }
@@ -2127,12 +2215,14 @@
             localStorage.removeItem('salibandy_active_team_id');
             loadState();
             renderAll(true);
+            saveState(true);
             showToast(`🗑️ Joukkue '${team.name}' poistettu.`);
             return;
         }
 
         const nextTeamId = teams[0].id;
         switchTeam(nextTeamId);
+        saveState(true);
 
         showToast(`🗑️ Joukkue '${team.name}' poistettu onnistuneesti.`);
     }
@@ -2247,7 +2337,8 @@
                         const sx = (img.width - minDim) / 2;
                         const sy = (img.height - minDim) / 2;
                         ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-                        tempLogo = canvas.toDataURL('image/jpeg', 0.85);
+                        const webp = canvas.toDataURL('image/webp', 0.75);
+                        tempLogo = (webp && webp.startsWith('data:image/webp')) ? webp : canvas.toDataURL('image/jpeg', 0.78);
                         if (previewEl) previewEl.innerHTML = `<img src="${tempLogo}" style="width:100%;height:100%;object-fit:cover;">`;
                     };
                     img.src = evt.target.result;
@@ -2258,8 +2349,8 @@
         });
 
         document.getElementById('btn-cust-simple-reset-logo')?.addEventListener('click', () => {
-            tempLogo = 'sekta-logo.png';
-            if (previewEl) previewEl.innerHTML = `<img src="${tempLogo}" style="width:100%;height:100%;object-fit:cover;">`;
+            tempLogo = '🏑';
+            if (previewEl) previewEl.innerHTML = '🏑';
         });
 
         colorInput?.addEventListener('input', (e) => {
@@ -2522,7 +2613,81 @@
         });
     }
 
+    function renderSimpleOutAlertBanner() {
+        const banner = document.getElementById('simple-out-alert-banner');
+        const textEl = document.getElementById('simple-out-alert-text');
+        if (!banner || !textEl) return;
+        if (!Core || !currentTeamId || activeEventId === '__default__' || !activeEventId) {
+            banner.style.display = 'none';
+            return;
+        }
+        const curEvent = teamEvents.find(e => e.id === activeEventId);
+        const attendeesMap = curEvent ? (curEvent.attendees || {}) : {};
+        const conflicts = Core.findOutPlayersInLineups(lineups, roster, attendeesMap, SIMPLE_LINEUP_CONFIGS);
+        if (conflicts.length === 0) {
+            banner.style.display = 'none';
+            return;
+        }
+        const listStr = conflicts.slice(0, 4).map(c => `#${c.player.number} ${c.player.name} (${c.lineupName} ${c.displayPos})`).join(', ');
+        const extra = conflicts.length > 4 ? ` + ${conflicts.length - 4} muuta` : '';
+        textEl.textContent = `⚠️ ${conflicts.length} kentälliseen merkittyä pelaajaa on POISSA (OUT): ${listStr}${extra}`;
+        banner.style.display = 'block';
+    }
+
+    function autoReplaceOutPlayersSimple() {
+        if (!Core || activeEventId === '__default__' || !activeEventId) return;
+        const curEvent = teamEvents.find(e => e.id === activeEventId);
+        const attendeesMap = curEvent ? (curEvent.attendees || {}) : {};
+        const conflicts = Core.findOutPlayersInLineups(lineups, roster, attendeesMap, SIMPLE_LINEUP_CONFIGS);
+        if (conflicts.length === 0) return;
+
+        pushSimpleUndoSnapshot();
+        const usedIds = new Set();
+        let replaced = 0;
+        let cleared = 0;
+        conflicts.forEach(c => {
+            const sub = Core.findBestReplacementForSlot(c.pos, lineups, roster, attendeesMap, usedIds);
+            if (!lineups[c.lineupKey]) return;
+            if (sub) {
+                usedIds.add(sub.id);
+                lineups[c.lineupKey][c.pos] = sub.id;
+                if (c.pos === '6P') lineups[c.lineupKey]['VM'] = sub.id;
+                replaced++;
+            } else {
+                lineups[c.lineupKey][c.pos] = '';
+                if (c.pos === '6P' && lineups[c.lineupKey]['VM']) lineups[c.lineupKey]['VM'] = '';
+                cleared++;
+            }
+        });
+        saveState(true);
+        renderAll(true);
+        checkEmptyEventBanner();
+        showToast(`🔄 Vaihdettu ${replaced} vapaata IN-pelaajaa${cleared > 0 ? `, vapautettu ${cleared} paikkaa` : ''}! (↩️ Kumoa peruu)`);
+    }
+
+    function clearOutPlayersSimple() {
+        if (!Core || activeEventId === '__default__' || !activeEventId) return;
+        const curEvent = teamEvents.find(e => e.id === activeEventId);
+        const attendeesMap = curEvent ? (curEvent.attendees || {}) : {};
+        const conflicts = Core.findOutPlayersInLineups(lineups, roster, attendeesMap, SIMPLE_LINEUP_CONFIGS);
+        if (conflicts.length === 0) return;
+
+        pushSimpleUndoSnapshot();
+        conflicts.forEach(c => {
+            if (lineups[c.lineupKey]) {
+                lineups[c.lineupKey][c.pos] = '';
+                if (c.pos === '6P' && lineups[c.lineupKey]['VM']) lineups[c.lineupKey]['VM'] = '';
+            }
+        });
+        saveState(true);
+        renderAll(true);
+        checkEmptyEventBanner();
+        showToast(`🗑️ Poistettu ${conflicts.length} POISSA-pelaajaa kentällisistä. (↩️ Kumoa peruu)`);
+    }
+
     function checkEmptyEventBanner() {
+        renderSimpleOutAlertBanner();
+        updateSimpleUndoUI();
         const banner = document.getElementById('simple-empty-event-banner');
         if (!banner) return;
         if (activeEventId === '__default__' || !activeEventId || dismissedEmptyBannerEvents.has(activeEventId)) {
@@ -2578,6 +2743,7 @@
             showToast('Olet jo muokkaamassa oletuskentällisiä!', 'warning');
             return;
         }
+        pushSimpleUndoSnapshot();
         lineups = JSON.parse(JSON.stringify(defaultLineups));
         lineupReserves = JSON.parse(JSON.stringify(defaultReserves || {}));
         eventLineups[activeEventId] = lineups;
@@ -2618,6 +2784,7 @@
         }
 
         if (prevEventWithLineup) {
+            pushSimpleUndoSnapshot();
             lineups = JSON.parse(JSON.stringify(eventLineups[prevEventWithLineup.id]));
             lineupReserves = JSON.parse(JSON.stringify(eventReserves[prevEventWithLineup.id] || {}));
             eventLineups[activeEventId] = lineups;
@@ -2643,13 +2810,17 @@
         closeLineupCopyModal();
     }
 
-    function clearCurrentLineups() {
+    async function clearCurrentLineups() {
         const isDefault = activeEventId === '__default__';
         const msg = isDefault
             ? 'Haluatko varmasti tyhjentää oletuskentälliset kaikista pelaajista?'
             : 'Haluatko varmasti tyhjentää tämän ottelun kentälliset kaikista pelaajista?';
-        if (!confirm(msg)) return;
+        const ok = Core
+            ? await Core.showAppConfirm({ title: 'Tyhjennä kentälliset', message: msg, confirmText: 'Tyhjennä', danger: true })
+            : confirm(msg);
+        if (!ok) return;
 
+        pushSimpleUndoSnapshot();
         lineups = createEmptyCanonicalLineups();
         lineupReserves = {};
         if (isDefault) {
@@ -2667,6 +2838,10 @@
     }
 
     function openLineupCopyModal() {
+        if (!currentTeamId || !teams || teams.length === 0) {
+            showToast('Luo ensin joukkue tai liity jaettuun joukkueeseen.');
+            return;
+        }
         const modal = document.getElementById('simple-lineup-copy-modal');
         if (!modal) return;
         const nameEl = document.getElementById('copy-modal-event-name');
@@ -2869,6 +3044,8 @@
             if (rosterCard) rosterCard.style.display = 'none';
             const toolsRow = document.querySelector('.tools-row');
             if (toolsRow) toolsRow.style.display = 'none';
+            renderSimpleOutAlertBanner();
+            updateSimpleUndoUI();
             return;
         } else {
             if (lineupNavBar) lineupNavBar.style.display = '';
@@ -2876,6 +3053,8 @@
             if (rosterCard) rosterCard.style.display = '';
             const toolsRow = document.querySelector('.tools-row');
             if (toolsRow) toolsRow.style.display = '';
+            renderSimpleOutAlertBanner();
+            updateSimpleUndoUI();
         }
 
         if (simpleViewMode === 'rink') {
@@ -2942,6 +3121,7 @@
                     slotsHtml += `
                         <div class="slot-item has-player" data-lineup="${cfg.id}" data-pos="${pos}" data-player-id="${player.id}" draggable="true" title="Klikkaa vaihtaaksesi tai raahaa siirtääksesi">
                             <div class="slot-left">
+                                <span class="slot-drag-handle" title="Vedä sormella tai hiirellä siirtääksesi">⠿</span>
                                 <span class="pos-tag ${posClass}">${posLabel}</span>
                                 ${photoHtml}
                                 <div class="slot-player-name" title="${escapeHtml(player.name)}">#${player.number} ${escapeHtml(player.name)}</div>
@@ -3049,8 +3229,126 @@
                         document.querySelectorAll('.rink-player-token.drag-token-hover, .rink-player-token.drag-swap-hover').forEach(el => {
                             el.classList.remove('drag-token-hover', 'drag-swap-hover');
                         });
+                        document.querySelectorAll('.roster-card.drag-bank-hover').forEach(el => el.classList.remove('drag-bank-hover'));
                         draggedSlotData = null;
                     });
+
+                    // Touch / Pointer Drag-and-Drop on mobile via ⠿ drag handle (preserves smooth page scrolling!)
+                    const handle = slot.querySelector('.slot-drag-handle');
+                    if (handle) {
+                        handle.addEventListener('pointerdown', (pe) => {
+                            if (pe.pointerType === 'mouse' && pe.button !== 0) return;
+                            pe.preventDefault();
+                            pe.stopPropagation();
+
+                            let dragging = false;
+                            const startX = pe.clientX;
+                            const startY = pe.clientY;
+                            let ghostEl = null;
+
+                            const onMove = (me) => {
+                                if (!dragging && Math.hypot(me.clientX - startX, me.clientY - startY) > 6) {
+                                    dragging = true;
+                                    slot.classList.add('is-dragging');
+                                    const p = findPlayerInRoster(pid);
+                                    const posDisp = (pos === 'KH') ? 'C' : pos;
+                                    ghostEl = document.createElement('div');
+                                    ghostEl.className = 'slot-drag-ghost';
+                                    ghostEl.innerHTML = `<span class="badge">${escapeHtml(posDisp)}</span> #${p ? p.number : ''} ${escapeHtml(p ? p.name : 'Pelaaja')}`;
+                                    document.body.appendChild(ghostEl);
+                                }
+                                if (dragging) {
+                                    if (me.cancelable) me.preventDefault();
+                                    if (ghostEl) {
+                                        ghostEl.style.left = me.clientX + 'px';
+                                        ghostEl.style.top = me.clientY + 'px';
+                                    }
+                                    const under = document.elementFromPoint(me.clientX, me.clientY);
+                                    const targetSlot = under ? under.closest('.slot-item') : null;
+                                    const targetBank = under ? under.closest('.roster-card') : null;
+
+                                    document.querySelectorAll('.slot-item.drag-target-hover, .slot-item.drag-swap-hover').forEach(el => {
+                                        if (el !== targetSlot) el.classList.remove('drag-target-hover', 'drag-swap-hover');
+                                    });
+                                    document.querySelectorAll('.roster-card.drag-bank-hover').forEach(el => {
+                                        if (el !== targetBank) el.classList.remove('drag-bank-hover');
+                                    });
+
+                                    if (targetSlot && !(targetSlot.dataset.lineup === lk && targetSlot.dataset.pos === pos)) {
+                                        if (targetSlot.classList.contains('is-empty')) {
+                                            targetSlot.classList.add('drag-target-hover');
+                                            targetSlot.classList.remove('drag-swap-hover');
+                                        } else {
+                                            targetSlot.classList.add('drag-swap-hover');
+                                            targetSlot.classList.remove('drag-target-hover');
+                                        }
+                                    } else if (targetBank) {
+                                        targetBank.classList.add('drag-bank-hover');
+                                    }
+                                }
+                            };
+
+                            const onUp = (ue) => {
+                                window.removeEventListener('pointermove', onMove);
+                                window.removeEventListener('pointerup', onUp);
+                                window.removeEventListener('pointercancel', onUp);
+                                if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+                                slot.classList.remove('is-dragging');
+                                document.querySelectorAll('.slot-item.drag-target-hover, .slot-item.drag-swap-hover').forEach(el => el.classList.remove('drag-target-hover', 'drag-swap-hover'));
+                                document.querySelectorAll('.roster-card.drag-bank-hover').forEach(el => el.classList.remove('drag-bank-hover'));
+
+                                if (!dragging) return;
+                                slot._justDropped = true;
+                                setTimeout(() => { slot._justDropped = false; }, 350);
+
+                                const under = document.elementFromPoint(ue.clientX, ue.clientY);
+                                const targetSlot = under ? under.closest('.slot-item') : null;
+                                const targetBank = under ? under.closest('.roster-card') : null;
+
+                                if (targetSlot) {
+                                    const tLk = targetSlot.dataset.lineup;
+                                    const tPos = targetSlot.dataset.pos;
+                                    if (tLk && tPos && !(tLk === lk && tPos === pos)) {
+                                        pushSimpleUndoSnapshot();
+                                        const targetPid = (lineups[tLk] ? (lineups[tLk][tPos] || (tPos === '6P' ? lineups[tLk]['VM'] : '')) : '') || '';
+                                        if (!lineups[tLk]) lineups[tLk] = {};
+                                        if (!lineups[lk]) lineups[lk] = {};
+                                        lineups[tLk][tPos] = pid;
+                                        if (tPos === '6P') lineups[tLk]['VM'] = pid;
+                                        if (targetPid) {
+                                            lineups[lk][pos] = targetPid;
+                                            if (pos === '6P') lineups[lk]['VM'] = targetPid;
+                                            const p1 = findPlayerInRoster(pid);
+                                            const p2 = findPlayerInRoster(targetPid);
+                                            showToast(`Vaihdettiin: #${p1 ? p1.number : ''} ↔ #${p2 ? p2.number : ''} 🔄`);
+                                        } else {
+                                            lineups[lk][pos] = '';
+                                            if (pos === '6P' && lineups[lk]['VM']) lineups[lk]['VM'] = '';
+                                            const p1 = findPlayerInRoster(pid);
+                                            showToast(`Siirretty: #${p1 ? p1.number : ''} ${p1 ? p1.name : ''} ➡️ ${tPos === 'KH' ? 'C' : tPos}`);
+                                        }
+                                        saveState(true);
+                                        scheduleRender({ cards: true, roster: true });
+                                        checkEmptyEventBanner();
+                                    }
+                                } else if (targetBank) {
+                                    pushSimpleUndoSnapshot();
+                                    if (lineups[lk]) {
+                                        lineups[lk][pos] = '';
+                                        if (pos === '6P' && lineups[lk]['VM']) lineups[lk]['VM'] = '';
+                                    }
+                                    saveState(true);
+                                    scheduleRender({ cards: true, roster: true });
+                                    checkEmptyEventBanner();
+                                    showToast('Pelaaja poistettu kentällisestä 🗑️');
+                                }
+                            };
+
+                            window.addEventListener('pointermove', onMove, { passive: false });
+                            window.addEventListener('pointerup', onUp);
+                            window.addEventListener('pointercancel', onUp);
+                        });
+                    }
                 }
 
                 // Drag receiver (all slots: empty or occupied)
@@ -3094,6 +3392,7 @@
                         const { sourceLineup, sourcePos, playerId } = dragSource;
                         if (sourceLineup === lk && sourcePos === pos) return;
 
+                        pushSimpleUndoSnapshot();
                         const targetPid = (lineups[lk] ? (lineups[lk][pos] || (pos === '6P' ? lineups[lk]['VM'] : '')) : '') || '';
 
                         if (targetPid) {
@@ -3130,16 +3429,18 @@
                         setTimeout(() => { slot._justDropped = false; }, 350);
                         saveState(true);
                         scheduleRender({ cards: true, roster: true });
+                        checkEmptyEventBanner();
                         draggedSlotData = null;
                         return;
-                    } else if (dragSource && dragSource.type === 'simple-roster' || plainPlayerId) {
+                    } else if ((dragSource && dragSource.type === 'simple-roster') || plainPlayerId) {
                         const pidToAssign = (dragSource && dragSource.playerId) ? dragSource.playerId : plainPlayerId;
                         if (pidToAssign) {
+                            pushSimpleUndoSnapshot();
                             if (!lineups[lk]) lineups[lk] = {};
                             lineups[lk][pos] = pidToAssign;
                             if (pos === '6P') lineups[lk]['VM'] = pidToAssign;
 
-                            const p = roster.find(r => r.id === pidToAssign);
+                            const p = findPlayerInRoster(pidToAssign);
                             const posDisplay = (pos === 'KH') ? 'C' : pos;
                             showToast(`#${p ? p.number : ''} ${p ? p.name : ''} asetettu paikkaan ${posDisplay} 👍`);
 
@@ -3147,6 +3448,7 @@
                             setTimeout(() => { slot._justDropped = false; }, 350);
                             saveState(true);
                             scheduleRender({ cards: true, roster: true });
+                            checkEmptyEventBanner();
                             draggedSlotData = null;
                             draggedRosterPlayerId = null;
                             return;
@@ -3159,6 +3461,7 @@
                     if (slot._justDropped) return;
                     const clearBtn = e.target.closest('[data-action="clear-slot"]');
                     if (clearBtn) {
+                        pushSimpleUndoSnapshot();
                         const lkClear = clearBtn.dataset.lineup;
                         const pClear = clearBtn.dataset.pos;
                         if (lineups[lkClear]) {
@@ -3167,6 +3470,7 @@
                         }
                         saveState(true);
                         scheduleRender({ cards: true, roster: true });
+                        checkEmptyEventBanner();
                         showToast('Pelaaja poistettu kentällisestä 🗑️');
                         return;
                     }
@@ -3177,11 +3481,13 @@
 
             // Bind clear lineup
             card.querySelector('[data-action="clear-lineup"]')?.addEventListener('click', (e) => {
+                pushSimpleUndoSnapshot();
                 const lk = e.target.dataset.lineup;
                 gridPositions.forEach(p => { if (lineups[lk]) lineups[lk][p] = ''; });
                 if (lineups[lk] && lineups[lk]['VM']) lineups[lk]['VM'] = '';
                 saveState(true);
                 scheduleRender({ cards: true, roster: true });
+                checkEmptyEventBanner();
                 showToast(`${cfg.name} tyhjennetty 🗑️`);
             });
 
@@ -3219,7 +3525,7 @@
         }
         container.style.display = 'block';
 
-        const curTeam = teams.find(t => t.id === currentTeamId) || { name: 'SekTa', logo: 'sekta-logo.png' };
+        const curTeam = teams.find(t => t.id === currentTeamId) || { name: 'Joukkue', logo: '🏑' };
         const curEvent = teamEvents.find(e => e.id === activeEventId);
         const attendeesMap = curEvent ? (curEvent.attendees || {}) : {};
 
@@ -3262,7 +3568,8 @@
             const posClass = `pos-${coords.role}`;
 
             if (player) {
-                const photoStyle = player.photo ? `background-image: url('${player.photo}');` : '';
+                const safePhotoUrl = player.photo ? String(player.photo).replace(/['"()<>]/g, '') : '';
+                const photoStyle = safePhotoUrl ? `background-image: url('${safePhotoUrl}');` : '';
                 tokensHtml += `
                     <div class="rink-player-token has-player" draggable="true" style="left: ${coords.x}%; top: ${coords.y}%;" data-lineup="${activeCfg.id}" data-pos="${pos}" data-player-id="${player.id}" title="${escapeHtml(player.name)} (#${player.number}) — Klikkaa tai raahaa">
                         <div class="rink-token-disc" style="${photoStyle}">
@@ -3296,7 +3603,7 @@
         if (curTeam.logo && isImageLogo(curTeam.logo)) {
             watermarkSvg = `<image href="${curTeam.logo}" x="340" y="165" width="120" height="120" opacity="0.22" />`;
         } else {
-            const logoText = curTeam.logo || 'SEKTA';
+            const logoText = curTeam.logo || curTeam.name || '🏑';
             watermarkSvg = `
                 <text x="400" y="235" text-anchor="middle" font-size="44" font-weight="900" fill="#ffffff" opacity="0.20" letter-spacing="4">
                     ${escapeHtml(logoText)}
@@ -3529,6 +3836,10 @@
     }
 
     function openPlayerEditModal(player) {
+        if (!currentTeamId || !teams || teams.length === 0) {
+            showToast('Luo ensin joukkue tai liity jaettuun joukkueeseen.');
+            return;
+        }
         if (!modalEl || !modalBody || !modalTitle) return;
         const isNew = !player;
         const pData = player ? { ...player } : { id: 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4), name: '', number: '', position: 'H', photo: '' };
@@ -3615,7 +3926,8 @@
                         const sx = (img.width - minDim) / 2;
                         const sy = (img.height - minDim) / 2;
                         ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-                        tempPhoto = canvas.toDataURL('image/jpeg', 0.85);
+                        const webp = canvas.toDataURL('image/webp', 0.72);
+                        tempPhoto = (webp && webp.startsWith('data:image/webp')) ? webp : canvas.toDataURL('image/jpeg', 0.75);
                         if (photoPreview) {
                             photoPreview.style.backgroundImage = `url('${tempPhoto}')`;
                             photoPreview.textContent = '';
@@ -3642,8 +3954,11 @@
             modalEl.classList.remove('active');
         });
 
-        document.getElementById('btn-cust-player-delete')?.addEventListener('click', () => {
-            if (confirm(`Poistetaanko pelaaja ${pData.name} ringistä?`)) {
+        document.getElementById('btn-cust-player-delete')?.addEventListener('click', async () => {
+            const ok = Core
+                ? await Core.showAppConfirm({ title: 'Poista pelaaja', message: `Poistetaanko pelaaja ${pData.name} ringistä ja kaikista kentällisistä?`, confirmText: 'Poista', danger: true })
+                : confirm(`Poistetaanko pelaaja ${pData.name} ringistä?`);
+            if (ok) {
                 addDeletedPlayerId(pData.id, currentTeamId);
                 roster = roster.filter(p => p.id !== pData.id);
                 Object.keys(lineups).forEach(k => {
@@ -3658,6 +3973,11 @@
                     } else if (lineupReserves[k] && Array.isArray(lineupReserves[k].general)) {
                         lineupReserves[k].general = lineupReserves[k].general.filter(id => id !== pData.id);
                     }
+                });
+                // Purge from default & all event lineups/reserves
+                purgeDeletedPlayers(defaultLineups, defaultReserves, [pData.id]);
+                Object.keys(eventLineups).forEach(eid => {
+                    purgeDeletedPlayers(eventLineups[eid], eventReserves[eid] || {}, [pData.id]);
                 });
                 // Purge from event attendees
                 teamEvents.forEach(ev => {
@@ -4001,12 +4321,14 @@
             clearBtn.className = 'picker-clear-slot-btn';
             clearBtn.innerHTML = `<span>🗑️</span><span>Tyhjennä tämä paikka (${posLabel})</span>`;
             clearBtn.addEventListener('click', () => {
+                pushSimpleUndoSnapshot();
                 if (lineups[lineupKey]) {
                     lineups[lineupKey][pos] = '';
                     if (pos === '6P' && lineups[lineupKey]['VM']) lineups[lineupKey]['VM'] = '';
                 }
                 saveState(true);
                 scheduleRender({ cards: true, roster: true });
+                checkEmptyEventBanner();
                 if (simpleViewMode === 'rink') renderSimpleVisualRink();
                 modalEl.classList.remove('active');
                 showToast(`Paikka ${lineName} - ${posLabel} tyhjennetty 👍`);
@@ -4017,19 +4339,21 @@
         const curEvent = teamEvents.find(e => e.id === activeEventId);
         const attendeesMap = curEvent ? (curEvent.attendees || {}) : {};
 
-        // Sort players: matching position first, then IN status
+        // Sort players: matching position first (handles VP/OP/P and VH/KH/OH/C/H), then IN status
+        const matchScore = (p) => {
+            const pList = String(p.position || '').toUpperCase().split(/[,/\s]+/).filter(Boolean);
+            if (pos === 'MV') return pList.includes('MV') ? 2 : 0;
+            if (pos === '6P') return !pList.includes('MV') ? 1 : 0;
+            if (pList.includes(pos) || (pos === 'KH' && pList.includes('C'))) return 2;
+            if ((pos === 'VP' || pos === 'OP') && pList.some(x => x === 'P' || x === 'VP' || x === 'OP')) return 1;
+            if ((pos === 'VH' || pos === 'KH' || pos === 'OH') && pList.some(x => x === 'H' || x === 'VH' || x === 'KH' || x === 'OH' || x === 'C')) return 1;
+            return 0;
+        };
         const sorted = [...roster].sort((a, b) => {
             const attA = attendeesMap[a.id] || { status: 'unanswered' };
             const attB = attendeesMap[b.id] || { status: 'unanswered' };
-            const isMatchA = (pos === 'MV' && a.position === 'MV') 
-                || (pos.includes('P') && pos !== '6P' && a.position === 'P') 
-                || (pos.includes('H') && a.position === 'H')
-                || (pos === '6P' && a.position !== 'MV');
-            const isMatchB = (pos === 'MV' && b.position === 'MV') 
-                || (pos.includes('P') && pos !== '6P' && b.position === 'P') 
-                || (pos.includes('H') && b.position === 'H')
-                || (pos === '6P' && b.position !== 'MV');
-            if (isMatchA !== isMatchB) return isMatchB ? 1 : -1;
+            const scoreDiff = matchScore(b) - matchScore(a);
+            if (scoreDiff !== 0) return scoreDiff;
             const weight = s => s === 'in' ? 0 : s === 'maybe' ? 1 : s === 'unanswered' ? 2 : 3;
             if (weight(attA.status) !== weight(attB.status)) return weight(attA.status) - weight(attB.status);
             return (a.number || 0) - (b.number || 0);
@@ -4062,11 +4386,13 @@
             `;
 
             item.addEventListener('click', () => {
+                pushSimpleUndoSnapshot();
                 if (!lineups[lineupKey]) lineups[lineupKey] = {};
                 lineups[lineupKey][pos] = p.id;
                 if (pos === '6P') lineups[lineupKey]['VM'] = p.id;
                 saveState(true);
                 scheduleRender({ cards: true, roster: true });
+                checkEmptyEventBanner();
                 if (simpleViewMode === 'rink') renderSimpleVisualRink();
                 modalEl.classList.remove('active');
                 const toastPos = (pos === 'KH') ? 'C' : pos;
@@ -4472,25 +4798,34 @@
             showToast('Haetaan tapahtumia verkosta... ⏳');
         }
 
-        // Multi-engine proxies: Jina Reader as #1, AllOrigins as #2, CORS proxy as #3
-        const proxyUrls = [
+        // Multi-engine proxies: Custom Cloudflare Worker first, then Jina Reader, AllOrigins, CORS proxy
+        const customProxy = Core ? Core.getCustomCorsProxyUrl() : '';
+        const proxyUrls = [];
+        if (customProxy) {
+            const enc = encodeURIComponent(targetUrl);
+            const sep = customProxy.includes('?') ? '&url=' : '?url=';
+            proxyUrls.push(customProxy.includes('{url}') ? customProxy.replace('{url}', enc) : (customProxy + sep + enc));
+        }
+        proxyUrls.push(
             `https://r.jina.ai/${targetUrl}`,
             `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
             `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
             targetUrl
-        ];
+        );
 
         let rawText = '';
         let ok = false;
         let isJina = false;
 
         for (const pUrl of proxyUrls) {
+            const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const tId = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
             try {
                 const isAllOrigins = pUrl.includes('allorigins.win/get');
                 const isJinaReader = pUrl.includes('r.jina.ai');
                 const headers = isJinaReader ? { 'Accept': 'text/html' } : {};
 
-                const res = await fetch(pUrl, { cache: 'no-cache', headers: headers });
+                const res = await fetch(pUrl, { cache: 'no-cache', headers: headers, ...(ctrl ? { signal: ctrl.signal } : {}) });
                 if (res.ok) {
                     if (isAllOrigins) {
                         const json = await res.json();
@@ -4511,6 +4846,8 @@
                 }
             } catch (e) {
                 console.warn('Proxy attempt error:', pUrl, e);
+            } finally {
+                if (tId) clearTimeout(tId);
             }
         }
 
@@ -4760,11 +5097,29 @@
             });
         }
 
-        navigator.clipboard.writeText(text.trim()).then(() => {
-            showToast('📋 Kokoonpanoteksti kopioitu leikepöydälle!');
-        }).catch(() => {
-            showToast('Kopiointi epäonnistui');
-        });
+        const finalText = text.trim();
+        const fallbackCopy = () => {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = finalText;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(ok ? '📋 Kokoonpanoteksti kopioitu leikepöydälle!' : 'Kopiointi epäonnistui');
+            } catch (e) {
+                showToast('Kopiointi epäonnistui');
+            }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(finalText).then(() => {
+                showToast('📋 Kokoonpanoteksti kopioitu leikepöydälle!');
+            }).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
     }
 
     function escapeHtml(str) {
@@ -4775,14 +5130,17 @@
     }
 
     function openSyncModal() {
+        if (!currentTeamId || !teams || teams.length === 0) {
+            showToast('Luo ensin joukkue tai liity jaettuun joukkueeseen.');
+            return;
+        }
         if (!syncModal) return;
         const curTeam = teams.find(t => t.id === currentTeamId);
         if (syncUrlInput) {
             syncUrlInput.value = (curTeam && (curTeam.eventsUrl || curTeam.nimenhuutoUrl)) ? (curTeam.eventsUrl || curTeam.nimenhuutoUrl) : '';
-            if (!syncUrlInput.value && (curTeam?.name || '').toLowerCase().includes('sekta')) {
-                syncUrlInput.value = 'https://sekta.nimenhuuto.com/events';
-            }
         }
+        const proxyInput = document.getElementById('input-custom-cors-proxy');
+        if (proxyInput && Core) proxyInput.value = Core.getCustomCorsProxyUrl();
         syncModal.classList.add('active');
     }
 
@@ -4797,6 +5155,10 @@
     let simpleActiveAiTab = 'text';
 
     function openSimpleAiModal() {
+        if (!currentTeamId || !teams || teams.length === 0) {
+            showToast('Luo ensin joukkue tai liity jaettuun joukkueeseen.');
+            return;
+        }
         const modal = document.getElementById('simple-ai-modal');
         if (!modal) return;
         const textInput = document.getElementById('simple-ai-text-input');
@@ -4924,55 +5286,14 @@
     }
 
     async function callGeminiVisionSimple(file, apiKey) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = async () => {
-                try {
-                    const base64Data = reader.result;
-                    const mimeType = file.type || 'image/jpeg';
-                    const cleanBase64 = String(base64Data).replace(/^data:[^;]+;base64,/, '');
-
-                    const prompt = `You are an expert floorball and sports assistant. Analyze this image (roster, whiteboard, match sheet, paper, lineup, screenshot).
+        const prompt = `You are an expert sports/floorball assistant. Analyze this image (roster, whiteboard, match sheet, paper, lineup, screenshot).
 Extract all player names, jersey numbers, and positions.
 Map positions to: "MV" (goalkeeper), "VP" (left defender), "OP" (right defender), "P" (defender), "VH" (left wing), "KH" (center), "OH" (right wing), "H" (forward). If position is unknown, default to "H".
-Output MUST be a valid, raw JSON array of objects with NO markdown formatting, NO code blocks, like:
+Output MUST be a valid, raw JSON array of objects with NO markdown formatting, NO code block ticks, like:
 [{"number": 23, "name": "Matias V", "position": "MV"}]
-If no number is visible, provide a number or null. Only return the JSON array.`;
-
-                    const body = {
-                        contents: [{
-                            parts: [
-                                { text: prompt },
-                                { inline_data: { mime_type: mimeType, data: cleanBase64 } }
-                            ]
-                        }],
-                        generationConfig: { temperature: 0.1, maxOutputTokens: 2048 }
-                    };
-
-                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(body)
-                    });
-
-                    if (!response.ok) {
-                        const errBody = await response.text();
-                        throw new Error(`Gemini API error: ${errBody}`);
-                    }
-
-                    const json = await response.json();
-                    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                    const cleanJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-                    const parsed = JSON.parse(cleanJson);
-                    resolve(parsed);
-                } catch (e) {
-                    reject(e);
-                }
-            };
-            reader.onerror = (e) => reject(e);
-            reader.readAsDataURL(file);
-        });
+If number is not visible, provide a number or null. Only return the JSON array.`;
+        if (!Core) throw new Error('SalibandyCore not loaded');
+        return Core.callGeminiVision(file, apiKey, prompt);
     }
 
     async function processSimplePhotoFile(file) {
@@ -5144,9 +5465,34 @@ If no number is visible, provide a number or null. Only return the JSON array.`;
             switchEvent(e.target.value);
         });
 
+        // Undo, OUT-conflict alert & custom CORS proxy controls (v84.0)
+        document.getElementById('btn-simple-undo')?.addEventListener('click', performSimpleUndo);
+        document.getElementById('btn-simple-auto-replace-out')?.addEventListener('click', autoReplaceOutPlayersSimple);
+        document.getElementById('btn-simple-clear-out')?.addEventListener('click', clearOutPlayersSimple);
+        document.getElementById('btn-save-cors-proxy')?.addEventListener('click', () => {
+            const inp = document.getElementById('input-custom-cors-proxy');
+            if (inp && Core) {
+                Core.setCustomCorsProxyUrl(inp.value.trim());
+                showToast(inp.value.trim() ? '⚡ Oma CORS-välityspalvelin tallennettu!' : 'Oma CORS-välityspalvelin poistettu.');
+            }
+        });
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+                const tag = (document.activeElement?.tagName || '').toLowerCase();
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+                if (simpleUndoManager.canUndo()) {
+                    e.preventDefault();
+                    performSimpleUndo();
+                }
+            }
+        });
+
         // Lineup copy modal & empty event banner actions
         document.getElementById('btn-open-lineup-copy-modal')?.addEventListener('click', openLineupCopyModal);
         document.getElementById('btn-close-lineup-copy-modal')?.addEventListener('click', closeLineupCopyModal);
+        document.getElementById('simple-lineup-copy-modal')?.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('simple-lineup-copy-modal')) closeLineupCopyModal();
+        });
         document.getElementById('btn-modal-copy-default')?.addEventListener('click', copyDefaultLineupsToCurrentEvent);
         document.getElementById('btn-modal-copy-prev')?.addEventListener('click', copyPreviousEventLineupsToCurrentEvent);
         document.getElementById('btn-modal-save-as-default')?.addEventListener('click', saveCurrentEventAsDefault);
@@ -5311,6 +5657,25 @@ If no number is visible, provide a number or null. Only return the JSON array.`;
             if (file) processSimplePhotoFile(file);
         });
 
+        window.addEventListener('paste', (e) => {
+            const aiModal = document.getElementById('simple-ai-modal');
+            if (!aiModal || !aiModal.classList.contains('active')) return;
+            const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
+            if (!items) return;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type && items[i].type.indexOf('image') !== -1) {
+                    const file = items[i].getAsFile();
+                    if (file) {
+                        e.preventDefault();
+                        switchSimpleAiTab('photo');
+                        processSimplePhotoFile(file);
+                        showToast('Valokuva liitetty leikepöydältä! 📷');
+                        return;
+                    }
+                }
+            }
+        });
+
         document.getElementById('btn-simple-reselect-ai')?.addEventListener('click', () => {
             const previewEl = document.getElementById('simple-ai-preview');
             const statusEl = document.getElementById('simple-ai-status');
@@ -5351,7 +5716,7 @@ If no number is visible, provide a number or null. Only return the JSON array.`;
                         roster[existingIdx].positions = [position];
                     } else {
                         roster.push({
-                            id: 'p_ai_' + Date.now() + '_' + (addedCount++),
+                            id: 'p_ai_' + Date.now() + '_' + addedCount + '_' + Math.random().toString(36).slice(2, 5),
                             name: name,
                             number: number,
                             position: position,
@@ -5365,9 +5730,11 @@ If no number is visible, provide a number or null. Only return the JSON array.`;
             }
 
             if (addedCount > 0) {
+                if (currentTeamId) {
+                    try { localStorage.setItem('salibandy_user_added_players_' + currentTeamId, 'true'); } catch(e) {}
+                }
                 saveState();
-                renderRosterList();
-                updatePlayerCounters();
+                renderAll(true);
                 closeSimpleAiModal();
                 showToast(`${addedCount} pelaajaa tallennettu rinkiin! 🎉`);
             } else {
@@ -5420,7 +5787,7 @@ If no number is visible, provide a number or null. Only return the JSON array.`;
             }
         });
 
-        console.log('⚡ Kentälliset Simple v2.0 Initialized');
+        console.log('⚡ Kentälliset Simple v84.0 Initialized');
     }
 
     if (document.readyState === 'loading') {

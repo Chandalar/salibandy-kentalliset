@@ -331,8 +331,6 @@ body {
         font-size: 0.70rem;
     }
 }
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
-}
 
 /* ── MAIN CONTENT CONTAINER ── */
 .simple-content {
@@ -1165,8 +1163,6 @@ body {
     background: rgba(255, 255, 255, 0.15);
     color: #fff;
 }
-    background: var(--color-primary-hover);
-}
 
 /* ── QUICK TOOLS ROW ── */
 .tools-row {
@@ -1953,3 +1949,126 @@ body {
 }
 
 
+
+
+/* ── v84.0: OUT-CONFLICT ALERT BANNER, UNDO BUTTON & TOUCH DRAG HANDLE ── */
+.btn-undo-lineup:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.btn-undo-lineup:not(:disabled) {
+    border-color: rgba(251, 191, 36, 0.55) !important;
+    color: #fde68a !important;
+    background: rgba(245, 158, 11, 0.14) !important;
+}
+.out-alert-banner {
+    margin: 6px auto 0;
+    max-width: 1300px;
+    width: calc(100% - 16px);
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(153, 27, 27, 0.28));
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    border-radius: 10px;
+    padding: 8px 12px;
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.18);
+}
+.out-alert-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.out-alert-text {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #fecaca;
+    line-height: 1.35;
+}
+.out-alert-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.btn-banner-action.danger {
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    color: #fca5a5;
+}
+.slot-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 4px 2px 1px;
+    margin-right: 1px;
+    font-size: 0.82rem;
+    color: rgba(148, 163, 184, 0.7);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    flex-shrink: 0;
+}
+.slot-drag-handle:active {
+    cursor: grabbing;
+    color: #60a5fa;
+}
+.slot-drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 99999;
+    background: #1e3a8a;
+    border: 2px solid #60a5fa;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+}
+.slot-drag-ghost .badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    color: #bfdbfe;
+}
+.roster-card.drag-bank-hover {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.35) !important;
+    background: rgba(239, 68, 68, 0.08) !important;
+}
+body.viewer-mode .btn-slot-remove,
+body.viewer-mode .btn-add-reserve,
+body.viewer-mode .btn-remove-reserve,
+body.viewer-mode [data-action="clear-lineup"],
+body.viewer-mode #btn-simple-add-player,
+body.viewer-mode #btn-simple-ai-import,
+body.viewer-mode #btn-simple-delete-team,
+body.viewer-mode #btn-open-lineup-copy-modal,
+body.viewer-mode #btn-simple-undo {
+    display: none !important;
+}
+
+
+/* ?? v84.0 Mobile Overflow Guard (keeps 1.0x zoom crisp on 390px screens) ?? */
+html, body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+.lineup-nav-bar {
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+}
+.event-row {
+    flex-wrap: wrap;
+}
+.event-select {
+    min-width: 130px;
+}

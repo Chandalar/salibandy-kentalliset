@@ -2,11 +2,12 @@
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#1e3a8a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Kentälliset">
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
     <link rel="apple-touch-icon" href="icons/icon-192.svg">
     <link rel="manifest" href="manifest.json">
     <title>Salibandyn Kentälliset & Taktiikkataulu</title>
@@ -16,8 +17,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- CSS Stylesheet (Cache Busted v82.0) -->
-    <link rel="stylesheet" href="styles.css?v=82.0">
+    <!-- CSS Stylesheet (Cache Busted v84.0) -->
+    <link rel="stylesheet" href="styles.css?v=84.0">
 
     <!-- Smart Mobile/Tablet Auto-Routing to Simple Mode -->
     <script>
@@ -319,11 +320,23 @@
                 </div>
             </div>
             
-            <div class="lineup-group-filter-bar" id="live-lineup-group-bar">
+            <div class="lineup-group-filter-bar" id="live-lineup-group-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                 <div class="lineup-group-pills" id="live-group-pills">
                     <button class="lineup-group-pill active" data-live-group="1-4">👥 1.–4. Kentät</button>
                     <button class="lineup-group-pill" data-live-group="special">⚡ Erikoistilanteet (YV / AV / 6v5)</button>
                     <button class="lineup-group-pill" data-live-group="all">🌐 Kaikki kentälliset</button>
+                </div>
+                <button type="button" class="btn-xs btn-outline btn-undo-lineup" id="btn-live-undo" disabled title="Kumoa viimeisin kentällismuutos (Ctrl+Z)">↩️ Kumoa</button>
+            </div>
+
+            <!-- OUT-PLAYER CONFLICT ALERT BANNER (v84.0) -->
+            <div id="live-out-alert-banner" class="out-alert-banner" style="display: none;">
+                <div class="out-alert-content">
+                    <div class="out-alert-text" id="live-out-alert-text">⚠️ Kentällisessä on POISSA-pelaajia!</div>
+                    <div class="out-alert-actions">
+                        <button type="button" class="btn-xs btn-primary" id="btn-live-auto-replace-out">🔄 Vaihda vapaa IN tilalle</button>
+                        <button type="button" class="btn-xs btn-outline danger-text" id="btn-live-clear-out">🗑️ Poista OUT-pelaajat</button>
+                    </div>
                 </div>
             </div>
 
@@ -1266,6 +1279,11 @@ Out:
                     <input type="text" id="form-myclub-url" class="search-input" placeholder="https://seura.myclub.fi/events.ics">
                     <span style="font-size: 0.72rem; color: var(--text-secondary);">myClubin iCal-tilauslinkki hakee tapahtumat automaattisesti kalenterista.</span>
                 </div>
+                <div class="form-group" style="margin: 0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.6rem;">
+                    <label for="form-custom-cors-proxy" style="font-size: 0.8rem; font-weight: 700; color: #93c5fd;">⚡ Oma CORS-välityspalvelin (valinnainen):</label>
+                    <input type="url" id="form-custom-cors-proxy" class="search-input" placeholder="https://oma-proxy.workers.dev/?url=">
+                    <span style="font-size: 0.72rem; color: var(--text-secondary);">Jos asetettu, tapahtumat haetaan ensisijaisesti oman Cloudflare Worker -välityspalvelimen kautta.</span>
+                </div>
                 <div class="modal-actions" style="margin-top: 1rem; display: flex; justify-content: space-between;">
                     <button type="button" class="btn btn-outline" id="btn-close-nimenhuuto-config-bottom">Peruuta</button>
                     <button type="submit" class="btn btn-primary">Tallenna linkit 🔗</button>
@@ -1318,9 +1336,10 @@ Out:
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <!-- Core Application Logic (Cache Busted v82.0) -->
-    <script src="firebase-config.js?v=82.0"></script>
-    <script src="app.js?v=82.0"></script>
+    <!-- Core Application Logic (Cache Busted v84.0) -->
+    <script src="shared-core.js?v=84.0"></script>
+    <script src="firebase-config.js?v=84.0"></script>
+    <script src="app.js?v=84.0"></script>
 
 </body>
 </html>

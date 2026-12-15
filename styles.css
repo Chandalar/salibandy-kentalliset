@@ -6101,3 +6101,42 @@ body.mobile-ui {
 }
 
 
+
+
+/* ── v84.0: OUT-CONFLICT ALERT BANNER & UNDO BUTTON ── */
+.btn-undo-lineup:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.btn-undo-lineup:not(:disabled) {
+    border-color: rgba(251, 191, 36, 0.6) !important;
+    color: #fde68a !important;
+    background: rgba(245, 158, 11, 0.14) !important;
+}
+.out-alert-banner {
+    margin: 0 0 0.65rem 0;
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(153, 27, 27, 0.28));
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    border-radius: var(--radius-md, 10px);
+    padding: 0.55rem 0.85rem;
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.16);
+}
+.out-alert-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.out-alert-text {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #fecaca;
+    line-height: 1.35;
+}
+.out-alert-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
