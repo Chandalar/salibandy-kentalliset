@@ -1,9 +1,9 @@
 /* ============================================================
-   SERVICE WORKER – Kentälliset PWA v84.0
+   SERVICE WORKER – Kentälliset PWA v85.0
    Fast, ultra-lightweight, 100% offline-ready & local-first
    ============================================================ */
 
-const CACHE_NAME = 'kentalliset-v84.0';
+const CACHE_NAME = 'kentalliset-v85.0';
 const APP_SHELL = [
     './',
     './index.html',
@@ -105,7 +105,7 @@ self.addEventListener('fetch', (event) => {
     // ── HTML Navigation: NETWORK-FIRST with Cache Fallback ──
     // Ensures online users ALWAYS get the latest deployed version,
     // but app remains 100% offline-ready if connection drops!
-    if (event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
+    if (event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('sekta-sarja.json') || url.pathname === '/') {
         event.respondWith(
             fetch(event.request)
                 .then((networkResponse) => {

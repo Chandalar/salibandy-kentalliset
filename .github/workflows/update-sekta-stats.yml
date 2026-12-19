@@ -1,0 +1,71 @@
+name: Päivitä SekTan sarjataulukko ja pistepörssi (Viikoittain)
+
+on:
+  schedule:
+    # Joka maanantai klo 04:00 UTC (klo 06:00 Suomen talviaika / 07:00 kesäaika)
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install puppeteer-core
+        run: npm ci || npm install --no-save puppeteer-core
+
+      - name: Verify Chrome executable
+        run: |
+          CHROME=$(which google-chrome google-chrome-stable chromium chromium-browser || true)
+          if [ -z "$CHROME" ]; then
+            sudo apt-get update && sudo apt-get install -y chromium-browser
+            CHROME=$(which chromium-browser chromium)
+          fi
+          echo "PUPPETEER_EXECUTABLE_PATH=$CHROME" >> $GITHUB_ENV
+          echo "Using browser: $CHROME"
+
+      - name: Fetch official Tulospalvelu stats & generate static HTML
+        run: |
+          node scripts/update-sekta-stats.mjs \
+            --out-dir . \
+            --back-href "./" \
+            --back-label "← Takaisin Kentällisiin" \
+            --alt-href "https://chandalar.github.io/SekTa_WebPages/" \
+            --alt-label "SekTan kotisivut"
+
+      - name: Commit & push updated static page to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sekta-sarja.html sekta-sarja.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: päivitä SekTan sarjataulukko ja pistepörssi (viikkopäivitys)"
+            git push origin main
+          else
+            echo "Ei muutoksia tilastoissa."
+          fi
+
+      - name: Deploy static page to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
+
+      - name: Deploy to Firebase Hosting (kokoonpano.web.app, jos salaisuus asetettu)
+        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LINE_UP_A773B != '' }}
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LINE_UP_A773B }}
+          channelId: live
+          projectId: line-up-a773b

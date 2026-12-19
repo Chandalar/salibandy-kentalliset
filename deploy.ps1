@@ -4,7 +4,7 @@ Write-Host "Aloitetaan paivitysten julkaisu osoitteeseen https://kokoonpano.web.
 
 # 1. Tallenna ja tyonna GitHubiin (main & gh-pages)
 git add .
-git commit -m "v84.0: Bugikorjaukset + shared-core, tietoturvasaannot (editKey), 1Mt alikokoelmat, Kumoa-historia, OUT-halytys, kosketusraahaus, omat modaalit & CORS-proxy"
+git commit -m "v85.0: Staattinen SekTa sarjatilanne, pisteporssi & ottelut -valilehti (Grok-yhteensopiva) + viikoittainen GitHub Actions -paivitys"
 git push origin main
 git checkout gh-pages
 git merge main

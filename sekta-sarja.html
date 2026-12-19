@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SekTa Salibandy – Sarjatilanne, Pistepörssi & Ottelut (2026-2027)</title>
+  <meta name="description" content="SekTa (Sekundäärinen Taito, Turku) on kaudella 2026-2027 sarjassa M3DIV LR (M3D-B LR) sijalla 5/8: 8 ottelua, 3 voittoa, 0 tasapeliä, 5 tappiota, maaliero 31–33 (-2) ja 6 pistettä (0.75 p/o). Joukkueen sisäisen pistepörssin kärjessä: #4 Ristimäki Joona (3+5=8), #11 Laine Jukka-Pekka (3+5=8).">
+  <meta name="robots" content="index,follow">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsTeam","name":"SekTa (Sekundäärinen Taito)","sport":"Floorball","location":{"@type":"Place","name":"Turku, Finland"},"url":"https://tulospalvelu.salibandy.fi/team/2814/info","description":"SekTa (Sekundäärinen Taito, Turku) on kaudella 2026-2027 sarjassa M3DIV LR (M3D-B LR) sijalla 5/8: 8 ottelua, 3 voittoa, 0 tasapeliä, 5 tappiota, maaliero 31–33 (-2) ja 6 pistettä (0.75 p/o). Joukkueen sisäisen pistepörssin kärjessä: #4 Ristimäki Joona (3+5=8), #11 Laine Jukka-Pekka (3+5=8). Paras maalintekijä: #10 Aaltonen Eino (5 maalia). Ykkösmaalivahti: #23 Virta Matias (5 pelattua ottelua, 97 torjuntaa, torjuntaprosentti 82.9 %, PM/O 4.00). Seuraava ottelu: Su 20.12.2026 klo 10:00 SB Hirvensalo – SekTa (SB-Areena, Turku)."}</script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #0b1120;
+      color: #f1f5f9;
+      line-height: 1.5;
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #ffffff;
+    }
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .nav-btn:hover { background: #334155; text-decoration: none; }
+    .nav-btn.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(37, 99, 235, 0.16));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .hero-meta {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .summary-text {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .jump-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .jump-nav a {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .jump-nav a:hover { background: #334155; color: #fff; text-decoration: none; }
+    section.card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    section.card h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #1e293b;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: #94a3b8;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #0b1222;
+    }
+    tbody tr:hover { background: rgba(148, 163, 184, 0.06); }
+    tr.row-sekta {
+      background: rgba(168, 85, 247, 0.18) !important;
+      outline: 1px solid rgba(192, 132, 252, 0.45);
+    }
+    tr.row-sekta td { color: #ffffff; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pts { color: #fbbf24; }
+    .pos { color: #34d399; }
+    .neg { color: #f87171; }
+    .muted { color: #94a3b8; }
+    .form-cell { display: flex; gap: 3px; align-items: center; }
+    .form-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .badge-win { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-loss { background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge-draw { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .tag-note {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      background: #1e293b;
+      color: #93c5fd;
+      border: 1px solid #334155;
+    }
+    footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #1e293b;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">🏆 SekTa – Sarjatilanne &amp; Tilastot (2026-2027)</div>
+      <nav class="nav-links" aria-label="Päänavigaatio">
+        <a class="nav-btn primary" href="./">← Takaisin Kentällisiin</a>
+        <a class="nav-btn" href="https://chandalar.github.io/SekTa_WebPages/">SekTan kotisivut</a>
+        <a class="nav-btn" href="https://tulospalvelu.salibandy.fi/team/2814/info" target="_blank" rel="noopener">Tulospalvelu ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="hero">
+      <h1>SekTa – M3DIV LR (M3D-B LR)</h1>
+      <div class="hero-meta">
+        Kausi: <strong>2026-2027</strong> · Länsirannikko 2026-27 ·
+        Päivitetty: <time datetime="2026-12-19T22:36:04.471Z"><strong>20.12.2026 klo 00:36</strong></time>
+        (automaattinen viikkopäivitys, täysin staattinen HTML)
+      </div>
+      <p class="summary-text">SekTa (Sekundäärinen Taito, Turku) on kaudella 2026-2027 sarjassa M3DIV LR (M3D-B LR) sijalla 5/8: 8 ottelua, 3 voittoa, 0 tasapeliä, 5 tappiota, maaliero 31–33 (-2) ja 6 pistettä (0.75 p/o). Joukkueen sisäisen pistepörssin kärjessä: #4 Ristimäki Joona (3+5=8), #11 Laine Jukka-Pekka (3+5=8). Paras maalintekijä: #10 Aaltonen Eino (5 maalia). Ykkösmaalivahti: #23 Virta Matias (5 pelattua ottelua, 97 torjuntaa, torjuntaprosentti 82.9 %, PM/O 4.00). Seuraava ottelu: Su 20.12.2026 klo 10:00 SB Hirvensalo – SekTa (SB-Areena, Turku).</p>
+    </article>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Sarjasijoitus</div>
+        <div class="kpi-val">5. / 8</div>
+        <div class="kpi-sub">6 pistettä (0.75 p/o)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ottelusaldo &amp; Maaliero</div>
+        <div class="kpi-val">3V – 0T – 5H</div>
+        <div class="kpi-sub">Maalit 31–33 (-2)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pistepörssin kärki</div>
+        <div class="kpi-val">#4 Ristimäki Joona</div>
+        <div class="kpi-sub">3+5 = 8 pistettä (8 o)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Seuraava ottelu</div>
+        <div class="kpi-val">SB Hirvensalo</div>
+        <div class="kpi-sub">Su 20.12.2026 klo 10:00 · SB-Areena</div>
+      </div>
+    </div>
+
+    <nav class="jump-nav" aria-label="Sivun osiot">
+      <a href="#sarjataulukko">📊 Sarjataulukko</a>
+      <a href="#tulevat-pelit">📅 Tulevat pelit (13)</a>
+      <a href="#pisteporssi">🏒 Pelaajien pistepörssi (20)</a>
+      <a href="#maalivahdit">🧤 Maalivahdit (2)</a>
+      <a href="#pelatut-pelit">✅ Pelatut ottelut (8)</a>
+    </nav>
+
+    <section class="card" id="sarjataulukko">
+      <h2>
+        <span>📊 Sarjataulukko – M3D-B LR</span>
+        <a href="https://tulospalvelu.salibandy.fi/category/423!sb2026lr/group/2/" target="_blank" rel="noopener" style="font-size:0.82rem;font-weight:600;">Virallinen lohkosivu ↗</a>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Joukkue</th>
+              <th class="num" title="Ottelut">O</th>
+              <th class="num" title="Voitot">V</th>
+              <th class="num" title="Tasapelit">T</th>
+              <th class="num" title="Häviöt">H</th>
+              <th class="num" title="Tehdyt–Päästetyt">Maalit</th>
+              <th class="num" title="Maaliero">ME</th>
+              <th class="num" title="Pisteet">P</th>
+              <th class="num" title="Pisteet per ottelu">P/O</th>
+              <th class="num" title="Ylivoima- / Alivoimamaalit">YV / AV</th>
+              <th>Kuntopuntari</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr class="">
+            <td class="num">1.</td>
+            <td class="team-cell"><strong>Airisto SB</strong></td>
+            <td class="num">8</td>
+            <td class="num">8</td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num">62–28</td>
+            <td class="num pos">+34</td>
+            <td class="num pts"><strong>16</strong></td>
+            <td class="num muted">2.00</td>
+            <td class="num muted">6 / 2</td>
+            <td class="form-cell"><span class="form-badge badge-win">V</span><span class="form-badge badge-win">V</span><span class="form-badge badge-win">V</span><span class="form-badge badge-win">V</span><span class="form-badge badge-win">V</span></td>
+          </tr>
+          <tr class="">
+            <td class="num">2.</td>
+            <td class="team-cell"><strong>TA-631</strong></td>
+            <td class="num">8</td>
+            <td class="num">5</td>
+            <td class="num">0</td>
+            <td class="num">3</td>
+            <td class="num">37–30</td>
+            <td class="num pos">+7</td>
+            <td class="num pts"><strong>10</strong></td>
+            <td class="num muted">1.25</td>
+            <td class="num muted">4 / 0</td>
+            <td class="form-cell"><span class="form-badge badge-win">V</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-win">V</span><span class="form-badge badge-win">V</span><span class="form-badge badge-win">V</span></td>
+          </tr>
+          <tr class="">
+            <td class="num">3.</td>
+            <td class="team-cell"><strong>SBS Wirmo 2</strong></td>
+            <td class="num">8</td>
+            <td class="num">4</td>
+            <td class="num">1</td>
+            <td class="num">3</td>
+            <td class="num">42–43</td>
+            <td class="num neg">-1</td>
+            <td class="num pts"><strong>9</strong></td>
+            <td class="num muted">1.13</td>
+            <td class="num muted">1 / 0</td>
+            <td class="form-cell"><span class="form-badge badge-win">V</span><span class="form-badge badge-draw">T</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-win">V</span><span class="form-badge badge-win">V</span></td>
+          </tr>
+          <tr class="">
+            <td class="num">4.</td>
+            <td class="team-cell"><strong>SB Hirvensalo</strong></td>
+            <td class="num">8</td>
+            <td class="num">4</td>
+            <td class="num">1</td>
+            <td class="num">3</td>
+            <td class="num">47–43</td>
+            <td class="num pos">+4</td>
+            <td class="num pts"><strong>9</strong></td>
+            <td class="num muted">1.13</td>
+            <td class="num muted">6 / 0</td>
+            <td class="form-cell"><span class="form-badge badge-loss">H</span><span class="form-badge badge-win">V</span><span class="form-badge badge-win">V</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-draw">T</span></td>
+          </tr>
+          <tr class="row-sekta">
+            <td class="num">5.</td>
+            <td class="team-cell"><strong>SekTa</strong></td>
+            <td class="num">8</td>
+            <td class="num">3</td>
+            <td class="num">0</td>
+            <td class="num">5</td>
+            <td class="num">31–33</td>
+            <td class="num neg">-2</td>
+            <td class="num pts"><strong>6</strong></td>
+            <td class="num muted">0.75</td>
+            <td class="num muted">1 / 0</td>
+            <td class="form-cell"><span class="form-badge badge-loss">H</span><span class="form-badge badge-win">V</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-loss">H</span></td>
+          </tr>
+          <tr class="">
+            <td class="num">6.</td>
+            <td class="team-cell"><strong>TBS</strong></td>
+            <td class="num">8</td>
+            <td class="num">3</td>
+            <td class="num">0</td>
+            <td class="num">5</td>
+            <td class="num">27–45</td>
+            <td class="num neg">-18</td>
+            <td class="num pts"><strong>6</strong></td>
+            <td class="num muted">0.75</td>
+            <td class="num muted">3 / 0</td>
+            <td class="form-cell"><span class="form-badge badge-loss">H</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-win">V</span><span class="form-badge badge-loss">H</span></td>
+          </tr>
+          <tr class="">
+            <td class="num">7.</td>
+            <td class="team-cell"><strong>SB Naantali II</strong></td>
+            <td class="num">8</td>
+            <td class="num">2</td>
+            <td class="num">1</td>
+            <td class="num">5</td>
+            <td class="num">35–47</td>
+            <td class="num neg">-12</td>
+            <td class="num pts"><strong>5</strong></td>
+            <td class="num muted">0.63</td>
+            <td class="num muted">0 / 0</td>
+            <td class="form-cell"><span class="form-badge badge-draw">T</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-win">V</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-loss">H</span></td>
+          </tr>
+          <tr class="">
+            <td class="num">8.</td>
+            <td class="team-cell"><strong>SBS Masku II</strong></td>
+            <td class="num">8</td>
+            <td class="num">1</td>
+            <td class="num">1</td>
+            <td class="num">6</td>
+            <td class="num">27–39</td>
+            <td class="num neg">-12</td>
+            <td class="num pts"><strong>3</strong></td>
+            <td class="num muted">0.38</td>
+            <td class="num muted">0 / 0</td>
+            <td class="form-cell"><span class="form-badge badge-draw">T</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-loss">H</span><span class="form-badge badge-win">V</span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="tulevat-pelit">
+      <h2>📅 Tulevat ottelut (13 kpl)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Päivämäärä</th>
+              <th class="num">Klo</th>
+              <th>Ottelu</th>
+              <th>Halli / Paikkakunta</th>
+              <th>Lähetys</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td><strong>Su 20.12.2026</strong></td>
+            <td class="num">10:00</td>
+            <td>SB Hirvensalo – <strong>SekTa</strong></td>
+            <td>SB-Areena, <span class="muted">Turku</span></td>
+            <td><a href="https://salibandy.tv/event/271489044/451363801" target="_blank" rel="noopener">SalibandyTV</a></td>
+          </tr>
+          <tr>
+            <td><strong>Su 20.12.2026</strong></td>
+            <td class="num">14:00</td>
+            <td><strong>SekTa</strong> – SBS Masku II</td>
+            <td>SB-Areena, <span class="muted">Turku</span></td>
+            <td><a href="https://salibandy.tv/event/271489044/451364101" target="_blank" rel="noopener">SalibandyTV</a></td>
+          </tr>
+          <tr>
+            <td><strong>Su 3.1.2027</strong></td>
+            <td class="num">12:30</td>
+            <td><strong>SekTa</strong> – SBS Wirmo 2</td>
+            <td>Kalevanniemen liikuntahalli</td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>Su 3.1.2027</strong></td>
+            <td class="num">15:00</td>
+            <td>SB Hirvensalo – <strong>SekTa</strong></td>
+            <td>Kalevanniemen liikuntahalli</td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>Su 17.1.2027</strong></td>
+            <td class="num">12:00</td>
+            <td>SBS Masku II – <strong>SekTa</strong></td>
+            <td>Hemmingin Liikuntahalli Masku, <span class="muted">Masku</span></td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>Su 17.1.2027</strong></td>
+            <td class="num">15:00</td>
+            <td><strong>SekTa</strong> – SB Naantali II</td>
+            <td>Hemmingin Liikuntahalli Masku, <span class="muted">Masku</span></td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>La 23.1.2027</strong></td>
+            <td class="num">13:30</td>
+            <td>TA-631 – <strong>SekTa</strong></td>
+            <td>Sport Garden Turku, <span class="muted">Turku</span></td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>La 23.1.2027</strong></td>
+            <td class="num">16:30</td>
+            <td><strong>SekTa</strong> – SB Naantali II</td>
+            <td>Sport Garden Turku, <span class="muted">Turku</span></td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>Su 7.2.2027</strong></td>
+            <td class="num">12:30</td>
+            <td><strong>SekTa</strong> – SB Hirvensalo</td>
+            <td>Kalevanniemen liikuntahalli</td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>Su 7.2.2027</strong></td>
+            <td class="num">15:00</td>
+            <td>Airisto SB – <strong>SekTa</strong></td>
+            <td>Kalevanniemen liikuntahalli</td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>Su 21.2.2027</strong></td>
+            <td class="num">10:00</td>
+            <td><strong>SekTa</strong> – Airisto SB</td>
+            <td>Sport Garden Turku, <span class="muted">Turku</span></td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>Su 21.2.2027</strong></td>
+            <td class="num">15:30</td>
+            <td>SB Naantali II – <strong>SekTa</strong></td>
+            <td>Sport Garden Turku, <span class="muted">Turku</span></td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          <tr>
+            <td><strong>Su 7.3.2027</strong></td>
+            <td class="num">19:30</td>
+            <td><strong>SekTa</strong> – TBS</td>
+            <td>SB-Areena, <span class="muted">Turku</span></td>
+            <td><span class="muted">–</span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="pisteporssi">
+      <h2>🏒 SekTan kenttäpelaajien pistepörssi (2026-2027)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th class="num">Nro</th>
+              <th>Pelaaja</th>
+              <th class="num" title="Ottelut">O</th>
+              <th class="num" title="Maalit">M</th>
+              <th class="num" title="Syötöt">S</th>
+              <th class="num" title="Pisteet">P</th>
+              <th class="num" title="Pisteet per ottelu">P/O</th>
+              <th class="num" title="Jäähyminuutit">RM</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td class="num muted">1.</td>
+            <td class="num">#4</td>
+            <td><strong>Ristimäki Joona</strong></td>
+            <td class="num">8</td>
+            <td class="num">3</td>
+            <td class="num">5</td>
+            <td class="num pts"><strong>8</strong></td>
+            <td class="num muted">1.00</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">2.</td>
+            <td class="num">#11</td>
+            <td><strong>Laine Jukka-Pekka</strong></td>
+            <td class="num">8</td>
+            <td class="num">3</td>
+            <td class="num">5</td>
+            <td class="num pts"><strong>8</strong></td>
+            <td class="num muted">1.00</td>
+            <td class="num muted">2</td>
+          </tr>
+          <tr>
+            <td class="num muted">3.</td>
+            <td class="num">#22</td>
+            <td><strong>Vikman Petri</strong></td>
+            <td class="num">5</td>
+            <td class="num">1</td>
+            <td class="num">5</td>
+            <td class="num pts"><strong>6</strong></td>
+            <td class="num muted">1.20</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">4.</td>
+            <td class="num">#10</td>
+            <td><strong>Aaltonen Eino</strong> <span class="tag-note">R</span></td>
+            <td class="num">6</td>
+            <td class="num">5</td>
+            <td class="num">0</td>
+            <td class="num pts"><strong>5</strong></td>
+            <td class="num muted">0.83</td>
+            <td class="num muted">4</td>
+          </tr>
+          <tr>
+            <td class="num muted">5.</td>
+            <td class="num">#15</td>
+            <td><strong>Nykänen Akseli</strong></td>
+            <td class="num">6</td>
+            <td class="num">3</td>
+            <td class="num">1</td>
+            <td class="num pts"><strong>4</strong></td>
+            <td class="num muted">0.67</td>
+            <td class="num muted">2</td>
+          </tr>
+          <tr>
+            <td class="num muted">6.</td>
+            <td class="num">#20</td>
+            <td><strong>Saarinen Veikka</strong></td>
+            <td class="num">8</td>
+            <td class="num">3</td>
+            <td class="num">1</td>
+            <td class="num pts"><strong>4</strong></td>
+            <td class="num muted">0.50</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">7.</td>
+            <td class="num">#19</td>
+            <td><strong>Aaltonen Mika</strong></td>
+            <td class="num">5</td>
+            <td class="num">2</td>
+            <td class="num">2</td>
+            <td class="num pts"><strong>4</strong></td>
+            <td class="num muted">0.80</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">8.</td>
+            <td class="num">#21</td>
+            <td><strong>Aaltonen Niko</strong></td>
+            <td class="num">8</td>
+            <td class="num">3</td>
+            <td class="num">0</td>
+            <td class="num pts"><strong>3</strong></td>
+            <td class="num muted">0.38</td>
+            <td class="num muted">2</td>
+          </tr>
+          <tr>
+            <td class="num muted">9.</td>
+            <td class="num">#64</td>
+            <td><strong>Vallin Onni</strong></td>
+            <td class="num">8</td>
+            <td class="num">2</td>
+            <td class="num">1</td>
+            <td class="num pts"><strong>3</strong></td>
+            <td class="num muted">0.38</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">10.</td>
+            <td class="num">#55</td>
+            <td><strong>Halme Vesa</strong></td>
+            <td class="num">5</td>
+            <td class="num">1</td>
+            <td class="num">2</td>
+            <td class="num pts"><strong>3</strong></td>
+            <td class="num muted">0.60</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">11.</td>
+            <td class="num">#66</td>
+            <td><strong>Oja-Nisula Miika</strong></td>
+            <td class="num">6</td>
+            <td class="num">1</td>
+            <td class="num">2</td>
+            <td class="num pts"><strong>3</strong></td>
+            <td class="num muted">0.50</td>
+            <td class="num muted">2</td>
+          </tr>
+          <tr>
+            <td class="num muted">12.</td>
+            <td class="num">#42</td>
+            <td><strong>Kananen Henri</strong></td>
+            <td class="num">8</td>
+            <td class="num">0</td>
+            <td class="num">3</td>
+            <td class="num pts"><strong>3</strong></td>
+            <td class="num muted">0.38</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">13.</td>
+            <td class="num">#13</td>
+            <td><strong>Vainio Joni</strong></td>
+            <td class="num">6</td>
+            <td class="num">2</td>
+            <td class="num">0</td>
+            <td class="num pts"><strong>2</strong></td>
+            <td class="num muted">0.33</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">14.</td>
+            <td class="num">#71</td>
+            <td><strong>Kiilunen Juha</strong></td>
+            <td class="num">8</td>
+            <td class="num">2</td>
+            <td class="num">0</td>
+            <td class="num pts"><strong>2</strong></td>
+            <td class="num muted">0.25</td>
+            <td class="num muted">2</td>
+          </tr>
+          <tr>
+            <td class="num muted">15.</td>
+            <td class="num">#87</td>
+            <td><strong>Härmävaara Heikki</strong></td>
+            <td class="num">2</td>
+            <td class="num">0</td>
+            <td class="num">1</td>
+            <td class="num pts"><strong>1</strong></td>
+            <td class="num muted">0.50</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">16.</td>
+            <td class="num">#2</td>
+            <td><strong>Nynäs Niko</strong></td>
+            <td class="num">6</td>
+            <td class="num">0</td>
+            <td class="num">1</td>
+            <td class="num pts"><strong>1</strong></td>
+            <td class="num muted">0.17</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">17.</td>
+            <td class="num">#28</td>
+            <td><strong>Mäenranta Ville</strong></td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num pts"><strong>0</strong></td>
+            <td class="num muted">0.00</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">18.</td>
+            <td class="num">#62</td>
+            <td><strong>Ollila Ilmari</strong></td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num pts"><strong>0</strong></td>
+            <td class="num muted">0.00</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">19.</td>
+            <td class="num">#88</td>
+            <td><strong>Bäckström Jerker</strong></td>
+            <td class="num">3</td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num pts"><strong>0</strong></td>
+            <td class="num muted">0.00</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num muted">20.</td>
+            <td class="num">#7</td>
+            <td><strong>Perälä Sami</strong></td>
+            <td class="num">6</td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num pts"><strong>0</strong></td>
+            <td class="num muted">0.00</td>
+            <td class="num muted">0</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="maalivahdit">
+      <h2>🧤 Maalivahdit (2026-2027)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">Nro</th>
+              <th>Maalivahti</th>
+              <th class="num" title="Kokoonpanossa">O</th>
+              <th class="num" title="Pelatut ottelut">PO</th>
+              <th class="num" title="Torjunnat">To</th>
+              <th class="num" title="Torjunnat per ottelu">T/O</th>
+              <th class="num" title="Päästetyt maalit">PM</th>
+              <th class="num" title="Päästetyt maalit per ottelu">PM/O</th>
+              <th class="num" title="Torjuntaprosentti">T%</th>
+              <th class="num" title="Syötöt">S</th>
+              <th class="num" title="Jäähyminuutit">RM</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td class="num">#23</td>
+            <td><strong>Virta Matias</strong></td>
+            <td class="num">7</td>
+            <td class="num">5</td>
+            <td class="num"><strong>97</strong></td>
+            <td class="num muted">19.40</td>
+            <td class="num">20</td>
+            <td class="num muted">4.00</td>
+            <td class="num pts"><strong>82.9 %</strong></td>
+            <td class="num muted">0</td>
+            <td class="num muted">0</td>
+          </tr>
+          <tr>
+            <td class="num">#3</td>
+            <td><strong>Ahven Mika</strong></td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num"><strong>0</strong></td>
+            <td class="num muted">-</td>
+            <td class="num">0</td>
+            <td class="num muted">-</td>
+            <td class="num pts"><strong>–</strong></td>
+            <td class="num muted">0</td>
+            <td class="num muted">0</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="pelatut-pelit">
+      <h2>✅ Pelatut ottelut (8 kpl, uusin ensin)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Päivämäärä</th>
+              <th>Ottelu</th>
+              <th class="num">Tulos</th>
+              <th class="num">Erät</th>
+              <th class="num">SekTa</th>
+              <th>Halli</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>La 21.11.2026</td>
+            <td><strong>SekTa</strong> – SBS Wirmo 2</td>
+            <td class="num pts"><strong>1–4</strong></td>
+            <td class="num muted">0–1, 1–2, 0–1, 0–0</td>
+            <td class="num"><span class="form-badge badge-loss">H</span></td>
+            <td class="muted">Taivassalon liikuntahalli</td>
+          </tr>
+          <tr>
+            <td>La 21.11.2026</td>
+            <td>TA-631 – <strong>SekTa</strong></td>
+            <td class="num pts"><strong>9–6</strong></td>
+            <td class="num muted">4–2, 3–2, 2–2, 0–0</td>
+            <td class="num"><span class="form-badge badge-loss">H</span></td>
+            <td class="muted">Taivassalon liikuntahalli</td>
+          </tr>
+          <tr>
+            <td>La 31.10.2026</td>
+            <td>TA-631 – <strong>SekTa</strong></td>
+            <td class="num pts"><strong>6–3</strong></td>
+            <td class="num muted">3–0, 0–2, 3–1, 0–0</td>
+            <td class="num"><span class="form-badge badge-loss">H</span></td>
+            <td class="muted">Sport Garden Turku</td>
+          </tr>
+          <tr>
+            <td>La 31.10.2026</td>
+            <td><strong>SekTa</strong> – TBS</td>
+            <td class="num pts"><strong>8–2</strong></td>
+            <td class="num muted">5–1, 0–0, 3–1, 0–0</td>
+            <td class="num"><span class="form-badge badge-win">V</span></td>
+            <td class="muted">Sport Garden Turku</td>
+          </tr>
+          <tr>
+            <td>Su 4.10.2026</td>
+            <td>Airisto SB – <strong>SekTa</strong></td>
+            <td class="num pts"><strong>4–3</strong></td>
+            <td class="num muted">2–0, 0–1, 2–2, 0–0</td>
+            <td class="num"><span class="form-badge badge-loss">H</span></td>
+            <td class="muted">SB-Areena</td>
+          </tr>
+          <tr>
+            <td>Su 4.10.2026</td>
+            <td><strong>SekTa</strong> – SBS Wirmo 2</td>
+            <td class="num pts"><strong>5–3</strong></td>
+            <td class="num muted">1–1, 1–2, 3–0, 0–0</td>
+            <td class="num"><span class="form-badge badge-win">V</span></td>
+            <td class="muted">SB-Areena</td>
+          </tr>
+          <tr>
+            <td>La 12.9.2026</td>
+            <td>SBS Masku II – <strong>SekTa</strong></td>
+            <td class="num pts"><strong>4–5</strong></td>
+            <td class="num muted">2–4, 1–1, 1–0, 0–0</td>
+            <td class="num"><span class="form-badge badge-win">V</span></td>
+            <td class="muted">HaNi-Halli Mynämäki</td>
+          </tr>
+          <tr>
+            <td>La 12.9.2026</td>
+            <td><strong>SekTa</strong> – TBS</td>
+            <td class="num pts"><strong>0–1</strong></td>
+            <td class="num muted">0–1, 0–0, 0–0, 0–0</td>
+            <td class="num"><span class="form-badge badge-loss">H</span></td>
+            <td class="muted">HaNi-Halli Mynämäki</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <div>Lähde: <a href="https://tulospalvelu.salibandy.fi/team/2814/info" target="_blank" rel="noopener">Suomen Salibandyliitto – Tulospalvelu (SekTa)</a></div>
+      <div>Staattinen JSON-versio: <a href="sekta-sarja.json">sekta-sarja.json</a> · Päivitetty 20.12.2026 klo 00:36</div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -6140,3 +6140,27 @@ body.mobile-ui {
     gap: 6px;
     flex-wrap: wrap;
 }
+
+/* ── v85.0: SekTa Staattinen Sarja & Pisteet -välilehti ── */
+.highlight-standings {
+    border-color: rgba(251, 191, 36, 0.55) !important;
+    color: #fde68a !important;
+    background: rgba(245, 158, 11, 0.14) !important;
+    text-decoration: none;
+}
+.highlight-standings:hover {
+    background: rgba(245, 158, 11, 0.26) !important;
+    color: #ffffff !important;
+}
+.highlight-standings-tab {
+    flex-shrink: 0;
+    text-decoration: none;
+    border-color: rgba(251, 191, 36, 0.5) !important;
+    color: #fde68a !important;
+    background: rgba(245, 158, 11, 0.12) !important;
+    margin-left: 6px;
+}
+.highlight-standings-tab:hover {
+    background: rgba(245, 158, 11, 0.25) !important;
+    color: #ffffff !important;
+}

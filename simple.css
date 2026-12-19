@@ -2072,3 +2072,12 @@ html, body {
 .event-select {
     min-width: 130px;
 }
+
+/* ── v85.0: SekTa Staattinen Sarja -linkki ── */
+.btn-header.highlight-standings {
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.16);
+    text-decoration: none;
+    white-space: nowrap;
+}
