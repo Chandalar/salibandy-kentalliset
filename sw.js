@@ -1,9 +1,9 @@
 /* ============================================================
-   SERVICE WORKER – Kentälliset PWA v85.0
+   SERVICE WORKER – Kentälliset PWA v86.0
    Fast, ultra-lightweight, 100% offline-ready & local-first
    ============================================================ */
 
-const CACHE_NAME = 'kentalliset-v85.0';
+const CACHE_NAME = 'kentalliset-v86.0';
 const APP_SHELL = [
     './',
     './index.html',
