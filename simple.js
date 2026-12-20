@@ -468,7 +468,18 @@
         return false;
     }
 
+    function updateStandingsLinksForTeam(curTeam) {
+        const isFbc = !!(curTeam && /fbc|akatemia|10\s*ak/i.test(String(curTeam.name || '')));
+        const href = isFbc ? 'fbc-10-akatemia.html' : 'sekta-sarja.html';
+        const title = isFbc
+            ? 'FBC 10 Akatemia – staattinen sarjatilanne, pistepörssi ja tilastoarkisto'
+            : 'SekTan staattinen sarjatilanne, pistepörssi ja tilastoarkisto';
+        const btn = document.getElementById('btn-simple-sarja');
+        if (btn) { btn.setAttribute('href', href); btn.title = title; }
+    }
+
     function renderTeamSyncBadge(curTeam, targetId) {
+        updateStandingsLinksForTeam(curTeam);
         const el = document.getElementById(targetId);
         if (!el) return;
         const isCloud = isCloudTeam(curTeam);

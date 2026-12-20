@@ -55,7 +55,7 @@
         ]
       },
       {
-        "source": "sekta-sarja.json",
+        "source": "{sekta-sarja,fbc-10-akatemia}.json",
         "headers": [
           {
             "key": "Cache-Control",
