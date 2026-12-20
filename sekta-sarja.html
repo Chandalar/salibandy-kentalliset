@@ -39,8 +39,8 @@ section.card h2{margin:0 0 10px;font-size:1.08rem;color:#fff;display:flex;align-
 .prose{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:11px 13px;margin:0 0 12px;font-size:.84rem;color:#cbd5e1}
 .prose p{margin:0 0 5px}.prose p:last-child{margin-bottom:0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
-@media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.box{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:11px 13px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:11px 13px;min-width:0}
 .box h3{margin:0 0 8px;font-size:.9rem;color:#e2e8f0}
 .box ul{margin:0;padding-left:18px;font-size:.83rem;color:#cbd5e1}
 .box li{margin-bottom:4px}
@@ -100,7 +100,7 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid #1e293b;font-size:.
     <div class="hero-meta">
       Kuluva kausi: <b>M3DIV LR (M3D-B LR)</b> ·
       Arkisto: <b>21 kautta · 385 ottelua · 1852 maalia · 81 pelaajaa</b> ·
-      Päivitetty: <time datetime="2026-12-20T07:35:07.727Z"><b>20.12.2026 klo 09:35</b></time>
+      Päivitetty: <time datetime="2026-12-20T07:36:32.418Z"><b>20.12.2026 klo 09:36</b></time>
       (viikoittain päivittyvä 100 % staattinen HTML)
     </div>
     <p class="summary-text">SekTa (Sekundäärinen Taito, Turku) on kaudella 2026-2027 sarjassa M3DIV LR (M3D-B LR) sijalla 5/8: 8 ottelua, 3 voittoa, 0 tasapeliä, 5 tappiota, maaliero 31–33 (-2) ja 6 pistettä (0.75 p/o). Kuluvan kauden pistepörssin kärjessä: #4 Joona Ristimäki (3+5=8), #11 Jukka-Pekka Laine (3+5=8). Paras maalintekijä (2026-2027): #10 Eino Aaltonen (5 m). Ykkösmaalivahti (2026-2027): #23 Matias Virta (5 po, 97 to, T% 82.9 %, PM/O 4.00). Seuraava ottelu: Su 20.12.2026 klo 10:00 SB Hirvensalo – SekTa (SB-Areena, Turku).</p>
@@ -697,7 +697,7 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid #1e293b;font-size:.
 
   <footer>
     <div>Lähteet: <a href="https://tulospalvelu.salibandy.fi/team/2814/info" target="_blank" rel="noopener">Suomen Salibandyliitto – Tulospalvelu (2015–2027)</a> &amp; SekTan tilastoarkisto (2006–2025) · Viikkopäivitys hakee vain kuluvan kauden.</div>
-    <div>Staattinen JSON: <a href="sekta-sarja.json">sekta-sarja.json</a> · Päivitetty 20.12.2026 klo 09:35</div>
+    <div>Staattinen JSON: <a href="sekta-sarja.json">sekta-sarja.json</a> · Päivitetty 20.12.2026 klo 09:36</div>
   </footer>
 </main>
 </body>

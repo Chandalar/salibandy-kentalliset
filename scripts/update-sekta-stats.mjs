@@ -1245,8 +1245,8 @@ section.card h2{margin:0 0 10px;font-size:1.08rem;color:#fff;display:flex;align-
 .prose{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:11px 13px;margin:0 0 12px;font-size:.84rem;color:#cbd5e1}
 .prose p{margin:0 0 5px}.prose p:last-child{margin-bottom:0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
-@media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.box{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:11px 13px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:11px 13px;min-width:0}
 .box h3{margin:0 0 8px;font-size:.9rem;color:#e2e8f0}
 .box ul{margin:0;padding-left:18px;font-size:.83rem;color:#cbd5e1}
 .box li{margin-bottom:4px}
