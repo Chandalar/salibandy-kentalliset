@@ -4,7 +4,7 @@ Write-Host "Aloitetaan paivitysten julkaisu osoitteeseen https://kokoonpano.web.
 
 # 1. Tallenna ja tyonna GitHubiin (main & gh-pages)
 git add .
-git commit -m "v88.0: FBC 10 Akatemia staattinen tilastosivu (2023-2027) + pelinjälkeinen (+2h) & sunnuntai klo 19 automaattipäivitys molemmille joukkueille"
+git commit -m "v88.1: FBC 10 Akatemia täysi 7 kauden tilastoarkisto (2020-2027, 178 ottelua, Mika Aaltonen / Vesa Lankila / Vesa Halme valmennuskaudet)"
 git push origin main
 git checkout gh-pages
 git merge main

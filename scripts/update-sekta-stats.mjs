@@ -49,7 +49,7 @@ const TEAM_PRESETS = {
     htmlFile: 'fbc-10-akatemia.html',
     jsonFile: 'fbc-10-akatemia.json',
     historyFile: 'fbc-10-akatemia-historia.json',
-    historySourceNote: 'Suomen Salibandyliitto – Tulospalvelu (FBC Turku Akatemia, team_id=27934)',
+    historySourceNote: 'Suomen Salibandyliitto – Tulospalvelu (FBC Turku 2010-ikäluokka / Akatemia, 2020–2027, valmennus Mika Aaltonen / Vesa Lankila / Vesa Halme)',
     defaultSiblingHref: 'sekta-sarja.html',
     defaultSiblingLabel: 'SekTa-tilastot',
     defaultAltHref: '',
@@ -304,8 +304,8 @@ async function fetchTulospalveluData() {
     });
 
     console.log(`[1/2] Haetaan (${TEAM_DISPLAY}) kuluvan kauden sarjataulukot ja ottelut: ${INFO_URL}`);
-    await page.goto(INFO_URL, { waitUntil: kind === 'puppeteer' ? 'networkidle2' : 'networkidle', timeout: 40000 });
-    await new Promise((r) => setTimeout(r, 2000));
+    await page.goto(INFO_URL, { waitUntil: kind === 'puppeteer' ? 'networkidle2' : 'load', timeout: 45000 });
+    await new Promise((r) => setTimeout(r, kind === 'puppeteer' ? 2000 : 3500));
 
     // Dismiss cookies if shown
     await page.evaluate(() => {
@@ -328,8 +328,8 @@ async function fetchTulospalveluData() {
     });
 
     console.log(`[2/2] Haetaan (${TEAM_DISPLAY}) kuluvan kauden pistepörssi ja maalivahdit: ${PLAYERS_URL}`);
-    await page.goto(PLAYERS_URL, { waitUntil: kind === 'puppeteer' ? 'networkidle2' : 'networkidle', timeout: 40000 });
-    await new Promise((r) => setTimeout(r, 2000));
+    await page.goto(PLAYERS_URL, { waitUntil: kind === 'puppeteer' ? 'networkidle2' : 'load', timeout: 45000 });
+    await new Promise((r) => setTimeout(r, kind === 'puppeteer' ? 2000 : 3500));
 
     // Check if the current season has multiple categories in the 2nd .seasonselect (SARJA) dropdown!
     const selectCount = await page.$$eval('.seasonselect .v-field', (els) => els.length);
@@ -635,10 +635,13 @@ function classifyLevel(levelStr) {
   if (s.includes('kars')) return 'Karsinnat';
   if (s.includes('lopputurnau') || s.includes('lopputapahtum') || /\blt\b/.test(s)) return 'Valtakunnalliset lopputurnaukset';
   if (/u17|u18/.test(s)) return s.includes('jatkosarja') || s.includes('es+lr') ? 'U17–18 Jatkosarja (ES+LR)' : 'U17–18 Aluesarja (LR)';
-  if (/\bp16\b/.test(s)) return 'P16 Aluesarja';
+  if (/p17-18|\bp17\b/.test(s)) return 'P17–18 Aluesarja (LR)';
+  if (/\bp16\b/.test(s)) return s.includes('kilpa') ? 'P16 Kilpasarja (SS+LR)' : 'P16 Aluesarja';
   if (/\bp15\b/.test(s)) return 'P15 Aluesarja';
   if (/\bp14\b/.test(s)) return 'P14 Aluesarja';
   if (/\bp13\b/.test(s)) return 'P13 Aluesarja';
+  if (/\bp12\b/.test(s)) return 'P12 Aluesarja';
+  if (/\be2\b|e2-pojat/.test(s)) return 'E2-pojat Aluesarja';
   if (/^iii[\s-]|3[\s-]div|m3d/.test(s)) return 'III-divisioona';
   if (/^iv[\s-]|4[\s-]div|m4d/.test(s)) return 'IV-divisioona';
   if (/^v[\s-]|5[\s-]div|m5d/.test(s)) return 'V-divisioona';
@@ -714,7 +717,8 @@ function computeAllTimeData(currentData, archive) {
     leaguePoints: primaryStanding ? primaryStanding.points : null,
     totalRecord: currTotalRecord,
     teamStats: { penaltiesMin: currTotalPim, yvGoals: currTotalYV, avGoals: currTotalAV },
-    note: 'Kuluva kausi (käynnissä).',
+    coaches: teamKey === 'fbc-10-akatemia' ? 'Mika Aaltonen & Vesa Lankila' : '',
+    note: teamKey === 'fbc-10-akatemia' ? 'Valmennus: Mika Aaltonen & Vesa Lankila. Kuluva kausi (käynnissä).' : 'Kuluva kausi (käynnissä).',
     groupUrl: currentData.league.groupUrl,
     standings: currentData.standings,
     skaters: currentData.skaters,
@@ -774,17 +778,20 @@ function computeAllTimeData(currentData, archive) {
   const skaterMap = new Map();
   const singleSeasonPerformances = [];
   for (const s of allSeasonsDesc) {
+    const seasonHasPoints = !s.pointsHidden && (s.skaters || []).some((x) => (x.points || 0) > 0 || (x.goals || 0) > 0);
     for (const p of s.skaters || []) {
       const name = normalizePlayerName(p.name, false);
       if (!name || !((p.games || 0) > 0 || (p.goals || 0) > 0 || (p.assists || 0) > 0)) continue;
       if (!skaterMap.has(name)) {
         skaterMap.set(name, {
-          name, games: 0, goals: 0, assists: 0, points: 0, penaltyMinutes: 0,
+          name, games: 0, gamesWithPoints: 0, goals: 0, assists: 0, points: 0, penaltyMinutes: 0,
           gwg: 0, yv: 0, av: 0, hattricks: 0, tm: 0, im: 0, seasons: [], bestSeasonPoints: -1, bestSeasonLabel: '',
         });
       }
       const t = skaterMap.get(name);
-      t.games += p.games || 0; t.goals += p.goals || 0; t.assists += p.assists || 0;
+      t.games += p.games || 0;
+      t.gamesWithPoints += p.gamesWithPoints ?? (seasonHasPoints ? (p.games || 0) : 0);
+      t.goals += p.goals || 0; t.assists += p.assists || 0;
       const pts = p.points || ((p.goals || 0) + (p.assists || 0));
       t.points += pts; t.penaltyMinutes += p.penaltyMinutes || 0;
       t.gwg += p.gwg || 0; t.yv += p.yv || 0; t.av += p.av || 0; t.hattricks += p.hattricks || 0; t.tm += p.tm || 0; t.im += p.im || 0;
@@ -793,24 +800,27 @@ function computeAllTimeData(currentData, archive) {
         t.bestSeasonPoints = pts;
         t.bestSeasonLabel = pts > 0 ? `${shortSeason(s.season)}: ${p.goals}+${p.assists}=${pts}` : '';
       }
-      if (pts > 0) singleSeasonPerformances.push({ name, season: s.season, games: p.games || 0, goals: p.goals || 0, assists: p.assists || 0, points: pts });
+      if (pts > 0) singleSeasonPerformances.push({ name, season: s.season, games: p.gamesWithPoints ?? (p.games || 0), goals: p.goals || 0, assists: p.assists || 0, points: pts });
     }
   }
 
   const allTimeSkaters = Array.from(skaterMap.values())
-    .map((p) => ({
-      name: p.name, seasonsCount: p.seasons.length, activeSpan: computeSpan(p.seasons),
-      games: p.games, goals: p.goals, assists: p.assists, points: p.points,
-      pointsPerGame: p.games > 0 ? (p.points / p.games).toFixed(2) : '0.00',
-      pointsPerGameNum: p.games > 0 ? p.points / p.games : 0,
-      goalsPerGameNum: p.games > 0 ? p.goals / p.games : 0,
-      assistsPerGameNum: p.games > 0 ? p.assists / p.games : 0,
-      goalSharePct: p.points > 0 ? (p.goals / p.points) * 100 : 0,
-      assistSharePct: p.points > 0 ? (p.assists / p.points) * 100 : 0,
-      pimPerGameNum: p.games > 0 ? p.penaltyMinutes / p.games : 0,
-      penaltyMinutes: p.penaltyMinutes, gwg: p.gwg, yv: p.yv, av: p.av, hattricks: p.hattricks, tm: p.tm, im: p.im,
-      bestSeason: p.bestSeasonLabel || '–',
-    }))
+    .map((p) => {
+      const gDenom = p.gamesWithPoints;
+      return {
+        name: p.name, seasonsCount: p.seasons.length, activeSpan: computeSpan(p.seasons),
+        games: p.games, gamesWithPoints: gDenom, goals: p.goals, assists: p.assists, points: p.points,
+        pointsPerGame: gDenom > 0 ? (p.points / gDenom).toFixed(2) : '–',
+        pointsPerGameNum: gDenom > 0 ? p.points / gDenom : 0,
+        goalsPerGameNum: gDenom > 0 ? p.goals / gDenom : 0,
+        assistsPerGameNum: gDenom > 0 ? p.assists / gDenom : 0,
+        goalSharePct: p.points > 0 ? (p.goals / p.points) * 100 : 0,
+        assistSharePct: p.points > 0 ? (p.assists / p.points) * 100 : 0,
+        pimPerGameNum: gDenom > 0 ? p.penaltyMinutes / gDenom : 0,
+        penaltyMinutes: p.penaltyMinutes, gwg: p.gwg, yv: p.yv, av: p.av, hattricks: p.hattricks, tm: p.tm, im: p.im,
+        bestSeason: p.bestSeasonLabel || '–',
+      };
+    })
     .sort((a, b) => (b.points - a.points) || (b.goals - a.goals) || (b.assists - a.assists) || (b.games - a.games) || a.name.localeCompare(b.name, 'fi'))
     .map((p, idx) => ({ rank: idx + 1, ...p }));
 
@@ -821,13 +831,16 @@ function computeAllTimeData(currentData, archive) {
       const name = normalizePlayerName(g.name, false);
       if (!name || ((g.played || 0) <= 0 && (g.saves || 0) <= 0 && (g.goalsAgainst || 0) <= 0)) continue;
       if (!goalieMap.has(name)) {
-        goalieMap.set(name, { name, played: 0, playedWithStats: 0, saves: 0, goalsAgainst: 0, shutouts: 0, assists: 0, penaltyMinutes: 0, seasons: [] });
+        goalieMap.set(name, { name, played: 0, playedWithStats: 0, saves: 0, goalsAgainst: 0, savesWithGa: 0, gaWithSaves: 0, shutouts: 0, assists: 0, penaltyMinutes: 0, seasons: [] });
       }
       const t = goalieMap.get(name);
       t.played += g.played || 0;
-      const hasStats = (g.saves || 0) > 0 || (g.goalsAgainst || 0) > 0;
-      t.playedWithStats += g.playedWithStats ?? (hasStats ? (g.played || 0) : 0);
+      const hasComplete = (g.savesWithGa !== undefined) ? (g.savesWithGa > 0 && g.gaWithSaves > 0) : ((g.saves || 0) > 0 && (g.goalsAgainst || 0) > 0);
+      const sWithGa = g.savesWithGa ?? (hasComplete ? (g.saves || 0) : 0);
+      const gaWithS = g.gaWithSaves ?? (hasComplete ? (g.goalsAgainst || 0) : 0);
+      t.playedWithStats += g.playedWithStats ?? (hasComplete ? (g.played || 0) : 0);
       t.saves += g.saves || 0; t.goalsAgainst += g.goalsAgainst || 0;
+      t.savesWithGa += sWithGa; t.gaWithSaves += gaWithS;
       t.shutouts += g.shutouts || 0; t.assists += g.assists || 0; t.penaltyMinutes += g.penaltyMinutes || 0;
       if (!t.seasons.includes(s.season)) t.seasons.push(s.season);
     }
@@ -835,12 +848,12 @@ function computeAllTimeData(currentData, archive) {
 
   const allTimeGoalies = Array.from(goalieMap.values())
     .map((g) => {
-      const shots = g.saves + g.goalsAgainst;
+      const shots = g.savesWithGa + g.gaWithSaves;
       return {
         name: g.name, seasonsCount: g.seasons.length, activeSpan: computeSpan(g.seasons),
         played: g.played, playedWithStats: g.playedWithStats, saves: g.saves, goalsAgainst: g.goalsAgainst,
-        savePct: shots > 0 ? ((g.saves / shots) * 100).toFixed(1) : '-',
-        gaa: g.playedWithStats > 0 ? (g.goalsAgainst / g.playedWithStats).toFixed(2) : '-',
+        savePct: shots > 0 ? ((g.savesWithGa / shots) * 100).toFixed(1) : '-',
+        gaa: g.playedWithStats > 0 ? (g.gaWithSaves / g.playedWithStats).toFixed(2) : '-',
         shutouts: g.shutouts, assists: g.assists, penaltyMinutes: g.penaltyMinutes,
       };
     })
@@ -989,15 +1002,15 @@ function computeAllTimeData(currentData, archive) {
     mostPoints: topBy(allTimeSkaters, (a, b) => (b.points - a.points) || (b.goals - a.goals)),
     mostGoals: topBy(allTimeSkaters, (a, b) => (b.goals - a.goals) || (b.points - a.points)),
     mostAssists: topBy(allTimeSkaters, (a, b) => (b.assists - a.assists) || (b.points - a.points)),
-    bestPPG: topBy(allTimeSkaters.filter((p) => p.games >= minGamesRate), (a, b) => (b.pointsPerGameNum - a.pointsPerGameNum) || (b.points - a.points)),
-    bestGPG: topBy(allTimeSkaters.filter((p) => p.games >= minGamesRate), (a, b) => (b.goalsPerGameNum - a.goalsPerGameNum) || (b.goals - a.goals)),
-    bestAPG: topBy(allTimeSkaters.filter((p) => p.games >= minGamesRate), (a, b) => (b.assistsPerGameNum - a.assistsPerGameNum) || (b.assists - a.assists)),
+    bestPPG: topBy(allTimeSkaters.filter((p) => p.gamesWithPoints >= minGamesRate), (a, b) => (b.pointsPerGameNum - a.pointsPerGameNum) || (b.points - a.points)),
+    bestGPG: topBy(allTimeSkaters.filter((p) => p.gamesWithPoints >= minGamesRate), (a, b) => (b.goalsPerGameNum - a.goalsPerGameNum) || (b.goals - a.goals)),
+    bestAPG: topBy(allTimeSkaters.filter((p) => p.gamesWithPoints >= minGamesRate), (a, b) => (b.assistsPerGameNum - a.assistsPerGameNum) || (b.assists - a.assists)),
     purestSnipers: topBy(allTimeSkaters.filter((p) => p.points >= minPtsProfile), (a, b) => (b.goalSharePct - a.goalSharePct) || (b.goals - a.goals)),
     purestPlaymakers: topBy(allTimeSkaters.filter((p) => p.points >= minPtsProfile), (a, b) => (b.assistSharePct - a.assistSharePct) || (b.assists - a.assists)),
-    cleanestPlayers: topBy(allTimeSkaters.filter((p) => p.games >= minGamesClean), (a, b) => (a.pimPerGameNum - b.pimPerGameNum) || (b.games - a.games)),
-    zeroPimMostGames: topBy(allTimeSkaters.filter((p) => p.penaltyMinutes === 0 && p.games > 0), (a, b) => b.games - a.games),
+    cleanestPlayers: topBy(allTimeSkaters.filter((p) => p.gamesWithPoints >= minGamesClean), (a, b) => (a.pimPerGameNum - b.pimPerGameNum) || (b.gamesWithPoints - a.gamesWithPoints)),
+    zeroPimMostGames: topBy(allTimeSkaters.filter((p) => p.penaltyMinutes === 0 && p.gamesWithPoints > 0), (a, b) => b.gamesWithPoints - a.gamesWithPoints),
     mostPenaltyMinutes: topBy(allTimeSkaters, (a, b) => (b.penaltyMinutes - a.penaltyMinutes) || (b.games - a.games)),
-    highestPimRate: topBy(allTimeSkaters.filter((p) => p.games >= minGamesRate && p.penaltyMinutes > 0), (a, b) => (b.pimPerGameNum - a.pimPerGameNum)),
+    highestPimRate: topBy(allTimeSkaters.filter((p) => p.gamesWithPoints >= minGamesRate && p.penaltyMinutes > 0), (a, b) => (b.pimPerGameNum - a.pimPerGameNum)),
     mostHattricks: topBy(allTimeSkaters.filter((p) => p.hattricks > 0), (a, b) => (b.hattricks - a.hattricks) || (b.goals - a.goals)),
     mostGWG: topBy(allTimeSkaters.filter((p) => p.gwg > 0), (a, b) => (b.gwg - a.gwg) || (b.goals - a.goals)),
     mostYVGoals: topBy(allTimeSkaters.filter((p) => p.yv > 0), (a, b) => (b.yv - a.yv) || (b.goals - a.goals)),
@@ -1146,6 +1159,7 @@ function buildStaticHtml(data, historicalSeasons, allTime) {
     `Yhden kauden ennätykset: Pisteet ${fmtList(rec.bestSingleSeasonPoints.slice(0, 3), (p) => `${p.name} ${p.season} (${p.points} p: ${p.goals}+${p.assists})`)}. Maalit ${fmtList(rec.bestSingleSeasonGoals.slice(0, 3), (p) => `${p.name} ${p.season} (${p.goals} m)`)}.`,
     `Maalivahdit kautta aikain: Eniten otteluita ${fmtList(rec.mostGoalieGames.slice(0, 4), (g) => `${g.name} (${g.played} o)`)}. Eniten torjuntoja: ${fmtList(rec.mostSaves.slice(0, 3), (g) => `${g.name} (${g.saves} to, ${g.savePct} %)`)}.${rec.mostShutouts.length ? ` Eniten nollapelejä: ${fmtList(rec.mostShutouts, (g) => `${g.name} (${g.shutouts} np)`)}.` : ''}`,
     `Putket & otteluennätykset: Pisin voittoputki ${an.streaks.longestWin.count} ottelua (${an.streaks.longestWin.range}), pisin tappioton putki ${an.streaks.longestUnbeaten.count} ottelua (${an.streaks.longestUnbeaten.range}), pisin tappioputki ${an.streaks.longestLoss.count} ottelua (${an.streaks.longestLoss.range}). Suurin voitto: ${bigWin ? `${TN} – ${bigWin.opponent} ${bigWin.score} (${bigWin.dateFi}, ${bigWin.season})` : '–'}. Suurin tappio: ${bigLoss ? `${TN} – ${bigLoss.opponent} ${bigLoss.score} (${bigLoss.dateFi}, ${bigLoss.season})` : '–'}. Runsasmaalisin peli: ${highScore ? `${TN} – ${highScore.opponent} ${highScore.score} (${highScore.gf + highScore.ga} maalia, ${highScore.dateFi})` : '–'}.`,
+    historicalSeasons.some((s) => s.coaches) ? `Valmennushistoria: ${[...allTime.seasonsSummary].filter((x) => x.note && x.note.includes('Valmennus:')).map((x) => `${x.season}: ${(x.note.match(/Valmennus:\s*([^.]+)/) || [])[1] || ''}`).join(' | ')}.` : null,
     `Pelilliset tunnusluvut: Vahvin erä on ${bestPeriod.name} (maalit ${bestPeriod.gf}–${bestPeriod.ga}, ${bestPeriod.diff >= 0 ? '+' : ''}${bestPeriod.diff}, erävoitto% ${bestPeriod.winPct} %). Kotisaldo ${an.homeRecord.v}V–${an.homeRecord.t}T–${an.homeRecord.h}H (${an.homeRecord.winPct} %), vierassaldo ${an.awayRecord.v}V–${an.awayRecord.t}T–${an.awayRecord.h}H (${an.awayRecord.winPct} %). Yleisin pelihalli: ${topVenue ? `${topVenue.name} (${topVenue.o} o, ${topVenue.v}V–${topVenue.t}T–${topVenue.h}H, ${topVenue.winPct} %)` : '–'}. Yleisin vastustaja: ${topOpp ? `${topOpp.name} (${topOpp.o} o, ${topOpp.v}V–${topOpp.t}T–${topOpp.h}H)` : '–'}. Maalin pelejä (±1): ${an.matchTypes.oneGoalWins} voittoa, ${an.matchTypes.oneGoalLosses} tappiota. 10+ tehdyn maalin otteluita: ${an.matchTypes.tenPlusGames} kpl.`,
   ].filter(Boolean);
 
@@ -1252,7 +1266,7 @@ function buildStaticHtml(data, historicalSeasons, allTime) {
         `${r.gamesPlayed} O (${r.wins}V–${r.draws}T–${r.losses}H, ${winPct}%)`,
         `${r.goalsFor}–${r.goalsAgainst}`,
         `${rosterN} pel.`,
-        top ? `Kärki: ${top.name} ${top.goals}+${top.assists}=${top.points}` : null,
+        top && top.points > 0 ? `Kärki: ${top.name} ${top.goals}+${top.assists}=${top.points}` : (s.pointsHidden ? 'Pisteet piilotettu (juniorisarja)' : null),
       ].filter(Boolean).join(' · ');
 
       const statsStrip = [
@@ -1275,7 +1289,7 @@ function buildStaticHtml(data, historicalSeasons, allTime) {
       ].join('');
 
       const skatersHtml = s.skaters && s.skaters.length
-        ? `<div class="sb"><h3>Pelaajatilastot ${esc(s.season)} (${s.skaters.length} kenttäpelaajaa)</h3><div class="tw"><table class="t-sk2"><thead><tr><th>#</th><th>Pelaaja</th><th>O</th><th>M</th><th>S</th><th>P</th><th>P/O</th><th>RM</th>${seasonHasExtras ? '<th>VM</th><th>YV</th><th>AV</th><th>H</th>' : ''}</tr></thead><tbody>${s.skaters.map((p, i) => `<tr><td>${i + 1}.</td><td><b>${esc(p.name)}</b></td><td>${p.games}</td><td>${p.goals}</td><td>${p.assists}</td><td class="pts"><b>${p.points}</b></td><td>${esc(p.pointsPerGame)}</td><td>${p.penaltyMinutes}</td>${seasonHasExtras ? `<td>${p.gwg || '–'}</td><td>${p.yv || '–'}</td><td>${p.av || '–'}</td><td>${p.hattricks || '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div></div>`
+        ? `<div class="sb"><h3>Pelaajatilastot ${esc(s.season)} (${s.skaters.length} kenttäpelaajaa${s.pointsHidden ? ' – Salibandyliitto ei julkaise juniorien pistepörssiä' : ''})</h3><div class="tw"><table class="t-sk2"><thead><tr><th>#</th><th>Pelaaja</th><th>O</th><th>M</th><th>S</th><th>P</th><th>P/O</th><th>RM</th>${seasonHasExtras ? '<th>VM</th><th>YV</th><th>AV</th><th>H</th>' : ''}</tr></thead><tbody>${s.skaters.map((p, i) => `<tr><td>${i + 1}.</td><td><b>${esc(p.name)}</b></td><td>${p.games}</td><td>${s.pointsHidden ? '–' : p.goals}</td><td>${s.pointsHidden ? '–' : p.assists}</td><td class="pts"><b>${s.pointsHidden ? '–' : p.points}</b></td><td>${s.pointsHidden ? '–' : esc(p.pointsPerGame)}</td><td>${s.pointsHidden ? '–' : p.penaltyMinutes}</td>${seasonHasExtras ? `<td>${p.gwg || '–'}</td><td>${p.yv || '–'}</td><td>${p.av || '–'}</td><td>${p.hattricks || '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div></div>`
         : '';
 
       const goaliesHtml = s.goalies && s.goalies.length

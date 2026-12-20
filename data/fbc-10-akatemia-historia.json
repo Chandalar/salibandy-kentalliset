@@ -1,167 +1,287 @@
 {
-  "generatedAt": "2026-12-20T18:47:00.158Z",
-  "description": "FBC 10 Akatemia (FBC Turku Akatemia, team_id=27934) – Vahvistettu historiallinen arkisto (kaudet 2023-2024 – 2025-2026). Lisäkausia voi lisätä tähän tiedostoon helposti!",
-  "seasonsCount": 3,
-  "firstSeason": "2023-2024",
+  "generatedAt": "2026-12-20T21:47:32.638Z",
+  "description": "FBC 10 Akatemia (FBC Turku 2010-ikäluokka, valmennus Mika Aaltonen / Vesa Lankila / Vesa Halme) – Täydellinen historiallinen arkisto kausilta 2020-2021 – 2025-2026 (team_id 17054, 6754, 3913, 27934, 29860, 6731).",
+  "seasonsCount": 6,
+  "firstSeason": "2020-2021",
   "lastCompletedSeason": "2025-2026",
   "goalMilestones": [],
   "seasons": [
     {
       "season": "2025-2026",
-      "division": "P16-YHJS LR+SS+ES + P16 Haastaja LR",
-      "source": "Salibandyliitto Tulospalvelu (team_id=27934)",
-      "rank": 4,
-      "teamCount": 8,
-      "leaguePoints": 16,
+      "division": "P17-18 LR + P16-YHJS LR+SS+ES + P16 Haastaja LR",
+      "coaches": "Mika Aaltonen & Vesa Lankila",
+      "source": "Salibandyliitto Tulospalvelu (team_id=27934 & team_id=6731)",
+      "pointsHidden": false,
+      "rank": 5,
+      "teamCount": 7,
+      "leaguePoints": 13,
       "totalRecord": {
-        "gamesPlayed": 21,
-        "wins": 10,
-        "draws": 3,
-        "losses": 8,
-        "goalsFor": 103,
-        "goalsAgainst": 72,
-        "goalDiff": 31
+        "gamesPlayed": 39,
+        "wins": 16,
+        "draws": 4,
+        "losses": 19,
+        "goalsFor": 183,
+        "goalsAgainst": 165,
+        "goalDiff": 18
       },
       "teamStats": {
-        "penaltiesMin": 44,
-        "yvGoals": 6,
-        "avGoals": 0
+        "penaltiesMin": 98,
+        "yvGoals": 12,
+        "avGoals": 3
       },
-      "note": "Kauden sarjat: P16-YHJS LR+SS+ES (#4/8, 14o) · P16 Haastaja LR (#3/7, 5o).",
-      "groupUrl": "https://tulospalvelu.salibandy.fi/category/1988!sb2025lr/group/3/",
+      "note": "Valmennus: Mika Aaltonen & Vesa Lankila. Kauden sarjat: P17-18 LR (#5/7, 18o) · P16-YHJS LR+SS+ES (#4/8, 14o) · P16 Haastaja LR (#3/7, 5o). Joukkue pelasi kaudella kahdessa sarjassa: P16 LR H + valtakunnallinen lopputurnaus (FBC Turku Akatemia, 21 o) ja P17-18 LR (FBC Turku Valkoinen, 18 o).",
+      "groupUrl": "https://tulospalvelu.salibandy.fi/category/467!sb2025lr/group/1/",
       "standings": [
         {
           "rank": 1,
-          "team": "OU",
+          "team": "TPS",
           "isTarget": false,
-          "gamesPlayed": 14,
-          "wins": 10,
+          "gamesPlayed": 18,
+          "wins": 12,
           "draws": 2,
-          "losses": 2,
-          "goalsFor": 55,
-          "goalsAgainst": 33,
-          "goalDiff": "+22",
-          "goalDiffNum": 22,
-          "points": 22,
-          "ppGoals": 2,
+          "losses": 4,
+          "goalsFor": 102,
+          "goalsAgainst": 55,
+          "goalDiff": "+47",
+          "goalDiffNum": 47,
+          "points": 26,
+          "ppGoals": 5,
           "pkGoals": 1
         },
         {
           "rank": 2,
-          "team": "MäNMKY",
+          "team": "SB LuVe",
           "isTarget": false,
-          "gamesPlayed": 14,
-          "wins": 10,
-          "draws": 1,
+          "gamesPlayed": 18,
+          "wins": 11,
+          "draws": 4,
           "losses": 3,
-          "goalsFor": 64,
-          "goalsAgainst": 36,
-          "goalDiff": "+28",
-          "goalDiffNum": 28,
-          "points": 21,
+          "goalsFor": 90,
+          "goalsAgainst": 69,
+          "goalDiff": "+21",
+          "goalDiffNum": 21,
+          "points": 26,
           "ppGoals": 6,
-          "pkGoals": 0
+          "pkGoals": 1
         },
         {
           "rank": 3,
-          "team": "Hawks",
+          "team": "SalPa",
           "isTarget": false,
-          "gamesPlayed": 14,
-          "wins": 10,
+          "gamesPlayed": 18,
+          "wins": 11,
           "draws": 1,
-          "losses": 3,
-          "goalsFor": 88,
-          "goalsAgainst": 52,
-          "goalDiff": "+36",
-          "goalDiffNum": 36,
-          "points": 21,
+          "losses": 6,
+          "goalsFor": 84,
+          "goalsAgainst": 81,
+          "goalDiff": "+3",
+          "goalDiffNum": 3,
+          "points": 23,
           "ppGoals": 5,
-          "pkGoals": 3
+          "pkGoals": 0
         },
         {
           "rank": 4,
-          "team": "FBC Turku Akatemia",
-          "isTarget": true,
-          "gamesPlayed": 14,
-          "wins": 7,
-          "draws": 2,
-          "losses": 5,
-          "goalsFor": 70,
-          "goalsAgainst": 52,
-          "goalDiff": "+18",
-          "goalDiffNum": 18,
-          "points": 16,
-          "ppGoals": 5,
+          "team": "SalBa",
+          "isTarget": false,
+          "gamesPlayed": 18,
+          "wins": 9,
+          "draws": 0,
+          "losses": 9,
+          "goalsFor": 86,
+          "goalsAgainst": 90,
+          "goalDiff": "-4",
+          "goalDiffNum": -4,
+          "points": 18,
+          "ppGoals": 12,
           "pkGoals": 0
         },
         {
           "rank": 5,
-          "team": "UHV Bulls",
-          "isTarget": false,
-          "gamesPlayed": 14,
+          "team": "FBC Turku Valkoinen",
+          "isTarget": true,
+          "gamesPlayed": 18,
           "wins": 6,
-          "draws": 2,
-          "losses": 6,
-          "goalsFor": 66,
-          "goalsAgainst": 51,
-          "goalDiff": "+15",
-          "goalDiffNum": 15,
-          "points": 14,
-          "ppGoals": 4,
-          "pkGoals": 1
+          "draws": 1,
+          "losses": 11,
+          "goalsFor": 80,
+          "goalsAgainst": 93,
+          "goalDiff": "-13",
+          "goalDiffNum": -13,
+          "points": 13,
+          "ppGoals": 6,
+          "pkGoals": 3
         },
         {
           "rank": 6,
-          "team": "Nousiaisten Ryhti/ SB Naantali",
+          "team": "SBS Littoinen",
           "isTarget": false,
-          "gamesPlayed": 14,
-          "wins": 3,
-          "draws": 2,
-          "losses": 9,
-          "goalsFor": 28,
-          "goalsAgainst": 64,
-          "goalDiff": "-36",
-          "goalDiffNum": -36,
-          "points": 8,
-          "ppGoals": 1,
+          "gamesPlayed": 18,
+          "wins": 5,
+          "draws": 1,
+          "losses": 12,
+          "goalsFor": 67,
+          "goalsAgainst": 92,
+          "goalDiff": "-25",
+          "goalDiffNum": -25,
+          "points": 11,
+          "ppGoals": 6,
           "pkGoals": 0
         },
         {
           "rank": 7,
-          "team": "M-Team",
+          "team": "PöU",
           "isTarget": false,
-          "gamesPlayed": 14,
-          "wins": 2,
-          "draws": 2,
-          "losses": 10,
-          "goalsFor": 32,
-          "goalsAgainst": 68,
-          "goalDiff": "-36",
-          "goalDiffNum": -36,
-          "points": 6,
-          "ppGoals": 1,
+          "gamesPlayed": 18,
+          "wins": 4,
+          "draws": 1,
+          "losses": 13,
+          "goalsFor": 57,
+          "goalsAgainst": 86,
+          "goalDiff": "-29",
+          "goalDiffNum": -29,
+          "points": 9,
+          "ppGoals": 5,
           "pkGoals": 2
-        },
-        {
-          "rank": 8,
-          "team": "Oilers Akatemia",
-          "isTarget": false,
-          "gamesPlayed": 14,
-          "wins": 1,
-          "draws": 2,
-          "losses": 11,
-          "goalsFor": 42,
-          "goalsAgainst": 89,
-          "goalDiff": "-47",
-          "goalDiffNum": -47,
-          "points": 4,
-          "ppGoals": 6,
-          "pkGoals": 0
         }
       ],
       "extraStandings": [
         {
-          "title": "P16 LR H – P16 Haastaja LR",
+          "title": "FBC Turku Akatemia: P16 LR H – P16-YHJS LR+SS+ES",
+          "groupUrl": "https://tulospalvelu.salibandy.fi/category/1988!sb2025lr/group/3/",
+          "teams": [
+            {
+              "rank": 1,
+              "team": "OU",
+              "isTarget": false,
+              "gamesPlayed": 14,
+              "wins": 10,
+              "draws": 2,
+              "losses": 2,
+              "goalsFor": 55,
+              "goalsAgainst": 33,
+              "goalDiff": "+22",
+              "goalDiffNum": 22,
+              "points": 22,
+              "ppGoals": 2,
+              "pkGoals": 1
+            },
+            {
+              "rank": 2,
+              "team": "MäNMKY",
+              "isTarget": false,
+              "gamesPlayed": 14,
+              "wins": 10,
+              "draws": 1,
+              "losses": 3,
+              "goalsFor": 64,
+              "goalsAgainst": 36,
+              "goalDiff": "+28",
+              "goalDiffNum": 28,
+              "points": 21,
+              "ppGoals": 6,
+              "pkGoals": 0
+            },
+            {
+              "rank": 3,
+              "team": "Hawks",
+              "isTarget": false,
+              "gamesPlayed": 14,
+              "wins": 10,
+              "draws": 1,
+              "losses": 3,
+              "goalsFor": 88,
+              "goalsAgainst": 52,
+              "goalDiff": "+36",
+              "goalDiffNum": 36,
+              "points": 21,
+              "ppGoals": 5,
+              "pkGoals": 3
+            },
+            {
+              "rank": 4,
+              "team": "FBC Turku Akatemia",
+              "isTarget": true,
+              "gamesPlayed": 14,
+              "wins": 7,
+              "draws": 2,
+              "losses": 5,
+              "goalsFor": 70,
+              "goalsAgainst": 52,
+              "goalDiff": "+18",
+              "goalDiffNum": 18,
+              "points": 16,
+              "ppGoals": 5,
+              "pkGoals": 0
+            },
+            {
+              "rank": 5,
+              "team": "UHV Bulls",
+              "isTarget": false,
+              "gamesPlayed": 14,
+              "wins": 6,
+              "draws": 2,
+              "losses": 6,
+              "goalsFor": 66,
+              "goalsAgainst": 51,
+              "goalDiff": "+15",
+              "goalDiffNum": 15,
+              "points": 14,
+              "ppGoals": 4,
+              "pkGoals": 1
+            },
+            {
+              "rank": 6,
+              "team": "Nousiaisten Ryhti/ SB Naantali",
+              "isTarget": false,
+              "gamesPlayed": 14,
+              "wins": 3,
+              "draws": 2,
+              "losses": 9,
+              "goalsFor": 28,
+              "goalsAgainst": 64,
+              "goalDiff": "-36",
+              "goalDiffNum": -36,
+              "points": 8,
+              "ppGoals": 1,
+              "pkGoals": 0
+            },
+            {
+              "rank": 7,
+              "team": "M-Team",
+              "isTarget": false,
+              "gamesPlayed": 14,
+              "wins": 2,
+              "draws": 2,
+              "losses": 10,
+              "goalsFor": 32,
+              "goalsAgainst": 68,
+              "goalDiff": "-36",
+              "goalDiffNum": -36,
+              "points": 6,
+              "ppGoals": 1,
+              "pkGoals": 2
+            },
+            {
+              "rank": 8,
+              "team": "Oilers Akatemia",
+              "isTarget": false,
+              "gamesPlayed": 14,
+              "wins": 1,
+              "draws": 2,
+              "losses": 11,
+              "goalsFor": 42,
+              "goalsAgainst": 89,
+              "goalDiff": "-47",
+              "goalDiffNum": -47,
+              "points": 4,
+              "ppGoals": 6,
+              "pkGoals": 0
+            }
+          ]
+        },
+        {
+          "title": "FBC Turku Akatemia: P16 LR H – P16 Haastaja LR",
           "groupUrl": "https://tulospalvelu.salibandy.fi/category/1988!sb2025lr/group/2/",
           "teams": [
             {
@@ -281,19 +401,54 @@
       ],
       "skaters": [
         {
+          "number": "29",
+          "name": "Henri Tiihonen",
+          "games": 35,
+          "gamesWithPoints": 35,
+          "goals": 22,
+          "assists": 11,
+          "points": 33,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.94"
+        },
+        {
           "number": "22",
           "name": "Valtteri Lehtovirta",
-          "games": 21,
-          "goals": 11,
-          "assists": 8,
+          "games": 35,
+          "gamesWithPoints": 35,
+          "goals": 13,
+          "assists": 12,
+          "points": 25,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.71"
+        },
+        {
+          "number": "13",
+          "name": "Valtsu Mäkitalo",
+          "games": 35,
+          "gamesWithPoints": 35,
+          "goals": 14,
+          "assists": 5,
           "points": 19,
-          "penaltyMinutes": 0,
-          "pointsPerGame": "0.90"
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.54"
+        },
+        {
+          "number": "64",
+          "name": "Onni Vallin",
+          "games": 10,
+          "gamesWithPoints": 10,
+          "goals": 6,
+          "assists": 13,
+          "points": 19,
+          "penaltyMinutes": 6,
+          "pointsPerGame": "1.90"
         },
         {
           "number": "12",
           "name": "Aleksi Sinkkonen",
           "games": 17,
+          "gamesWithPoints": 17,
           "goals": 13,
           "assists": 5,
           "points": 18,
@@ -301,19 +456,21 @@
           "pointsPerGame": "1.06"
         },
         {
-          "number": "29",
-          "name": "Henri Tiihonen",
-          "games": 17,
-          "goals": 13,
-          "assists": 5,
+          "number": "62",
+          "name": "Eetu Grönroos",
+          "games": 34,
+          "gamesWithPoints": 34,
+          "goals": 11,
+          "assists": 7,
           "points": 18,
-          "penaltyMinutes": 2,
-          "pointsPerGame": "1.06"
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.53"
         },
         {
           "number": "7",
           "name": "Jooa Pellilä",
           "games": 11,
+          "gamesWithPoints": 11,
           "goals": 6,
           "assists": 11,
           "points": 17,
@@ -321,19 +478,65 @@
           "pointsPerGame": "1.55"
         },
         {
-          "number": "13",
-          "name": "Valtsu Mäkitalo",
-          "games": 19,
+          "number": "56",
+          "name": "Aarni Kostiander",
+          "games": 11,
+          "gamesWithPoints": 11,
+          "goals": 12,
+          "assists": 3,
+          "points": 15,
+          "penaltyMinutes": 8,
+          "pointsPerGame": "1.36"
+        },
+        {
+          "number": "24",
+          "name": "Rasmus Mäntylä",
+          "games": 16,
+          "gamesWithPoints": 16,
+          "goals": 6,
+          "assists": 8,
+          "points": 14,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.88"
+        },
+        {
+          "number": "14",
+          "name": "Taavi Nurminen",
+          "games": 10,
+          "gamesWithPoints": 10,
+          "goals": 11,
+          "assists": 2,
+          "points": 13,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "1.30"
+        },
+        {
+          "number": "94",
+          "name": "Eino Aaltonen",
+          "games": 10,
+          "gamesWithPoints": 10,
           "goals": 7,
-          "assists": 5,
-          "points": 12,
+          "assists": 6,
+          "points": 13,
           "penaltyMinutes": 0,
-          "pointsPerGame": "0.63"
+          "pointsPerGame": "1.30"
+        },
+        {
+          "number": "15",
+          "name": "Nooa Vuorinen",
+          "games": 16,
+          "gamesWithPoints": 16,
+          "goals": 4,
+          "assists": 9,
+          "points": 13,
+          "penaltyMinutes": 14,
+          "pointsPerGame": "0.81"
         },
         {
           "number": "74",
           "name": "Veikko Huotari",
           "games": 9,
+          "gamesWithPoints": 9,
           "goals": 6,
           "assists": 6,
           "points": 12,
@@ -341,129 +544,131 @@
           "pointsPerGame": "1.33"
         },
         {
-          "number": "62",
-          "name": "Eetu Grönroos",
-          "games": 20,
-          "goals": 8,
-          "assists": 3,
-          "points": 11,
-          "penaltyMinutes": 4,
-          "pointsPerGame": "0.55"
-        },
-        {
-          "number": "94",
-          "name": "Eino Aaltonen",
-          "games": 6,
-          "goals": 5,
-          "assists": 4,
-          "points": 9,
-          "penaltyMinutes": 0,
-          "pointsPerGame": "1.50"
-        },
-        {
-          "number": "10",
-          "name": "Luka Orava",
-          "games": 16,
-          "goals": 3,
-          "assists": 6,
-          "points": 9,
-          "penaltyMinutes": 16,
-          "pointsPerGame": "0.56"
-        },
-        {
-          "number": "24",
-          "name": "Rasmus Mäntylä",
-          "games": 8,
-          "goals": 5,
-          "assists": 3,
-          "points": 8,
-          "penaltyMinutes": 0,
-          "pointsPerGame": "1.00"
-        },
-        {
           "number": "28",
           "name": "Miika Lankila",
-          "games": 19,
+          "games": 35,
+          "gamesWithPoints": 35,
           "goals": 5,
-          "assists": 3,
-          "points": 8,
+          "assists": 6,
+          "points": 11,
           "penaltyMinutes": 4,
-          "pointsPerGame": "0.42"
-        },
-        {
-          "number": "15",
-          "name": "Nooa Vuorinen",
-          "games": 4,
-          "goals": 1,
-          "assists": 7,
-          "points": 8,
-          "penaltyMinutes": 0,
-          "pointsPerGame": "2.00"
+          "pointsPerGame": "0.31"
         },
         {
           "number": "8",
           "name": "Oskari Kuokkanen",
-          "games": 21,
-          "goals": 3,
-          "assists": 4,
-          "points": 7,
-          "penaltyMinutes": 2,
-          "pointsPerGame": "0.33"
-        },
-        {
-          "number": "72",
-          "name": "Atte Suurkaulio",
-          "games": 3,
+          "games": 35,
+          "gamesWithPoints": 35,
           "goals": 5,
-          "assists": 1,
-          "points": 6,
-          "penaltyMinutes": 0,
-          "pointsPerGame": "2.00"
-        },
-        {
-          "number": "19",
-          "name": "Ville Vuorenpää",
-          "games": 17,
-          "goals": 1,
-          "assists": 5,
-          "points": 6,
+          "assists": 6,
+          "points": 11,
           "penaltyMinutes": 2,
-          "pointsPerGame": "0.35"
+          "pointsPerGame": "0.31"
         },
         {
-          "number": "56",
-          "name": "Aarni Kostiander",
-          "games": 3,
+          "number": "23",
+          "name": "Wiljami Markkanen",
+          "games": 4,
+          "gamesWithPoints": 4,
+          "goals": 10,
+          "assists": 0,
+          "points": 10,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "2.50"
+        },
+        {
+          "number": "10",
+          "name": "Luka Orava",
+          "games": 24,
+          "gamesWithPoints": 24,
           "goals": 3,
-          "assists": 1,
-          "points": 4,
+          "assists": 6,
+          "points": 9,
+          "penaltyMinutes": 16,
+          "pointsPerGame": "0.38"
+        },
+        {
+          "number": "4",
+          "name": "Joona Ristimäki",
+          "games": 6,
+          "gamesWithPoints": 6,
+          "goals": 5,
+          "assists": 3,
+          "points": 8,
           "penaltyMinutes": 0,
           "pointsPerGame": "1.33"
         },
         {
-          "number": "4",
-          "name": "Juho Männistö",
-          "games": 16,
+          "number": "51",
+          "name": "Leo Seppälä",
+          "games": 4,
+          "gamesWithPoints": 4,
           "goals": 3,
-          "assists": 1,
-          "points": 4,
-          "penaltyMinutes": 2,
-          "pointsPerGame": "0.25"
+          "assists": 5,
+          "points": 8,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "2.00"
+        },
+        {
+          "number": "72",
+          "name": "Atte Suurkaulio",
+          "games": 11,
+          "gamesWithPoints": 11,
+          "goals": 5,
+          "assists": 2,
+          "points": 7,
+          "penaltyMinutes": 6,
+          "pointsPerGame": "0.64"
         },
         {
           "number": "30",
           "name": "Vilho Pulli",
-          "games": 13,
+          "games": 29,
+          "gamesWithPoints": 29,
           "goals": 2,
+          "assists": 5,
+          "points": 7,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.24"
+        },
+        {
+          "number": "19",
+          "name": "Ville Vuorenpää",
+          "games": 27,
+          "gamesWithPoints": 27,
+          "goals": 1,
+          "assists": 6,
+          "points": 7,
+          "penaltyMinutes": 6,
+          "pointsPerGame": "0.26"
+        },
+        {
+          "number": "4",
+          "name": "Juho Männistö",
+          "games": 24,
+          "gamesWithPoints": 24,
+          "goals": 3,
           "assists": 2,
-          "points": 4,
+          "points": 5,
           "penaltyMinutes": 2,
-          "pointsPerGame": "0.31"
+          "pointsPerGame": "0.21"
+        },
+        {
+          "number": "23",
+          "name": "Vili Laaksonen",
+          "games": 4,
+          "gamesWithPoints": 4,
+          "goals": 2,
+          "assists": 3,
+          "points": 5,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "1.25"
         },
         {
           "number": "97",
           "name": "Jalo Klén",
           "games": 6,
+          "gamesWithPoints": 6,
           "goals": 1,
           "assists": 3,
           "points": 4,
@@ -474,6 +679,7 @@
           "number": "66",
           "name": "Touko Orava",
           "games": 8,
+          "gamesWithPoints": 8,
           "goals": 1,
           "assists": 2,
           "points": 3,
@@ -481,29 +687,76 @@
           "pointsPerGame": "0.38"
         },
         {
-          "number": "27",
-          "name": "Elias Lehtonen",
-          "games": 3,
-          "goals": 0,
-          "assists": 1,
-          "points": 1,
-          "penaltyMinutes": 2,
-          "pointsPerGame": "0.33"
+          "number": "18",
+          "name": "Joona Ilvonen",
+          "games": 2,
+          "gamesWithPoints": 2,
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "1.00"
         },
         {
-          "number": "17",
-          "name": "Jonatan Suutarinen",
-          "games": 3,
+          "number": "71",
+          "name": "Onni Lehtonen",
+          "games": 4,
+          "gamesWithPoints": 4,
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.50"
+        },
+        {
+          "number": "20",
+          "name": "Toivo Tiihonen",
+          "games": 4,
+          "gamesWithPoints": 4,
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.50"
+        },
+        {
+          "number": "2",
+          "name": "Luukas Kallio",
+          "games": 10,
+          "gamesWithPoints": 10,
           "goals": 0,
           "assists": 1,
           "points": 1,
           "penaltyMinutes": 0,
-          "pointsPerGame": "0.33"
+          "pointsPerGame": "0.10"
+        },
+        {
+          "number": "27",
+          "name": "Elias Lehtonen",
+          "games": 7,
+          "gamesWithPoints": 7,
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.14"
+        },
+        {
+          "number": "17",
+          "name": "Jonatan Suutarinen",
+          "games": 5,
+          "gamesWithPoints": 5,
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.20"
         },
         {
           "number": "88",
           "name": "Joona Lankila",
           "games": 2,
+          "gamesWithPoints": 2,
           "goals": 0,
           "assists": 0,
           "points": 0,
@@ -514,16 +767,7 @@
           "number": "44",
           "name": "Nico Laine",
           "games": 2,
-          "goals": 0,
-          "assists": 0,
-          "points": 0,
-          "penaltyMinutes": 0,
-          "pointsPerGame": "0.00"
-        },
-        {
-          "number": "2",
-          "name": "Luukas Kallio",
-          "games": 8,
+          "gamesWithPoints": 2,
           "goals": 0,
           "assists": 0,
           "points": 0,
@@ -535,15 +779,32 @@
         {
           "number": "84",
           "name": "Casper Valovuo",
-          "games": 18,
-          "played": 17,
-          "playedWithStats": 17,
-          "saves": 256,
-          "goalsAgainst": 50,
+          "games": 34,
+          "played": 30,
+          "playedWithStats": 30,
+          "saves": 508,
+          "goalsAgainst": 120,
+          "savesWithGa": 508,
+          "gaWithSaves": 120,
           "assists": 2,
           "penaltyMinutes": 0,
-          "savePct": "83.7",
-          "gaa": "2.94"
+          "savePct": "80.9",
+          "gaa": "4.00"
+        },
+        {
+          "number": "33",
+          "name": "Daniel Sivil",
+          "games": 10,
+          "played": 6,
+          "playedWithStats": 6,
+          "saves": 91,
+          "goalsAgainst": 26,
+          "savesWithGa": 91,
+          "gaWithSaves": 26,
+          "assists": 2,
+          "penaltyMinutes": 0,
+          "savePct": "77.8",
+          "gaa": "4.33"
         },
         {
           "number": "46",
@@ -553,26 +814,77 @@
           "playedWithStats": 3,
           "saves": 49,
           "goalsAgainst": 16,
+          "savesWithGa": 49,
+          "gaWithSaves": 16,
           "assists": 0,
           "penaltyMinutes": 0,
           "savePct": "75.4",
           "gaa": "5.33"
-        },
-        {
-          "number": "33",
-          "name": "Daniel Sivil",
-          "games": 2,
-          "played": 1,
-          "playedWithStats": 1,
-          "saves": 10,
-          "goalsAgainst": 4,
-          "assists": 1,
-          "penaltyMinutes": 0,
-          "savePct": "71.4",
-          "gaa": "4.00"
         }
       ],
       "matches": [
+        {
+          "date": "2025-09-20",
+          "dateFi": "20.9.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": true,
+          "opponent": "PöU",
+          "gf": 5,
+          "ga": 1,
+          "score": "5–1",
+          "outcome": "V",
+          "periods": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–1, 0–0, 3–0, 0–0",
+          "venue": "Leaf-Areena, Turku"
+        },
+        {
+          "date": "2025-09-20",
+          "dateFi": "20.9.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": false,
+          "opponent": "TPS",
+          "gf": 1,
+          "ga": 7,
+          "score": "1–7",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–3, 1–3, 0–1, 0–0",
+          "venue": "Leaf-Areena, Turku"
+        },
         {
           "date": "2025-10-05",
           "dateFi": "5.10.2025",
@@ -634,6 +946,68 @@
           ],
           "periodsText": "1–1, 1–1, 0–0, 0–0",
           "venue": "Salohalli, Salo"
+        },
+        {
+          "date": "2025-10-19",
+          "dateFi": "19.10.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": false,
+          "opponent": "SB LuVe",
+          "gf": 1,
+          "ga": 5,
+          "score": "1–5",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–0, 0–1, 0–4, 0–0",
+          "venue": "Luvian lh, Eurajoki"
+        },
+        {
+          "date": "2025-10-19",
+          "dateFi": "19.10.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": true,
+          "opponent": "SalBa",
+          "gf": 3,
+          "ga": 7,
+          "score": "3–7",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–4, 1–3, 0–0, 0–0",
+          "venue": "Luvian lh, Eurajoki"
         },
         {
           "date": "2025-10-25",
@@ -698,6 +1072,68 @@
           "venue": "Sport Garden, Turku"
         },
         {
+          "date": "2025-11-02",
+          "dateFi": "2.11.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": false,
+          "opponent": "SalPa",
+          "gf": 3,
+          "ga": 6,
+          "score": "3–6",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–2, 2–3, 1–1, 0–0",
+          "venue": "Piikkiön LH, Kaarina"
+        },
+        {
+          "date": "2025-11-02",
+          "dateFi": "2.11.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": true,
+          "opponent": "SBS Littoinen",
+          "gf": 3,
+          "ga": 10,
+          "score": "3–10",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–3, 2–5, 0–2, 0–0",
+          "venue": "Piikkiön LH, Kaarina"
+        },
+        {
           "date": "2025-11-09",
           "dateFi": "9.11.2025",
           "level": "P16 LR H (P16 Haastaja LR)",
@@ -727,6 +1163,68 @@
           ],
           "periodsText": "1–2, 0–2, 2–0, 0–0",
           "venue": "Oripään liikuntahalli, Oripää"
+        },
+        {
+          "date": "2025-11-16",
+          "dateFi": "16.11.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": false,
+          "opponent": "SalPa",
+          "gf": 5,
+          "ga": 6,
+          "score": "5–6",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–3, 2–2, 2–1, 0–0",
+          "venue": "Salohalli, Salo"
+        },
+        {
+          "date": "2025-11-16",
+          "dateFi": "16.11.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": true,
+          "opponent": "SBS Littoinen",
+          "gf": 6,
+          "ga": 10,
+          "score": "6–10",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–0, 3–4, 1–6, 0–0",
+          "venue": "Salohalli, Salo"
         },
         {
           "date": "2025-11-29",
@@ -789,6 +1287,68 @@
           ],
           "periodsText": "3–0, 4–0, 3–0, 0–0",
           "venue": "SB-Areena, Turku"
+        },
+        {
+          "date": "2025-12-06",
+          "dateFi": "6.12.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": false,
+          "opponent": "SB LuVe",
+          "gf": 4,
+          "ga": 5,
+          "score": "4–5",
+          "outcome": "H",
+          "periods": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "3–0, 1–2, 0–3, 0–0",
+          "venue": "Kisariihi, Pöytyä"
+        },
+        {
+          "date": "2025-12-06",
+          "dateFi": "6.12.2025",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": true,
+          "opponent": "SalBa",
+          "gf": 11,
+          "ga": 5,
+          "score": "11–5",
+          "outcome": "V",
+          "periods": [
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "4–2, 1–1, 6–2, 0–0",
+          "venue": "Kisariihi, Pöytyä"
         },
         {
           "date": "2025-12-14",
@@ -886,6 +1446,37 @@
         {
           "date": "2026-01-17",
           "dateFi": "17.1.2026",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": false,
+          "opponent": "PöU",
+          "gf": 2,
+          "ga": 2,
+          "score": "2–2",
+          "outcome": "T",
+          "periods": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–0, 1–0, 1–2, 0–0",
+          "venue": "Leaf-Areena, Turku"
+        },
+        {
+          "date": "2026-01-17",
+          "dateFi": "17.1.2026",
           "level": "P16 LR H (P16-YHJS LR+SS+ES)",
           "isHome": true,
           "opponent": "Nousiaisten Ryhti/ SB Naantali",
@@ -913,6 +1504,37 @@
           ],
           "periodsText": "1–0, 1–0, 1–1, 0–0",
           "venue": "Vehmaan liikuntahalli"
+        },
+        {
+          "date": "2026-01-17",
+          "dateFi": "17.1.2026",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": true,
+          "opponent": "TPS",
+          "gf": 3,
+          "ga": 6,
+          "score": "3–6",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–1, 0–1, 1–4, 0–0",
+          "venue": "Leaf-Areena, Turku"
         },
         {
           "date": "2026-02-01",
@@ -977,6 +1599,68 @@
           "venue": "AC Ruskeasuo, Helsinki"
         },
         {
+          "date": "2026-02-08",
+          "dateFi": "8.2.2026",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": false,
+          "opponent": "SalPa",
+          "gf": 5,
+          "ga": 3,
+          "score": "5–3",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–2, 2–0, 2–1, 0–0",
+          "venue": "Jaakko Arena, Rauma"
+        },
+        {
+          "date": "2026-02-08",
+          "dateFi": "8.2.2026",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": true,
+          "opponent": "SBS Littoinen",
+          "gf": 8,
+          "ga": 3,
+          "score": "8–3",
+          "outcome": "V",
+          "periods": [
+            [
+              5,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "5–0, 1–1, 2–2, 0–0",
+          "venue": "Jaakko Arena, Rauma"
+        },
+        {
           "date": "2026-03-01",
           "dateFi": "1.3.2026",
           "level": "P16 LR H (P16-YHJS LR+SS+ES)",
@@ -1037,6 +1721,68 @@
           ],
           "periodsText": "3–1, 0–3, 2–1, 0–0",
           "venue": "Oripään liikuntahalli, Oripää"
+        },
+        {
+          "date": "2026-03-08",
+          "dateFi": "8.3.2026",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": false,
+          "opponent": "SB LuVe",
+          "gf": 2,
+          "ga": 4,
+          "score": "2–4",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–1, 0–2, 1–1, 0–0",
+          "venue": "Luvian lh, Eurajoki"
+        },
+        {
+          "date": "2026-03-08",
+          "dateFi": "8.3.2026",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": true,
+          "opponent": "SalBa",
+          "gf": 9,
+          "ga": 3,
+          "score": "9–3",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–2, 2–0, 6–1, 0–0",
+          "venue": "Luvian lh, Eurajoki"
         },
         {
           "date": "2026-03-14",
@@ -1163,6 +1909,68 @@
           "venue": "AC Myllypuro, Helsinki"
         },
         {
+          "date": "2026-03-29",
+          "dateFi": "29.3.2026",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": false,
+          "opponent": "TPS",
+          "gf": 3,
+          "ga": 7,
+          "score": "3–7",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–1, 1–2, 1–4, 0–0",
+          "venue": "Piikkiön LH, Kaarina"
+        },
+        {
+          "date": "2026-03-29",
+          "dateFi": "29.3.2026",
+          "level": "P17-18 LR (P17-18 LR)",
+          "isHome": true,
+          "opponent": "PöU",
+          "gf": 6,
+          "ga": 3,
+          "score": "6–3",
+          "outcome": "V",
+          "periods": [
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "4–1, 0–0, 2–2, 0–0",
+          "venue": "Piikkiön LH, Kaarina"
+        },
+        {
           "date": "2026-04-18",
           "dateFi": "18.4.2026",
           "level": "Aluesarjojen valtakunnalliset lopputurnaukset (P16 Haastaja Ylempi)",
@@ -1228,26 +2036,28 @@
     },
     {
       "season": "2024-2025",
-      "division": "P15 LR + P15 Kilpa LT A + P15 Kilpa LT sijoitusottelu",
-      "source": "Salibandyliitto Tulospalvelu (team_id=27934)",
+      "division": "P15 LR + P16-SSLR-KILPA + P15 Kilpa LT A + P16 LT, alkusarja + P15 Kilpa LT sijoitusottelu",
+      "coaches": "Mika Aaltonen & Vesa Lankila",
+      "source": "Salibandyliitto Tulospalvelu (team_id=27934 & team_id=29860)",
+      "pointsHidden": false,
       "rank": 2,
       "teamCount": 10,
       "leaguePoints": 28,
       "totalRecord": {
-        "gamesPlayed": 22,
-        "wins": 14,
-        "draws": 2,
-        "losses": 6,
-        "goalsFor": 154,
-        "goalsAgainst": 73,
-        "goalDiff": 81
+        "gamesPlayed": 41,
+        "wins": 24,
+        "draws": 5,
+        "losses": 12,
+        "goalsFor": 256,
+        "goalsAgainst": 144,
+        "goalDiff": 112
       },
       "teamStats": {
-        "penaltiesMin": 32,
-        "yvGoals": 5,
-        "avGoals": 5
+        "penaltiesMin": 72,
+        "yvGoals": 12,
+        "avGoals": 9
       },
-      "note": "Kauden sarjat: P15 LR (#2/10, 18o) · P15 Kilpa LT A (#4/4, 3o) · P15 Kilpa LT sijoitusottelu (#1/8, 1o).",
+      "note": "Valmennus: Mika Aaltonen & Vesa Lankila. Kauden sarjat: P15 LR (#2/10, 18o) · P16-SSLR-KILPA (#2/6, 16o) · P15 Kilpa LT A (#4/4, 3o) · P16 LT, alkusarja (#2/4, 2o) · P15 Kilpa LT sijoitusottelu (#1/8, 1o). Mukana FBC Turku Akatemia P15 LR + Kilpa LT (22 o) sekä saman valmennuksen (Mika Aaltonen & Vesa Lankila) FBC Turku 3 P16 Kilpa SS + P16 LT (19 o).",
       "groupUrl": "https://tulospalvelu.salibandy.fi/category/1989!sb2024lr/group/1/",
       "standings": [
         {
@@ -1413,7 +2223,109 @@
       ],
       "extraStandings": [
         {
-          "title": "Jr valtakunnalliset lopputapahtumat – P15 Kilpa LT A",
+          "title": "FBC Turku 3: P16 KILPA SS – P16-SSLR-KILPA",
+          "groupUrl": "https://tulospalvelu.salibandy.fi/category/470!sb2024ss/group/2/",
+          "teams": [
+            {
+              "rank": 1,
+              "team": "Loiske",
+              "isTarget": false,
+              "gamesPlayed": 16,
+              "wins": 13,
+              "draws": 2,
+              "losses": 1,
+              "goalsFor": 94,
+              "goalsAgainst": 34,
+              "goalDiff": "+60",
+              "goalDiffNum": 60,
+              "points": 28,
+              "ppGoals": 6,
+              "pkGoals": 0
+            },
+            {
+              "rank": 2,
+              "team": "FBC Turku 3",
+              "isTarget": true,
+              "gamesPlayed": 16,
+              "wins": 9,
+              "draws": 3,
+              "losses": 4,
+              "goalsFor": 87,
+              "goalsAgainst": 58,
+              "goalDiff": "+29",
+              "goalDiffNum": 29,
+              "points": 21,
+              "ppGoals": 5,
+              "pkGoals": 4
+            },
+            {
+              "rank": 3,
+              "team": "Ilves/Koovee",
+              "isTarget": false,
+              "gamesPlayed": 16,
+              "wins": 8,
+              "draws": 5,
+              "losses": 3,
+              "goalsFor": 84,
+              "goalsAgainst": 66,
+              "goalDiff": "+18",
+              "goalDiffNum": 18,
+              "points": 21,
+              "ppGoals": 11,
+              "pkGoals": 1
+            },
+            {
+              "rank": 4,
+              "team": "SBS Masku",
+              "isTarget": false,
+              "gamesPlayed": 16,
+              "wins": 7,
+              "draws": 1,
+              "losses": 8,
+              "goalsFor": 59,
+              "goalsAgainst": 64,
+              "goalDiff": "-5",
+              "goalDiffNum": -5,
+              "points": 15,
+              "ppGoals": 3,
+              "pkGoals": 0
+            },
+            {
+              "rank": 5,
+              "team": "AC Nokia",
+              "isTarget": false,
+              "gamesPlayed": 16,
+              "wins": 3,
+              "draws": 2,
+              "losses": 11,
+              "goalsFor": 52,
+              "goalsAgainst": 78,
+              "goalDiff": "-26",
+              "goalDiffNum": -26,
+              "points": 8,
+              "ppGoals": 6,
+              "pkGoals": 1
+            },
+            {
+              "rank": 6,
+              "team": "Nystars",
+              "isTarget": false,
+              "gamesPlayed": 16,
+              "wins": 1,
+              "draws": 1,
+              "losses": 14,
+              "goalsFor": 41,
+              "goalsAgainst": 117,
+              "goalDiff": "-76",
+              "goalDiffNum": -76,
+              "points": 3,
+              "ppGoals": 4,
+              "pkGoals": 1
+            }
+          ]
+        },
+        {
+          "title": "FBC Turku Akatemia: Jr valtakunnalliset lopputapahtumat – P15 Kilpa LT A",
           "groupUrl": "https://tulospalvelu.salibandy.fi/category/1886!sb2024/group/14/",
           "teams": [
             {
@@ -1483,7 +2395,77 @@
           ]
         },
         {
-          "title": "Jr valtakunnalliset lopputapahtumat – P15 Kilpa LT sijoitusottelu",
+          "title": "FBC Turku 3: Jr valtakunnalliset lopputapahtumat – P16 LT, alkusarja",
+          "groupUrl": "https://tulospalvelu.salibandy.fi/category/1886!sb2024/group/12/",
+          "teams": [
+            {
+              "rank": 1,
+              "team": "TU",
+              "isTarget": false,
+              "gamesPlayed": 2,
+              "wins": 1,
+              "draws": 0,
+              "losses": 0,
+              "goalsFor": 10,
+              "goalsAgainst": 8,
+              "goalDiff": "+2",
+              "goalDiffNum": 2,
+              "points": 5,
+              "ppGoals": 0,
+              "pkGoals": 0
+            },
+            {
+              "rank": 2,
+              "team": "FBC Turku 3",
+              "isTarget": true,
+              "gamesPlayed": 2,
+              "wins": 1,
+              "draws": 1,
+              "losses": 0,
+              "goalsFor": 12,
+              "goalsAgainst": 9,
+              "goalDiff": "+3",
+              "goalDiffNum": 3,
+              "points": 4,
+              "ppGoals": 2,
+              "pkGoals": 0
+            },
+            {
+              "rank": 3,
+              "team": "VSS",
+              "isTarget": false,
+              "gamesPlayed": 2,
+              "wins": 0,
+              "draws": 0,
+              "losses": 1,
+              "goalsFor": 9,
+              "goalsAgainst": 12,
+              "goalDiff": "-3",
+              "goalDiffNum": -3,
+              "points": 2,
+              "ppGoals": 1,
+              "pkGoals": 1
+            },
+            {
+              "rank": 4,
+              "team": "Loiske",
+              "isTarget": false,
+              "gamesPlayed": 2,
+              "wins": 0,
+              "draws": 1,
+              "losses": 1,
+              "goalsFor": 8,
+              "goalsAgainst": 10,
+              "goalDiff": "-2",
+              "goalDiffNum": -2,
+              "points": 1,
+              "ppGoals": 0,
+              "pkGoals": 0
+            }
+          ]
+        },
+        {
+          "title": "FBC Turku Akatemia: Jr valtakunnalliset lopputapahtumat – P15 Kilpa LT sijoitusottelu",
           "groupUrl": "https://tulospalvelu.salibandy.fi/category/1886!sb2024/group/16/",
           "teams": [
             {
@@ -1621,87 +2603,162 @@
         {
           "number": "94",
           "name": "Eino Aaltonen",
-          "games": 22,
-          "goals": 14,
-          "assists": 30,
-          "points": 44,
+          "games": 28,
+          "gamesWithPoints": 28,
+          "goals": 19,
+          "assists": 33,
+          "points": 52,
           "penaltyMinutes": 2,
-          "pointsPerGame": "2.00"
-        },
-        {
-          "number": "15",
-          "name": "Nooa Vuorinen",
-          "games": 22,
-          "goals": 22,
-          "assists": 21,
-          "points": 43,
-          "penaltyMinutes": 6,
-          "pointsPerGame": "1.95"
+          "pointsPerGame": "1.86"
         },
         {
           "number": "56",
           "name": "Aarni Kostiander",
-          "games": 22,
-          "goals": 30,
-          "assists": 10,
-          "points": 40,
-          "penaltyMinutes": 10,
-          "pointsPerGame": "1.82"
+          "games": 26,
+          "gamesWithPoints": 26,
+          "goals": 33,
+          "assists": 11,
+          "points": 44,
+          "penaltyMinutes": 16,
+          "pointsPerGame": "1.69"
+        },
+        {
+          "number": "15",
+          "name": "Nooa Vuorinen",
+          "games": 24,
+          "gamesWithPoints": 24,
+          "goals": 23,
+          "assists": 21,
+          "points": 44,
+          "penaltyMinutes": 6,
+          "pointsPerGame": "1.83"
         },
         {
           "number": "12",
           "name": "Atte Suurkaulio",
-          "games": 20,
+          "games": 24,
+          "gamesWithPoints": 24,
           "goals": 28,
           "assists": 9,
           "points": 37,
-          "penaltyMinutes": 0,
-          "pointsPerGame": "1.85"
+          "penaltyMinutes": 2,
+          "pointsPerGame": "1.54"
         },
         {
           "number": "91",
           "name": "Viljami Tamminen",
-          "games": 20,
-          "goals": 19,
-          "assists": 14,
-          "points": 33,
+          "games": 26,
+          "gamesWithPoints": 26,
+          "goals": 20,
+          "assists": 16,
+          "points": 36,
           "penaltyMinutes": 0,
-          "pointsPerGame": "1.65"
+          "pointsPerGame": "1.38"
+        },
+        {
+          "number": "5",
+          "name": "Oskari Heinonen",
+          "games": 15,
+          "gamesWithPoints": 15,
+          "goals": 18,
+          "assists": 10,
+          "points": 28,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "1.87"
         },
         {
           "number": "22",
           "name": "Valtteri Lehtovirta",
-          "games": 22,
-          "goals": 15,
-          "assists": 10,
+          "games": 28,
+          "gamesWithPoints": 28,
+          "goals": 16,
+          "assists": 11,
+          "points": 27,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.96"
+        },
+        {
+          "number": "51",
+          "name": "Leo Seppälä",
+          "games": 15,
+          "gamesWithPoints": 15,
+          "goals": 12,
+          "assists": 13,
           "points": 25,
           "penaltyMinutes": 0,
-          "pointsPerGame": "1.14"
+          "pointsPerGame": "1.67"
         },
         {
           "number": "8",
           "name": "Oskari Kuokkanen",
-          "games": 22,
+          "games": 24,
+          "gamesWithPoints": 24,
           "goals": 9,
           "assists": 7,
           "points": 16,
           "penaltyMinutes": 6,
-          "pointsPerGame": "0.73"
+          "pointsPerGame": "0.67"
+        },
+        {
+          "number": "32",
+          "name": "Otto Lehtonen",
+          "games": 15,
+          "gamesWithPoints": 15,
+          "goals": 6,
+          "assists": 9,
+          "points": 15,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "1.00"
         },
         {
           "number": "28",
           "name": "Miika Lankila",
-          "games": 18,
+          "games": 22,
+          "gamesWithPoints": 22,
           "goals": 4,
-          "assists": 8,
-          "points": 12,
+          "assists": 9,
+          "points": 13,
           "penaltyMinutes": 0,
-          "pointsPerGame": "0.67"
+          "pointsPerGame": "0.59"
+        },
+        {
+          "number": "97",
+          "name": "Max Hakala",
+          "games": 12,
+          "gamesWithPoints": 12,
+          "goals": 8,
+          "assists": 4,
+          "points": 12,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "1.00"
+        },
+        {
+          "number": "16",
+          "name": "Oliver Jokinen",
+          "games": 15,
+          "gamesWithPoints": 15,
+          "goals": 5,
+          "assists": 6,
+          "points": 11,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.73"
+        },
+        {
+          "number": "36",
+          "name": "Arttu Laukkanen",
+          "games": 13,
+          "gamesWithPoints": 13,
+          "goals": 5,
+          "assists": 5,
+          "points": 10,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.77"
         },
         {
           "number": "62",
           "name": "Eetu Grönroos",
           "games": 16,
+          "gamesWithPoints": 16,
           "goals": 4,
           "assists": 6,
           "points": 10,
@@ -1709,49 +2766,175 @@
           "pointsPerGame": "0.63"
         },
         {
-          "number": "4",
-          "name": "Juho Männistö",
-          "games": 22,
-          "goals": 1,
-          "assists": 4,
-          "points": 5,
+          "number": "9",
+          "name": "Oliver Lehto",
+          "games": 15,
+          "gamesWithPoints": 15,
+          "goals": 4,
+          "assists": 5,
+          "points": 9,
           "penaltyMinutes": 2,
-          "pointsPerGame": "0.23"
+          "pointsPerGame": "0.60"
         },
         {
-          "number": "86",
-          "name": "Usko Ilmasti",
-          "games": 14,
-          "goals": 4,
-          "assists": 0,
-          "points": 4,
+          "number": "35",
+          "name": "Elmo Mäki",
+          "games": 5,
+          "gamesWithPoints": 5,
+          "goals": 6,
+          "assists": 2,
+          "points": 8,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "1.60"
+        },
+        {
+          "number": "18",
+          "name": "Joona Ilvonen",
+          "games": 15,
+          "gamesWithPoints": 15,
+          "goals": 3,
+          "assists": 5,
+          "points": 8,
           "penaltyMinutes": 4,
-          "pointsPerGame": "0.29"
+          "pointsPerGame": "0.53"
+        },
+        {
+          "number": "20",
+          "name": "Toivo Tiihonen",
+          "games": 13,
+          "gamesWithPoints": 13,
+          "goals": 6,
+          "assists": 1,
+          "points": 7,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.54"
+        },
+        {
+          "number": "81",
+          "name": "Rasmus Helenius",
+          "games": 13,
+          "gamesWithPoints": 13,
+          "goals": 1,
+          "assists": 6,
+          "points": 7,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.54"
+        },
+        {
+          "number": "87",
+          "name": "Lenni Ristimäki",
+          "games": 13,
+          "gamesWithPoints": 13,
+          "goals": 4,
+          "assists": 2,
+          "points": 6,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.46"
+        },
+        {
+          "number": "4",
+          "name": "Juho Männistö",
+          "games": 28,
+          "gamesWithPoints": 28,
+          "goals": 1,
+          "assists": 5,
+          "points": 6,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.21"
+        },
+        {
+          "number": "17",
+          "name": "Jooa Pellilä",
+          "games": 2,
+          "gamesWithPoints": 2,
+          "goals": 1,
+          "assists": 5,
+          "points": 6,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "3.00"
         },
         {
           "number": "7",
           "name": "Arttu Virrankoski",
-          "games": 13,
-          "goals": 2,
+          "games": 17,
+          "gamesWithPoints": 17,
+          "goals": 3,
           "assists": 2,
+          "points": 5,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.29"
+        },
+        {
+          "number": "21",
+          "name": "Juhani Valtanen",
+          "games": 11,
+          "gamesWithPoints": 11,
+          "goals": 3,
+          "assists": 2,
+          "points": 5,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.45"
+        },
+        {
+          "number": "23",
+          "name": "Wiljami Markkanen",
+          "games": 10,
+          "gamesWithPoints": 10,
+          "goals": 2,
+          "assists": 3,
+          "points": 5,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.50"
+        },
+        {
+          "number": "86",
+          "name": "Usko Ilmasti",
+          "games": 16,
+          "gamesWithPoints": 16,
+          "goals": 4,
+          "assists": 0,
           "points": 4,
-          "penaltyMinutes": 0,
-          "pointsPerGame": "0.31"
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.25"
         },
         {
           "number": "19",
           "name": "Ville Vuorenpää",
-          "games": 20,
+          "games": 22,
+          "gamesWithPoints": 22,
           "goals": 1,
           "assists": 3,
           "points": 4,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.18"
+        },
+        {
+          "number": "20",
+          "name": "Rasmus Mäntylä",
+          "games": 2,
+          "gamesWithPoints": 2,
+          "goals": 3,
+          "assists": 0,
+          "points": 3,
           "penaltyMinutes": 0,
-          "pointsPerGame": "0.20"
+          "pointsPerGame": "1.50"
+        },
+        {
+          "number": "11",
+          "name": "Veikka Suvitie",
+          "games": 11,
+          "gamesWithPoints": 11,
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.18"
         },
         {
           "number": "34",
           "name": "Niilo Viljanen",
           "games": 9,
+          "gamesWithPoints": 9,
           "goals": 1,
           "assists": 1,
           "points": 2,
@@ -1761,30 +2944,158 @@
         {
           "number": "10",
           "name": "Luka Orava",
-          "games": 16,
+          "games": 18,
+          "gamesWithPoints": 18,
           "goals": 0,
           "assists": 2,
           "points": 2,
           "penaltyMinutes": 2,
-          "pointsPerGame": "0.13"
+          "pointsPerGame": "0.11"
+        },
+        {
+          "number": "66",
+          "name": "Touko Orava",
+          "games": 2,
+          "gamesWithPoints": 2,
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.50"
+        },
+        {
+          "number": "61",
+          "name": "Jaakko Lehtonen",
+          "games": 11,
+          "gamesWithPoints": 11,
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.09"
+        },
+        {
+          "number": "60",
+          "name": "Luka Suominen",
+          "games": 7,
+          "gamesWithPoints": 7,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.00"
         }
       ],
       "goalies": [
         {
           "number": "84",
           "name": "Casper Valovuo",
-          "games": 21,
-          "played": 20,
-          "playedWithStats": 20,
-          "saves": 242,
-          "goalsAgainst": 63,
+          "games": 25,
+          "played": 23,
+          "playedWithStats": 23,
+          "saves": 305,
+          "goalsAgainst": 92,
+          "savesWithGa": 305,
+          "gaWithSaves": 92,
           "assists": 3,
           "penaltyMinutes": 0,
-          "savePct": "79.3",
-          "gaa": "3.15"
+          "savePct": "76.8",
+          "gaa": "4.00"
+        },
+        {
+          "number": "33",
+          "name": "Daniel Sivil",
+          "games": 17,
+          "played": 9,
+          "playedWithStats": 9,
+          "saves": 123,
+          "goalsAgainst": 19,
+          "savesWithGa": 123,
+          "gaWithSaves": 19,
+          "assists": 2,
+          "penaltyMinutes": 0,
+          "savePct": "86.6",
+          "gaa": "2.11"
+        },
+        {
+          "number": "72",
+          "name": "Casper Lundqvist",
+          "games": 11,
+          "played": 9,
+          "playedWithStats": 9,
+          "saves": 112,
+          "goalsAgainst": 23,
+          "savesWithGa": 112,
+          "gaWithSaves": 23,
+          "assists": 0,
+          "penaltyMinutes": 0,
+          "savePct": "83.0",
+          "gaa": "2.56"
         }
       ],
       "matches": [
+        {
+          "date": "2024-09-21",
+          "dateFi": "21.9.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": true,
+          "opponent": "SBS Masku",
+          "gf": 3,
+          "ga": 0,
+          "score": "3–0",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–0, 0–0, 2–0, 0–0",
+          "venue": "Hemmingin liikuntahalli, Masku"
+        },
+        {
+          "date": "2024-09-21",
+          "dateFi": "21.9.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": false,
+          "opponent": "Nystars",
+          "gf": 7,
+          "ga": 1,
+          "score": "7–1",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "3–1, 2–0, 2–0, 0–0",
+          "venue": "Hemmingin liikuntahalli, Masku"
+        },
         {
           "date": "2024-09-28",
           "dateFi": "28.9.2024",
@@ -1846,6 +3157,68 @@
           ],
           "periodsText": "4–1, 1–1, 8–1, 0–0",
           "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2024-10-06",
+          "dateFi": "6.10.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": true,
+          "opponent": "Loiske",
+          "gf": 1,
+          "ga": 13,
+          "score": "1–13",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              7
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–3, 0–7, 1–3, 0–0",
+          "venue": "Lempäälä Areena"
+        },
+        {
+          "date": "2024-10-06",
+          "dateFi": "6.10.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": false,
+          "opponent": "AC Nokia",
+          "gf": 0,
+          "ga": 9,
+          "score": "0–9",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–3, 0–3, 0–3, 0–0",
+          "venue": "Lempäälä Areena"
         },
         {
           "date": "2024-10-26",
@@ -1910,6 +3283,68 @@
           "venue": "Leaf-Areena, Turku"
         },
         {
+          "date": "2024-11-03",
+          "dateFi": "3.11.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": false,
+          "opponent": "Ilves/Koovee",
+          "gf": 3,
+          "ga": 3,
+          "score": "3–3",
+          "outcome": "T",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–1, 1–1, 1–1, 0–0",
+          "venue": "Leaf-Areena, Turku"
+        },
+        {
+          "date": "2024-11-03",
+          "dateFi": "3.11.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": false,
+          "opponent": "Loiske",
+          "gf": 2,
+          "ga": 6,
+          "score": "2–6",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–0, 0–4, 0–2, 0–0",
+          "venue": "Leaf-Areena, Turku"
+        },
+        {
           "date": "2024-11-23",
           "dateFi": "23.11.2024",
           "level": "P15 LR H (P15 LR)",
@@ -1970,6 +3405,130 @@
           ],
           "periodsText": "2–2, 0–0, 0–2, 0–0",
           "venue": "Vehmaan liikuntahalli"
+        },
+        {
+          "date": "2024-12-01",
+          "dateFi": "1.12.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": false,
+          "opponent": "SBS Masku",
+          "gf": 6,
+          "ga": 0,
+          "score": "6–0",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "3–0, 1–0, 2–0, 0–0",
+          "venue": "SB-Areena, Turku"
+        },
+        {
+          "date": "2024-12-01",
+          "dateFi": "1.12.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": true,
+          "opponent": "Nystars",
+          "gf": 10,
+          "ga": 2,
+          "score": "10–2",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              0
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–0, 5–2, 4–0, 0–0",
+          "venue": "SB-Areena, Turku"
+        },
+        {
+          "date": "2024-12-15",
+          "dateFi": "15.12.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": true,
+          "opponent": "AC Nokia",
+          "gf": 5,
+          "ga": 3,
+          "score": "5–3",
+          "outcome": "V",
+          "periods": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–1, 2–2, 1–0, 0–0",
+          "venue": "Spiral-halli Tampere"
+        },
+        {
+          "date": "2024-12-15",
+          "dateFi": "15.12.2024",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": false,
+          "opponent": "Ilves/Koovee",
+          "gf": 4,
+          "ga": 4,
+          "score": "4–4",
+          "outcome": "T",
+          "periods": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–2, 4–2, 0–0, 0–0",
+          "venue": "Spiral-halli Tampere"
         },
         {
           "date": "2024-12-22",
@@ -2096,6 +3655,68 @@
           "venue": "Oripään liikuntahalli, Oripää"
         },
         {
+          "date": "2025-01-25",
+          "dateFi": "25.1.2025",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": false,
+          "opponent": "Loiske",
+          "gf": 3,
+          "ga": 3,
+          "score": "3–3",
+          "outcome": "T",
+          "periods": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–1, 1–1, 0–1, 0–0",
+          "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2025-01-25",
+          "dateFi": "25.1.2025",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": true,
+          "opponent": "AC Nokia",
+          "gf": 11,
+          "ga": 1,
+          "score": "11–1",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              0
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "3–0, 5–1, 3–0, 0–0",
+          "venue": "Sport Garden, Turku"
+        },
+        {
           "date": "2025-02-01",
           "dateFi": "1.2.2025",
           "level": "P15 LR H (P15 LR)",
@@ -2158,6 +3779,68 @@
           "venue": "Sport Garden, Turku"
         },
         {
+          "date": "2025-02-08",
+          "dateFi": "8.2.2025",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": true,
+          "opponent": "Nystars",
+          "gf": 11,
+          "ga": 3,
+          "score": "11–3",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–1, 1–1, 9–1, 0–0",
+          "venue": "Laitilan monitoimihalli"
+        },
+        {
+          "date": "2025-02-08",
+          "dateFi": "8.2.2025",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": false,
+          "opponent": "SBS Masku",
+          "gf": 3,
+          "ga": 7,
+          "score": "3–7",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–1, 2–3, 0–3, 0–0",
+          "venue": "Laitilan monitoimihalli"
+        },
+        {
           "date": "2025-03-01",
           "dateFi": "1.3.2025",
           "level": "P15 LR H (P15 LR)",
@@ -2218,6 +3901,68 @@
           ],
           "periodsText": "7–0, 7–1, 0–0, 0–0",
           "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2025-03-09",
+          "dateFi": "9.3.2025",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": true,
+          "opponent": "Ilves/Koovee",
+          "gf": 9,
+          "ga": 0,
+          "score": "9–0",
+          "outcome": "V",
+          "periods": [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–0, 3–0, 6–0, 0–0",
+          "venue": "Spiral-halli Tampere"
+        },
+        {
+          "date": "2025-03-09",
+          "dateFi": "9.3.2025",
+          "level": "P16 KILPA SS (P16-SSLR-KILPA)",
+          "isHome": true,
+          "opponent": "Loiske",
+          "gf": 9,
+          "ga": 3,
+          "score": "9–3",
+          "outcome": "V",
+          "periods": [
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–1, 4–0, 3–2, 0–0",
+          "venue": "Spiral-halli Tampere"
         },
         {
           "date": "2025-03-16",
@@ -2342,6 +4087,99 @@
           ],
           "periodsText": "3–1, 5–0, 3–1, 0–0",
           "venue": "Vehmaan liikuntahalli"
+        },
+        {
+          "date": "2025-04-05",
+          "dateFi": "5.4.2025",
+          "level": "Jr valtakunnalliset lopputapahtumat (P16 LT, alkusarja)",
+          "isHome": false,
+          "opponent": "VSS",
+          "gf": 6,
+          "ga": 2,
+          "score": "6–2",
+          "outcome": "V",
+          "periods": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–0, 3–0, 1–2, 0–0",
+          "venue": "Lempäälä Areena"
+        },
+        {
+          "date": "2025-04-05",
+          "dateFi": "5.4.2025",
+          "level": "Jr valtakunnalliset lopputapahtumat (P16 LT, alkusarja)",
+          "isHome": true,
+          "opponent": "TU",
+          "gf": 6,
+          "ga": 7,
+          "score": "6–7",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "periodsText": "0–3, 4–2, 2–1, 0–1",
+          "venue": "Lempäälä Areena"
+        },
+        {
+          "date": "2025-04-05",
+          "dateFi": "5.4.2025",
+          "level": "Jr valtakunnalliset lopputapahtumat (P16 LT, mitalipelit)",
+          "isHome": false,
+          "opponent": "TU",
+          "gf": 3,
+          "ga": 4,
+          "score": "3–4",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–0, 1–2, 0–2, 0–0",
+          "venue": "Lempäälä Areena"
         },
         {
           "date": "2025-04-12",
@@ -2471,26 +4309,28 @@
     },
     {
       "season": "2023-2024",
-      "division": "P15-HAASTAJA-LR-B + P15-YHS",
-      "source": "Salibandyliitto Tulospalvelu (team_id=27934)",
+      "division": "P15-HAASTAJA-LR-B + P15-YHS + P14 Stenfors LR + P14 Stenfors kevät",
+      "coaches": "Mika Aaltonen & Vesa Halme",
+      "source": "Salibandyliitto Tulospalvelu (team_id=27934 & team_id=3913)",
+      "pointsHidden": false,
       "rank": 3,
       "teamCount": 7,
       "leaguePoints": 18,
       "totalRecord": {
-        "gamesPlayed": 22,
-        "wins": 10,
-        "draws": 5,
-        "losses": 7,
-        "goalsFor": 124,
-        "goalsAgainst": 97,
-        "goalDiff": 27
+        "gamesPlayed": 42,
+        "wins": 23,
+        "draws": 7,
+        "losses": 12,
+        "goalsFor": 246,
+        "goalsAgainst": 178,
+        "goalDiff": 68
       },
       "teamStats": {
         "penaltiesMin": 58,
-        "yvGoals": 6,
-        "avGoals": 3
+        "yvGoals": 11,
+        "avGoals": 5
       },
-      "note": "Kauden sarjat: P15-HAASTAJA-LR-B (#3/7, 12o) · P15-YHS (#5/6, 10o).",
+      "note": "Valmennus: Mika Aaltonen & Vesa Halme. Kauden sarjat: P15-HAASTAJA-LR-B (#3/7, 12o) · P15-YHS (#5/6, 10o) · P14 Stenfors LR (#3/11, 10o) · P14 Stenfors kevät (#2/5, 8o). Sama joukkue & valmennus pelasi sekä P15 Haastaja LR (FBC Turku Akatemia, 22 o – täydet pisteet) että P14 Stenfors + Lastikka Loppuhuipentuma (FBC Turku Sininen, 20 o – pelimäärät ja ottelut mukana, liitto ei julkaissut P14-pisteitä). P/O-keskiarvo laskettu vain pistetilastoiduista P15-otteluista.",
       "groupUrl": "https://tulospalvelu.salibandy.fi/category/637!sb2023lr/group/2/",
       "standings": [
         {
@@ -2608,7 +4448,7 @@
       ],
       "extraStandings": [
         {
-          "title": "P15 HAASTAJA LR – P15-YHS",
+          "title": "FBC Turku Akatemia: P15 HAASTAJA LR – P15-YHS",
           "groupUrl": "https://tulospalvelu.salibandy.fi/category/637!sb2023lr/group/3/",
           "teams": [
             {
@@ -2708,13 +4548,282 @@
               "pkGoals": 1
             }
           ]
+        },
+        {
+          "title": "FBC Turku Sininen: P14 STENFORS ENT. YLEMPI HAASTAJA LR – P14 Stenfors LR",
+          "groupUrl": "https://tulospalvelu.salibandy.fi/category/877!sb2023lr/group/1/",
+          "teams": [
+            {
+              "rank": 1,
+              "team": "UHV Bulls",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 8,
+              "draws": 0,
+              "losses": 2,
+              "goalsFor": 53,
+              "goalsAgainst": 39,
+              "goalDiff": "+14",
+              "goalDiffNum": 14,
+              "points": 16,
+              "ppGoals": 1,
+              "pkGoals": 1
+            },
+            {
+              "rank": 2,
+              "team": "LaJy Punainen",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 6,
+              "draws": 1,
+              "losses": 3,
+              "goalsFor": 57,
+              "goalsAgainst": 48,
+              "goalDiff": "+9",
+              "goalDiffNum": 9,
+              "points": 13,
+              "ppGoals": 4,
+              "pkGoals": 0
+            },
+            {
+              "rank": 3,
+              "team": "FBC Turku Sininen",
+              "isTarget": true,
+              "gamesPlayed": 10,
+              "wins": 6,
+              "draws": 1,
+              "losses": 3,
+              "goalsFor": 55,
+              "goalsAgainst": 45,
+              "goalDiff": "+10",
+              "goalDiffNum": 10,
+              "points": 13,
+              "ppGoals": 1,
+              "pkGoals": 1
+            },
+            {
+              "rank": 4,
+              "team": "OU",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 5,
+              "draws": 2,
+              "losses": 3,
+              "goalsFor": 58,
+              "goalsAgainst": 51,
+              "goalDiff": "+7",
+              "goalDiffNum": 7,
+              "points": 12,
+              "ppGoals": 3,
+              "pkGoals": 0
+            },
+            {
+              "rank": 5,
+              "team": "SalBa",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 6,
+              "draws": 0,
+              "losses": 4,
+              "goalsFor": 57,
+              "goalsAgainst": 49,
+              "goalDiff": "+8",
+              "goalDiffNum": 8,
+              "points": 12,
+              "ppGoals": 3,
+              "pkGoals": 1
+            },
+            {
+              "rank": 6,
+              "team": "Karhut Beast",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 5,
+              "draws": 1,
+              "losses": 4,
+              "goalsFor": 48,
+              "goalsAgainst": 47,
+              "goalDiff": "+1",
+              "goalDiffNum": 1,
+              "points": 11,
+              "ppGoals": 0,
+              "pkGoals": 0
+            },
+            {
+              "rank": 7,
+              "team": "SBS Masku Valkoinen",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 5,
+              "draws": 0,
+              "losses": 5,
+              "goalsFor": 55,
+              "goalsAgainst": 52,
+              "goalDiff": "+3",
+              "goalDiffNum": 3,
+              "points": 10,
+              "ppGoals": 2,
+              "pkGoals": 3
+            },
+            {
+              "rank": 8,
+              "team": "SB Somero",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 4,
+              "draws": 1,
+              "losses": 5,
+              "goalsFor": 40,
+              "goalsAgainst": 42,
+              "goalDiff": "-2",
+              "goalDiffNum": -2,
+              "points": 9,
+              "ppGoals": 3,
+              "pkGoals": 2
+            },
+            {
+              "rank": 9,
+              "team": "Nousiaisten Ryhti/ SB Naantali",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 3,
+              "draws": 0,
+              "losses": 7,
+              "goalsFor": 57,
+              "goalsAgainst": 67,
+              "goalDiff": "-10",
+              "goalDiffNum": -10,
+              "points": 6,
+              "ppGoals": 2,
+              "pkGoals": 0
+            },
+            {
+              "rank": 10,
+              "team": "SB Naantali",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 3,
+              "draws": 0,
+              "losses": 7,
+              "goalsFor": 57,
+              "goalsAgainst": 60,
+              "goalDiff": "-3",
+              "goalDiffNum": -3,
+              "points": 6,
+              "ppGoals": 3,
+              "pkGoals": 0
+            },
+            {
+              "rank": 11,
+              "team": "TPS",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 0,
+              "draws": 2,
+              "losses": 8,
+              "goalsFor": 37,
+              "goalsAgainst": 74,
+              "goalDiff": "-37",
+              "goalDiffNum": -37,
+              "points": 2,
+              "ppGoals": 2,
+              "pkGoals": 0
+            }
+          ]
+        },
+        {
+          "title": "FBC Turku Sininen: P14 STENFORS ENT. YLEMPI HAASTAJA LR – P14 Stenfors kevät",
+          "groupUrl": "https://tulospalvelu.salibandy.fi/category/877!sb2023lr/group/3/",
+          "teams": [
+            {
+              "rank": 1,
+              "team": "SalBa",
+              "isTarget": false,
+              "gamesPlayed": 8,
+              "wins": 5,
+              "draws": 2,
+              "losses": 1,
+              "goalsFor": 40,
+              "goalsAgainst": 32,
+              "goalDiff": "+8",
+              "goalDiffNum": 8,
+              "points": 12,
+              "ppGoals": 1,
+              "pkGoals": 0
+            },
+            {
+              "rank": 2,
+              "team": "FBC Turku Sininen",
+              "isTarget": true,
+              "gamesPlayed": 8,
+              "wins": 5,
+              "draws": 1,
+              "losses": 2,
+              "goalsFor": 57,
+              "goalsAgainst": 28,
+              "goalDiff": "+29",
+              "goalDiffNum": 29,
+              "points": 11,
+              "ppGoals": 4,
+              "pkGoals": 1
+            },
+            {
+              "rank": 3,
+              "team": "LaJy Punainen",
+              "isTarget": false,
+              "gamesPlayed": 8,
+              "wins": 5,
+              "draws": 1,
+              "losses": 2,
+              "goalsFor": 43,
+              "goalsAgainst": 38,
+              "goalDiff": "+5",
+              "goalDiffNum": 5,
+              "points": 11,
+              "ppGoals": 1,
+              "pkGoals": 0
+            },
+            {
+              "rank": 4,
+              "team": "UHV Bulls",
+              "isTarget": false,
+              "gamesPlayed": 8,
+              "wins": 3,
+              "draws": 0,
+              "losses": 5,
+              "goalsFor": 26,
+              "goalsAgainst": 37,
+              "goalDiff": "-11",
+              "goalDiffNum": -11,
+              "points": 6,
+              "ppGoals": 1,
+              "pkGoals": 0
+            },
+            {
+              "rank": 5,
+              "team": "OU",
+              "isTarget": false,
+              "gamesPlayed": 8,
+              "wins": 0,
+              "draws": 0,
+              "losses": 8,
+              "goalsFor": 30,
+              "goalsAgainst": 61,
+              "goalDiff": "-31",
+              "goalDiffNum": -31,
+              "points": 0,
+              "ppGoals": 1,
+              "pkGoals": 0
+            }
+          ]
         }
       ],
       "skaters": [
         {
           "number": "94",
           "name": "Eino Aaltonen",
-          "games": 22,
+          "games": 40,
+          "gamesWithPoints": 22,
           "goals": 27,
           "assists": 20,
           "points": 47,
@@ -2724,7 +4833,8 @@
         {
           "number": "15",
           "name": "Nooa Vuorinen",
-          "games": 22,
+          "games": 36,
+          "gamesWithPoints": 22,
           "goals": 18,
           "assists": 7,
           "points": 25,
@@ -2735,6 +4845,7 @@
           "number": "17",
           "name": "Jonatan Suutarinen",
           "games": 22,
+          "gamesWithPoints": 22,
           "goals": 14,
           "assists": 11,
           "points": 25,
@@ -2745,6 +4856,7 @@
           "number": "4",
           "name": "Arttu Immaisi",
           "games": 20,
+          "gamesWithPoints": 20,
           "goals": 12,
           "assists": 6,
           "points": 18,
@@ -2754,7 +4866,8 @@
         {
           "number": "22",
           "name": "Valtteri Lehtovirta",
-          "games": 20,
+          "games": 40,
+          "gamesWithPoints": 20,
           "goals": 6,
           "assists": 12,
           "points": 18,
@@ -2764,7 +4877,8 @@
         {
           "number": "56",
           "name": "Aarni Kostiander",
-          "games": 22,
+          "games": 40,
+          "gamesWithPoints": 22,
           "goals": 9,
           "assists": 8,
           "points": 17,
@@ -2774,7 +4888,8 @@
         {
           "number": "12",
           "name": "Atte Suurkaulio",
-          "games": 18,
+          "games": 38,
+          "gamesWithPoints": 18,
           "goals": 12,
           "assists": 2,
           "points": 14,
@@ -2785,6 +4900,7 @@
           "number": "82",
           "name": "Valtteri Jaakola",
           "games": 18,
+          "gamesWithPoints": 18,
           "goals": 8,
           "assists": 3,
           "points": 11,
@@ -2795,6 +4911,7 @@
           "number": "16",
           "name": "Joel Johansson",
           "games": 18,
+          "gamesWithPoints": 18,
           "goals": 6,
           "assists": 5,
           "points": 11,
@@ -2804,7 +4921,8 @@
         {
           "number": "8",
           "name": "Oskari Kuokkanen",
-          "games": 22,
+          "games": 42,
+          "gamesWithPoints": 22,
           "goals": 4,
           "assists": 7,
           "points": 11,
@@ -2815,6 +4933,7 @@
           "number": "28",
           "name": "Miika Lankila",
           "games": 22,
+          "gamesWithPoints": 22,
           "goals": 2,
           "assists": 5,
           "points": 7,
@@ -2822,19 +4941,10 @@
           "pointsPerGame": "0.32"
         },
         {
-          "number": "7",
-          "name": "Arttu Virrankoski",
-          "games": 6,
-          "goals": 1,
-          "assists": 3,
-          "points": 4,
-          "penaltyMinutes": 0,
-          "pointsPerGame": "0.67"
-        },
-        {
           "number": "10",
           "name": "Luka Orava",
-          "games": 18,
+          "games": 34,
+          "gamesWithPoints": 18,
           "goals": 1,
           "assists": 3,
           "points": 4,
@@ -2842,9 +4952,21 @@
           "pointsPerGame": "0.22"
         },
         {
+          "number": "7",
+          "name": "Arttu Virrankoski",
+          "games": 16,
+          "gamesWithPoints": 6,
+          "goals": 1,
+          "assists": 3,
+          "points": 4,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.67"
+        },
+        {
           "number": "91",
           "name": "Viljami Tamminen",
-          "games": 2,
+          "games": 6,
+          "gamesWithPoints": 2,
           "goals": 2,
           "assists": 1,
           "points": 3,
@@ -2854,7 +4976,8 @@
         {
           "number": "19",
           "name": "Ville Vuorenpää",
-          "games": 12,
+          "games": 20,
+          "gamesWithPoints": 12,
           "goals": 1,
           "assists": 1,
           "points": 2,
@@ -2864,7 +4987,8 @@
         {
           "number": "81",
           "name": "Jericho McArdle",
-          "games": 2,
+          "games": 12,
+          "gamesWithPoints": 2,
           "goals": 1,
           "assists": 0,
           "points": 1,
@@ -2874,7 +4998,8 @@
         {
           "number": "25",
           "name": "Topi Tuomola",
-          "games": 2,
+          "games": 11,
+          "gamesWithPoints": 2,
           "goals": 0,
           "assists": 0,
           "points": 0,
@@ -2882,25 +5007,204 @@
           "pointsPerGame": "0.00"
         },
         {
+          "number": "97",
+          "name": "Jalo Klén",
+          "games": 10,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "66",
+          "name": "Touko Orava",
+          "games": 10,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "16",
+          "name": "Eino Kaattari",
+          "games": 9,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "29",
+          "name": "Niilo Peltonen",
+          "games": 8,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "9",
+          "name": "Aaron Henriksson",
+          "games": 7,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "91",
+          "name": "Akseli Heikkilä",
+          "games": 6,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "24",
+          "name": "Alex Suomi",
+          "games": 6,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "51",
+          "name": "Leo Seppälä",
+          "games": 6,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "87",
+          "name": "Lenni Vallin",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "2",
+          "name": "Luukas Kallio",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "27",
+          "name": "Elias Lehtonen",
+          "games": 4,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "17",
+          "name": "Erkka Rantanen",
+          "games": 4,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "38",
+          "name": "Nico Laine",
+          "games": 4,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "1",
+          "name": "Aapo Lundén",
+          "games": 3,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
           "number": "20",
           "name": "Niklas Halme",
           "games": 3,
+          "gamesWithPoints": 3,
           "goals": 0,
           "assists": 0,
           "points": 0,
           "penaltyMinutes": 0,
           "pointsPerGame": "0.00"
+        },
+        {
+          "number": "7",
+          "name": "Jooa Pellilä",
+          "games": 2,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "97",
+          "name": "Max Hakala",
+          "games": 2,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
         }
       ],
       "goalies": [
         {
           "number": "33",
           "name": "Daniel Sivil",
-          "games": 22,
-          "played": 22,
+          "games": 40,
+          "played": 40,
           "playedWithStats": 22,
           "saves": 174,
           "goalsAgainst": 51,
+          "savesWithGa": 174,
+          "gaWithSaves": 51,
           "assists": 0,
           "penaltyMinutes": 0,
           "savePct": "77.3",
@@ -2909,11 +5213,13 @@
         {
           "number": "84",
           "name": "Casper Valovuo",
-          "games": 12,
-          "played": 12,
+          "games": 26,
+          "played": 26,
           "playedWithStats": 12,
           "saves": 113,
           "goalsAgainst": 37,
+          "savesWithGa": 113,
+          "gaWithSaves": 37,
           "assists": 0,
           "penaltyMinutes": 0,
           "savePct": "75.3",
@@ -2927,6 +5233,8 @@
           "playedWithStats": 4,
           "saves": 21,
           "goalsAgainst": 10,
+          "savesWithGa": 21,
+          "gaWithSaves": 10,
           "assists": 0,
           "penaltyMinutes": 0,
           "savePct": "67.7",
@@ -3059,6 +5367,130 @@
           "venue": "Leaf-Areena, Turku"
         },
         {
+          "date": "2023-10-08",
+          "dateFi": "8.10.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": false,
+          "opponent": "TPS",
+          "gf": 5,
+          "ga": 5,
+          "score": "5–5",
+          "outcome": "T",
+          "periods": [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–3, 3–0, 1–2, 0–0",
+          "venue": "Someron MH"
+        },
+        {
+          "date": "2023-10-08",
+          "dateFi": "8.10.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": true,
+          "opponent": "OU",
+          "gf": 6,
+          "ga": 8,
+          "score": "6–8",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–0, 2–2, 2–3, 0–0",
+          "venue": "Someron MH"
+        },
+        {
+          "date": "2023-10-14",
+          "dateFi": "14.10.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": false,
+          "opponent": "UHV Bulls",
+          "gf": 4,
+          "ga": 3,
+          "score": "4–3",
+          "outcome": "V",
+          "periods": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–2, 2–0, 0–1, 0–0",
+          "venue": "Vehmaan liikuntahalli"
+        },
+        {
+          "date": "2023-10-14",
+          "dateFi": "14.10.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": true,
+          "opponent": "SB Somero",
+          "gf": 6,
+          "ga": 5,
+          "score": "6–5",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              3
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "3–3, 1–1, 2–1, 0–0",
+          "venue": "Vehmaan liikuntahalli"
+        },
+        {
           "date": "2023-10-15",
           "dateFi": "15.10.2023",
           "level": "P15 HAASTAJA LR (P15-HAASTAJA-LR-B)",
@@ -3121,6 +5553,68 @@
           "venue": "Hemmingin liikuntahalli, Masku"
         },
         {
+          "date": "2023-10-28",
+          "dateFi": "28.10.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": true,
+          "opponent": "LaJy Punainen",
+          "gf": 3,
+          "ga": 6,
+          "score": "3–6",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–2, 0–2, 2–2, 0–0",
+          "venue": "Oripään liikuntahalli, Oripää"
+        },
+        {
+          "date": "2023-10-28",
+          "dateFi": "28.10.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": false,
+          "opponent": "SB Naantali",
+          "gf": 5,
+          "ga": 4,
+          "score": "5–4",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–1, 1–0, 3–3, 0–0",
+          "venue": "Oripään liikuntahalli, Oripää"
+        },
+        {
           "date": "2023-10-29",
           "dateFi": "29.10.2023",
           "level": "P15 HAASTAJA LR (P15-HAASTAJA-LR-B)",
@@ -3181,6 +5675,68 @@
           ],
           "periodsText": "2–0, 0–2, 0–2, 0–0",
           "venue": "Lietohalli, Lieto"
+        },
+        {
+          "date": "2023-11-11",
+          "dateFi": "11.11.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": true,
+          "opponent": "Karhut Beast",
+          "gf": 6,
+          "ga": 2,
+          "score": "6–2",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "3–1, 2–1, 1–0, 0–0",
+          "venue": "Hemmingin liikuntahalli, Masku"
+        },
+        {
+          "date": "2023-11-11",
+          "dateFi": "11.11.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": false,
+          "opponent": "SBS Masku Valkoinen",
+          "gf": 14,
+          "ga": 3,
+          "score": "14–3",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "3–0, 6–0, 5–3, 0–0",
+          "venue": "Hemmingin liikuntahalli, Masku"
         },
         {
           "date": "2023-11-12",
@@ -3307,6 +5863,68 @@
           "venue": "Leaf-Areena, Turku"
         },
         {
+          "date": "2023-12-09",
+          "dateFi": "9.12.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": false,
+          "opponent": "Nousiaisten Ryhti/ SB Naantali",
+          "gf": 4,
+          "ga": 3,
+          "score": "4–3",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–0, 2–2, 1–1, 0–0",
+          "venue": "Leaf-Areena, Turku"
+        },
+        {
+          "date": "2023-12-09",
+          "dateFi": "9.12.2023",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors LR)",
+          "isHome": true,
+          "opponent": "SalBa",
+          "gf": 2,
+          "ga": 6,
+          "score": "2–6",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–2, 1–1, 1–3, 0–0",
+          "venue": "Leaf-Areena, Turku"
+        },
+        {
           "date": "2024-01-07",
           "dateFi": "7.1.2024",
           "level": "P15 HAASTAJA LR (P15-YHS)",
@@ -3369,6 +5987,68 @@
           "venue": "Lietohalli, Lieto"
         },
         {
+          "date": "2024-01-20",
+          "dateFi": "20.1.2024",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors kevät)",
+          "isHome": false,
+          "opponent": "OU",
+          "gf": 11,
+          "ga": 5,
+          "score": "11–5",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "3–1, 4–2, 4–2, 0–0",
+          "venue": "Vehmaan liikuntahalli"
+        },
+        {
+          "date": "2024-01-20",
+          "dateFi": "20.1.2024",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors kevät)",
+          "isHome": true,
+          "opponent": "UHV Bulls",
+          "gf": 6,
+          "ga": 3,
+          "score": "6–3",
+          "outcome": "V",
+          "periods": [
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–3, 3–0, 3–0, 0–0",
+          "venue": "Vehmaan liikuntahalli"
+        },
+        {
           "date": "2024-01-27",
           "dateFi": "27.1.2024",
           "level": "P15 HAASTAJA LR (P15-YHS)",
@@ -3429,6 +6109,68 @@
           ],
           "periodsText": "1–2, 2–0, 1–6, 0–0",
           "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2024-02-10",
+          "dateFi": "10.2.2024",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors kevät)",
+          "isHome": false,
+          "opponent": "LaJy Punainen",
+          "gf": 5,
+          "ga": 3,
+          "score": "5–3",
+          "outcome": "V",
+          "periods": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–1, 0–1, 3–1, 0–0",
+          "venue": "Pohjoiskehän koulu, Rauma"
+        },
+        {
+          "date": "2024-02-10",
+          "dateFi": "10.2.2024",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors kevät)",
+          "isHome": true,
+          "opponent": "SalBa",
+          "gf": 4,
+          "ga": 5,
+          "score": "4–5",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–3, 1–1, 1–1, 0–0",
+          "venue": "Pohjoiskehän koulu, Rauma"
         },
         {
           "date": "2024-02-17",
@@ -3555,6 +6297,130 @@
           "venue": "Salohalli, Salo"
         },
         {
+          "date": "2024-03-10",
+          "dateFi": "10.3.2024",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors kevät)",
+          "isHome": false,
+          "opponent": "UHV Bulls",
+          "gf": 9,
+          "ga": 0,
+          "score": "9–0",
+          "outcome": "V",
+          "periods": [
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "4–0, 2–0, 3–0, 0–0",
+          "venue": "Laitilan monitoimihalli"
+        },
+        {
+          "date": "2024-03-10",
+          "dateFi": "10.3.2024",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors kevät)",
+          "isHome": true,
+          "opponent": "OU",
+          "gf": 12,
+          "ga": 1,
+          "score": "12–1",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              1
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "3–1, 5–0, 4–0, 0–0",
+          "venue": "Laitilan monitoimihalli"
+        },
+        {
+          "date": "2024-03-16",
+          "dateFi": "16.3.2024",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors kevät)",
+          "isHome": false,
+          "opponent": "SalBa",
+          "gf": 3,
+          "ga": 3,
+          "score": "3–3",
+          "outcome": "T",
+          "periods": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–2, 0–0, 2–1, 0–0",
+          "venue": "Oripään liikuntahalli, Oripää"
+        },
+        {
+          "date": "2024-03-16",
+          "dateFi": "16.3.2024",
+          "level": "P14 STENFORS ENT. YLEMPI HAASTAJA LR (P14 Stenfors kevät)",
+          "isHome": true,
+          "opponent": "LaJy Punainen",
+          "gf": 7,
+          "ga": 8,
+          "score": "7–8",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "2–0, 2–4, 3–4, 0–0",
+          "venue": "Oripään liikuntahalli, Oripää"
+        },
+        {
           "date": "2024-03-24",
           "dateFi": "24.3.2024",
           "level": "P15 HAASTAJA LR (P15-YHS)",
@@ -3615,6 +6481,2593 @@
           ],
           "periodsText": "2–1, 5–5, 4–2, 0–0",
           "venue": "Tahto Areena, Huittinen"
+        },
+        {
+          "date": "2024-04-14",
+          "dateFi": "14.4.2024",
+          "level": "P14 LASTIKKA (ent. YHS SS) (P14 YHS Loppuhuipentuma)",
+          "isHome": false,
+          "opponent": "LeKi Sininen",
+          "gf": 4,
+          "ga": 3,
+          "score": "4–3",
+          "outcome": "V",
+          "periods": [
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "0–1, 3–1, 1–1, 0–0",
+          "venue": "Lempäälä Areena"
+        },
+        {
+          "date": "2024-04-14",
+          "dateFi": "14.4.2024",
+          "level": "P14 LASTIKKA (ent. YHS SS) (P14 YHS Loppuhuipentuma)",
+          "isHome": false,
+          "opponent": "SalBa",
+          "gf": 6,
+          "ga": 5,
+          "score": "6–5",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "periodsText": "1–1, 1–1, 4–3, 0–0",
+          "venue": "Lempäälä Areena"
+        }
+      ]
+    },
+    {
+      "season": "2022-2023",
+      "division": "P14AHS_LR + P14_AHS_B",
+      "coaches": "FBC Turku 2010-valmennus (vanha Tulospalvelu-arkisto ilman toimihenkilötietoja)",
+      "source": "Salibandyliitto Tulospalvelu (team_id=3913)",
+      "pointsHidden": false,
+      "rank": 11,
+      "teamCount": 12,
+      "leaguePoints": 6,
+      "totalRecord": {
+        "gamesPlayed": 21,
+        "wins": 7,
+        "draws": 4,
+        "losses": 10,
+        "goalsFor": 112,
+        "goalsAgainst": 128,
+        "goalDiff": -16
+      },
+      "teamStats": {
+        "penaltiesMin": 82,
+        "yvGoals": 5,
+        "avGoals": 7
+      },
+      "note": "Valmennus: FBC Turku 2010-valmennus (vanha Tulospalvelu-arkisto ilman toimihenkilötietoja). Kauden sarjat: P14AHS_LR (#11/12, 11o) · P14_AHS_B (#3/6, 10o). FBC Turku Sininen (2010-runko: Oskari Kuokkanen, Valtteri Lehtovirta, Daniel Sivil, Miika Lankila, Niklas Halme, Eino Aaltonen ym.). Täydet pelaajapisteet (112 maalia) ja torjunnat tallessa (päästettyjä MV-maaleja ei kirjattu kaudella 2022–23).",
+      "groupUrl": "https://tulospalvelu.salibandy.fi/category/636!sb2022/group/2525/",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "PöU",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 9,
+          "draws": 1,
+          "losses": 1,
+          "goalsFor": 81,
+          "goalsAgainst": 32,
+          "goalDiff": "+49",
+          "goalDiffNum": 49,
+          "points": 27,
+          "ppGoals": 3,
+          "pkGoals": 2
+        },
+        {
+          "rank": 2,
+          "team": "SBS Masku 10",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 9,
+          "draws": 0,
+          "losses": 2,
+          "goalsFor": 76,
+          "goalsAgainst": 36,
+          "goalDiff": "+40",
+          "goalDiffNum": 40,
+          "points": 27,
+          "ppGoals": 10,
+          "pkGoals": 0
+        },
+        {
+          "rank": 3,
+          "team": "SalPa",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 8,
+          "draws": 1,
+          "losses": 2,
+          "goalsFor": 118,
+          "goalsAgainst": 61,
+          "goalDiff": "+57",
+          "goalDiffNum": 57,
+          "points": 24,
+          "ppGoals": 4,
+          "pkGoals": 4
+        },
+        {
+          "rank": 4,
+          "team": "PunKu",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 8,
+          "draws": 0,
+          "losses": 3,
+          "goalsFor": 56,
+          "goalsAgainst": 39,
+          "goalDiff": "+17",
+          "goalDiffNum": 17,
+          "points": 24,
+          "ppGoals": 2,
+          "pkGoals": 0
+        },
+        {
+          "rank": 5,
+          "team": "SBS Rupu",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 8,
+          "draws": 0,
+          "losses": 3,
+          "goalsFor": 63,
+          "goalsAgainst": 60,
+          "goalDiff": "+3",
+          "goalDiffNum": 3,
+          "points": 24,
+          "ppGoals": 2,
+          "pkGoals": 1
+        },
+        {
+          "rank": 6,
+          "team": "Nystars",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 6,
+          "draws": 1,
+          "losses": 4,
+          "goalsFor": 80,
+          "goalsAgainst": 55,
+          "goalDiff": "+25",
+          "goalDiffNum": 25,
+          "points": 18,
+          "ppGoals": 4,
+          "pkGoals": 2
+        },
+        {
+          "rank": 7,
+          "team": "Nousiaisten Ryhti/ SB Naantali",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 4,
+          "draws": 1,
+          "losses": 6,
+          "goalsFor": 73,
+          "goalsAgainst": 56,
+          "goalDiff": "+17",
+          "goalDiffNum": 17,
+          "points": 12,
+          "ppGoals": 6,
+          "pkGoals": 1
+        },
+        {
+          "rank": 8,
+          "team": "Koitto/Satabandy P16",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 4,
+          "draws": 1,
+          "losses": 6,
+          "goalsFor": 49,
+          "goalsAgainst": 80,
+          "goalDiff": "-31",
+          "goalDiffNum": -31,
+          "points": 12,
+          "ppGoals": 5,
+          "pkGoals": 1
+        },
+        {
+          "rank": 9,
+          "team": "SBS Littoinen Valkoinen",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 3,
+          "draws": 0,
+          "losses": 8,
+          "goalsFor": 58,
+          "goalsAgainst": 96,
+          "goalDiff": "-38",
+          "goalDiffNum": -38,
+          "points": 9,
+          "ppGoals": 5,
+          "pkGoals": 0
+        },
+        {
+          "rank": 10,
+          "team": "SB Somero",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 2,
+          "draws": 0,
+          "losses": 9,
+          "goalsFor": 39,
+          "goalsAgainst": 72,
+          "goalDiff": "-33",
+          "goalDiffNum": -33,
+          "points": 6,
+          "ppGoals": 6,
+          "pkGoals": 0
+        },
+        {
+          "rank": 11,
+          "team": "FBC Turku Sininen",
+          "isTarget": true,
+          "gamesPlayed": 11,
+          "wins": 2,
+          "draws": 1,
+          "losses": 8,
+          "goalsFor": 49,
+          "goalsAgainst": 86,
+          "goalDiff": "-37",
+          "goalDiffNum": -37,
+          "points": 6,
+          "ppGoals": 2,
+          "pkGoals": 4
+        },
+        {
+          "rank": 12,
+          "team": "PIF",
+          "isTarget": false,
+          "gamesPlayed": 11,
+          "wins": 0,
+          "draws": 0,
+          "losses": 11,
+          "goalsFor": 34,
+          "goalsAgainst": 103,
+          "goalDiff": "-69",
+          "goalDiffNum": -69,
+          "points": 0,
+          "ppGoals": 1,
+          "pkGoals": 0
+        }
+      ],
+      "extraStandings": [
+        {
+          "title": "P14 ALEMPI HAASTAJA LR – P14_AHS_B",
+          "groupUrl": "https://tulospalvelu.salibandy.fi/category/636!sb2022/group/2943/",
+          "teams": [
+            {
+              "rank": 1,
+              "team": "Nousiaisten Ryhti/ SB Naantali",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 8,
+              "draws": 0,
+              "losses": 2,
+              "goalsFor": 52,
+              "goalsAgainst": 44,
+              "goalDiff": "+8",
+              "goalDiffNum": 8,
+              "points": 24,
+              "ppGoals": 3,
+              "pkGoals": 0
+            },
+            {
+              "rank": 2,
+              "team": "Koitto/Satabandy P16",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 7,
+              "draws": 1,
+              "losses": 2,
+              "goalsFor": 71,
+              "goalsAgainst": 46,
+              "goalDiff": "+25",
+              "goalDiffNum": 25,
+              "points": 21,
+              "ppGoals": 6,
+              "pkGoals": 3
+            },
+            {
+              "rank": 3,
+              "team": "FBC Turku Sininen",
+              "isTarget": true,
+              "gamesPlayed": 10,
+              "wins": 5,
+              "draws": 3,
+              "losses": 2,
+              "goalsFor": 63,
+              "goalsAgainst": 42,
+              "goalDiff": "+21",
+              "goalDiffNum": 21,
+              "points": 15,
+              "ppGoals": 3,
+              "pkGoals": 3
+            },
+            {
+              "rank": 4,
+              "team": "SB Somero",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 4,
+              "draws": 0,
+              "losses": 6,
+              "goalsFor": 61,
+              "goalsAgainst": 54,
+              "goalDiff": "+7",
+              "goalDiffNum": 7,
+              "points": 12,
+              "ppGoals": 4,
+              "pkGoals": 0
+            },
+            {
+              "rank": 5,
+              "team": "SBS Littoinen Valkoinen",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 2,
+              "draws": 2,
+              "losses": 6,
+              "goalsFor": 43,
+              "goalsAgainst": 67,
+              "goalDiff": "-24",
+              "goalDiffNum": -24,
+              "points": 6,
+              "ppGoals": 3,
+              "pkGoals": 0
+            },
+            {
+              "rank": 6,
+              "team": "PIF",
+              "isTarget": false,
+              "gamesPlayed": 10,
+              "wins": 1,
+              "draws": 0,
+              "losses": 9,
+              "goalsFor": 42,
+              "goalsAgainst": 79,
+              "goalDiff": "-37",
+              "goalDiffNum": -37,
+              "points": 3,
+              "ppGoals": 0,
+              "pkGoals": 2
+            }
+          ]
+        }
+      ],
+      "skaters": [
+        {
+          "number": "56",
+          "name": "Aarni Kostiander",
+          "games": 21,
+          "gamesWithPoints": 21,
+          "goals": 14,
+          "assists": 9,
+          "points": 23,
+          "penaltyMinutes": 14,
+          "pointsPerGame": "1.10"
+        },
+        {
+          "number": "58",
+          "name": "Anton Salminen",
+          "games": 7,
+          "gamesWithPoints": 7,
+          "goals": 17,
+          "assists": 4,
+          "points": 21,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "3.00"
+        },
+        {
+          "number": "22",
+          "name": "Valtteri Lehtovirta",
+          "games": 17,
+          "gamesWithPoints": 17,
+          "goals": 10,
+          "assists": 10,
+          "points": 20,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "1.18"
+        },
+        {
+          "number": "15",
+          "name": "Nooa Vuorinen",
+          "games": 19,
+          "gamesWithPoints": 19,
+          "goals": 4,
+          "assists": 9,
+          "points": 13,
+          "penaltyMinutes": 6,
+          "pointsPerGame": "0.68"
+        },
+        {
+          "number": "51",
+          "name": "Leo Seppälä",
+          "games": 2,
+          "gamesWithPoints": 2,
+          "goals": 7,
+          "assists": 5,
+          "points": 12,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "6.00"
+        },
+        {
+          "number": "94",
+          "name": "Eino Aaltonen",
+          "games": 4,
+          "gamesWithPoints": 4,
+          "goals": 9,
+          "assists": 2,
+          "points": 11,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "2.75"
+        },
+        {
+          "number": "19",
+          "name": "Ville Vuorenpää",
+          "games": 16,
+          "gamesWithPoints": 16,
+          "goals": 5,
+          "assists": 6,
+          "points": 11,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.69"
+        },
+        {
+          "number": "55",
+          "name": "Juuso Kurki",
+          "games": 13,
+          "gamesWithPoints": 13,
+          "goals": 8,
+          "assists": 2,
+          "points": 10,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.77"
+        },
+        {
+          "number": "26",
+          "name": "Anton Laine",
+          "games": 7,
+          "gamesWithPoints": 7,
+          "goals": 7,
+          "assists": 2,
+          "points": 9,
+          "penaltyMinutes": 6,
+          "pointsPerGame": "1.29"
+        },
+        {
+          "number": "55",
+          "name": "Jonatan Suutarinen",
+          "games": 12,
+          "gamesWithPoints": 12,
+          "goals": 4,
+          "assists": 5,
+          "points": 9,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.75"
+        },
+        {
+          "number": "20",
+          "name": "Niklas Halme",
+          "games": 10,
+          "gamesWithPoints": 10,
+          "goals": 6,
+          "assists": 2,
+          "points": 8,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.80"
+        },
+        {
+          "number": "8",
+          "name": "Oskari Kuokkanen",
+          "games": 21,
+          "gamesWithPoints": 21,
+          "goals": 3,
+          "assists": 5,
+          "points": 8,
+          "penaltyMinutes": 14,
+          "pointsPerGame": "0.38"
+        },
+        {
+          "number": "28",
+          "name": "Miika Lankila",
+          "games": 19,
+          "gamesWithPoints": 19,
+          "goals": 3,
+          "assists": 5,
+          "points": 8,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.42"
+        },
+        {
+          "number": "23",
+          "name": "Wiljami Markkanen",
+          "games": 8,
+          "gamesWithPoints": 8,
+          "goals": 2,
+          "assists": 5,
+          "points": 7,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.88"
+        },
+        {
+          "number": "66",
+          "name": "Luka Orava",
+          "games": 17,
+          "gamesWithPoints": 17,
+          "goals": 4,
+          "assists": 2,
+          "points": 6,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.35"
+        },
+        {
+          "number": "12",
+          "name": "Atte Suurkaulio",
+          "games": 21,
+          "gamesWithPoints": 21,
+          "goals": 3,
+          "assists": 2,
+          "points": 5,
+          "penaltyMinutes": 8,
+          "pointsPerGame": "0.24"
+        },
+        {
+          "number": "52",
+          "name": "Eemil Lehto",
+          "games": 12,
+          "gamesWithPoints": 12,
+          "goals": 2,
+          "assists": 2,
+          "points": 4,
+          "penaltyMinutes": 6,
+          "pointsPerGame": "0.33"
+        },
+        {
+          "number": "77",
+          "name": "Viljami Lentiö",
+          "games": 15,
+          "gamesWithPoints": 15,
+          "goals": 1,
+          "assists": 2,
+          "points": 3,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.20"
+        },
+        {
+          "number": "30",
+          "name": "Matias Linko",
+          "games": 3,
+          "gamesWithPoints": 3,
+          "goals": 0,
+          "assists": 3,
+          "points": 3,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "1.00"
+        },
+        {
+          "number": "27",
+          "name": "Saku Antila",
+          "games": 2,
+          "gamesWithPoints": 2,
+          "goals": 2,
+          "assists": 0,
+          "points": 2,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "1.00"
+        },
+        {
+          "number": "20",
+          "name": "Toivo Tiihonen",
+          "games": 2,
+          "gamesWithPoints": 2,
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "1.00"
+        },
+        {
+          "number": "34",
+          "name": "Niilo Viljanen",
+          "games": 5,
+          "gamesWithPoints": 5,
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "penaltyMinutes": 4,
+          "pointsPerGame": "0.20"
+        },
+        {
+          "number": "38",
+          "name": "Arttu Immaisi",
+          "games": 4,
+          "gamesWithPoints": 4,
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.25"
+        },
+        {
+          "number": "2",
+          "name": "Viljami Aho",
+          "games": 4,
+          "gamesWithPoints": 4,
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "penaltyMinutes": 2,
+          "pointsPerGame": "0.25"
+        },
+        {
+          "number": "16",
+          "name": "Joel Johansson",
+          "games": 3,
+          "gamesWithPoints": 3,
+          "goals": 0,
+          "assists": 1,
+          "points": 1,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.33"
+        },
+        {
+          "number": "24",
+          "name": "Eetu Kortelainen",
+          "games": 8,
+          "gamesWithPoints": 8,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "0.00"
+        }
+      ],
+      "goalies": [
+        {
+          "number": "33",
+          "name": "Daniel Sivil",
+          "games": 21,
+          "played": 21,
+          "playedWithStats": 0,
+          "saves": 375,
+          "goalsAgainst": 0,
+          "savesWithGa": 0,
+          "gaWithSaves": 0,
+          "assists": 0,
+          "penaltyMinutes": 0,
+          "savePct": "-",
+          "gaa": "-"
+        }
+      ],
+      "matches": [
+        {
+          "date": "2022-10-02",
+          "dateFi": "2.10.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": true,
+          "opponent": "SBS Rupu",
+          "gf": 4,
+          "ga": 6,
+          "score": "4–6",
+          "outcome": "H",
+          "periods": [
+            [
+              3,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "periodsText": "3–2, 0–1, 1–3",
+          "venue": "Piikkiön LH, Kaarina"
+        },
+        {
+          "date": "2022-10-02",
+          "dateFi": "2.10.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": false,
+          "opponent": "PunKu",
+          "gf": 3,
+          "ga": 6,
+          "score": "3–6",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "periodsText": "0–2, 2–0, 1–4",
+          "venue": "Piikkiön LH, Kaarina"
+        },
+        {
+          "date": "2022-10-16",
+          "dateFi": "16.10.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": true,
+          "opponent": "PIF",
+          "gf": 12,
+          "ga": 3,
+          "score": "12–3",
+          "outcome": "V",
+          "periods": [
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "periodsText": "5–0, 3–0, 4–3",
+          "venue": "PUNT, Parainen"
+        },
+        {
+          "date": "2022-10-16",
+          "dateFi": "16.10.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": false,
+          "opponent": "PöU",
+          "gf": 5,
+          "ga": 11,
+          "score": "5–11",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "periodsText": "2–1, 1–8, 2–2",
+          "venue": "PUNT, Parainen"
+        },
+        {
+          "date": "2022-11-12",
+          "dateFi": "12.11.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": true,
+          "opponent": "SalPa",
+          "gf": 6,
+          "ga": 14,
+          "score": "6–14",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              8
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "periodsText": "1–1, 3–8, 2–5",
+          "venue": "Halikon Liikuntahalli, Salo"
+        },
+        {
+          "date": "2022-11-12",
+          "dateFi": "12.11.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": false,
+          "opponent": "SB Somero",
+          "gf": 1,
+          "ga": 8,
+          "score": "1–8",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "periodsText": "0–3, 0–3, 1–2",
+          "venue": "Halikon Liikuntahalli, Salo"
+        },
+        {
+          "date": "2022-11-26",
+          "dateFi": "26.11.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": true,
+          "opponent": "SBS Masku 10",
+          "gf": 2,
+          "ga": 6,
+          "score": "2–6",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "periodsText": "0–3, 0–2, 2–1",
+          "venue": "SB-Areena, Turku"
+        },
+        {
+          "date": "2022-11-26",
+          "dateFi": "26.11.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": true,
+          "opponent": "Nousiaisten Ryhti/ SB Naantali",
+          "gf": 3,
+          "ga": 14,
+          "score": "3–14",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "periodsText": "2–4, 1–6, 0–4",
+          "venue": "SB-Areena, Turku"
+        },
+        {
+          "date": "2022-12-06",
+          "dateFi": "6.12.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": true,
+          "opponent": "SBS Littoinen Valkoinen",
+          "gf": 5,
+          "ga": 4,
+          "score": "5–4",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "periodsText": "1–1, 3–1, 1–2",
+          "venue": "Nouste-Areena, Nousiainen"
+        },
+        {
+          "date": "2022-12-11",
+          "dateFi": "11.12.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": false,
+          "opponent": "Nystars",
+          "gf": 2,
+          "ga": 8,
+          "score": "2–8",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "periodsText": "0–3, 2–2, 0–3",
+          "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2022-12-11",
+          "dateFi": "11.12.2022",
+          "level": "P14 ALEMPI HAASTAJA LR (P14AHS_LR)",
+          "isHome": false,
+          "opponent": "Koitto/Satabandy P16",
+          "gf": 6,
+          "ga": 6,
+          "score": "6–6",
+          "outcome": "T",
+          "periods": [
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "periodsText": "2–0, 1–2, 3–4",
+          "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2023-01-15",
+          "dateFi": "15.1.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": true,
+          "opponent": "PIF",
+          "gf": 11,
+          "ga": 3,
+          "score": "11–3",
+          "outcome": "V",
+          "periods": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "periodsText": "2–2, 2–1, 7–0",
+          "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2023-01-15",
+          "dateFi": "15.1.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": false,
+          "opponent": "Nousiaisten Ryhti/ SB Naantali",
+          "gf": 6,
+          "ga": 1,
+          "score": "6–1",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "periodsText": "3–0, 1–1, 2–0",
+          "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2023-02-04",
+          "dateFi": "4.2.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": false,
+          "opponent": "SBS Littoinen Valkoinen",
+          "gf": 4,
+          "ga": 4,
+          "score": "4–4",
+          "outcome": "T",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "periodsText": "1–1, 2–2, 1–1",
+          "venue": "Nouste-Areena, Nousiainen"
+        },
+        {
+          "date": "2023-02-04",
+          "dateFi": "4.2.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": true,
+          "opponent": "SB Somero",
+          "gf": 7,
+          "ga": 6,
+          "score": "7–6",
+          "outcome": "V",
+          "periods": [
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "periodsText": "2–3, 1–0, 4–3",
+          "venue": "Nouste-Areena, Nousiainen"
+        },
+        {
+          "date": "2023-03-04",
+          "dateFi": "4.3.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": false,
+          "opponent": "Koitto/Satabandy P16",
+          "gf": 5,
+          "ga": 11,
+          "score": "5–11",
+          "outcome": "H",
+          "periods": [
+            [
+              4,
+              1
+            ],
+            [
+              0,
+              7
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "periodsText": "4–1, 0–7, 1–3",
+          "venue": "Someron MH"
+        },
+        {
+          "date": "2023-03-04",
+          "dateFi": "4.3.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": true,
+          "opponent": "SBS Littoinen Valkoinen",
+          "gf": 2,
+          "ga": 2,
+          "score": "2–2",
+          "outcome": "T",
+          "periods": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "periodsText": "0–0, 0–1, 2–1",
+          "venue": "Someron MH"
+        },
+        {
+          "date": "2023-03-18",
+          "dateFi": "18.3.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": false,
+          "opponent": "Koitto/Satabandy P16",
+          "gf": 5,
+          "ga": 5,
+          "score": "5–5",
+          "outcome": "T",
+          "periods": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "periodsText": "1–2, 1–2, 3–1",
+          "venue": "Noormarkun urheilutalo, Pori"
+        },
+        {
+          "date": "2023-03-18",
+          "dateFi": "18.3.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": true,
+          "opponent": "PIF",
+          "gf": 13,
+          "ga": 5,
+          "score": "13–5",
+          "outcome": "V",
+          "periods": [
+            [
+              5,
+              0
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "periodsText": "5–0, 4–1, 4–4",
+          "venue": "Noormarkun urheilutalo, Pori"
+        },
+        {
+          "date": "2023-04-01",
+          "dateFi": "1.4.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": false,
+          "opponent": "Nousiaisten Ryhti/ SB Naantali",
+          "gf": 2,
+          "ga": 3,
+          "score": "2–3",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "periodsText": "0–1, 2–1, 0–1",
+          "venue": "Piikkiön LH, Kaarina"
+        },
+        {
+          "date": "2023-04-01",
+          "dateFi": "1.4.2023",
+          "level": "P14 ALEMPI HAASTAJA LR (P14_AHS_B)",
+          "isHome": true,
+          "opponent": "SB Somero",
+          "gf": 8,
+          "ga": 2,
+          "score": "8–2",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              6,
+              2
+            ]
+          ],
+          "periodsText": "1–0, 1–0, 6–2",
+          "venue": "Piikkiön LH, Kaarina"
+        }
+      ]
+    },
+    {
+      "season": "2021-2022",
+      "division": "P12-03 LR",
+      "coaches": "FBC Turku 2010-valmennus (vanha Tulospalvelu-arkisto ilman toimihenkilötietoja)",
+      "source": "Salibandyliitto Tulospalvelu (team_id=6754)",
+      "pointsHidden": true,
+      "rank": 7,
+      "teamCount": 9,
+      "leaguePoints": 13,
+      "totalRecord": {
+        "gamesPlayed": 16,
+        "wins": 4,
+        "draws": 1,
+        "losses": 11,
+        "goalsFor": 75,
+        "goalsAgainst": 124,
+        "goalDiff": -49
+      },
+      "teamStats": {
+        "penaltiesMin": 0,
+        "yvGoals": 4,
+        "avGoals": 1
+      },
+      "note": "Valmennus: FBC Turku 2010-valmennus (vanha Tulospalvelu-arkisto ilman toimihenkilötietoja). FBC Turku Sininen P12-sarjassa (Oskari Kuokkanen 16 o, Nooa Vuorinen 16 o, Ville Vuorenpää 16 o, Atte Suurkaulio 14 o, Aarni Kostiander 14 o, Daniel Sivil 11 o, Valtteri Lehtovirta 7 o). Salibandyliitto ei julkaise P12-ikäluokan pelaajapisteitä.",
+      "groupUrl": "https://tulospalvelu.salibandy.fi/category/634!sb2021/group/1995/",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "KaPa-65",
+          "isTarget": false,
+          "gamesPlayed": 16,
+          "wins": 14,
+          "draws": 1,
+          "losses": 1,
+          "goalsFor": 164,
+          "goalsAgainst": 53,
+          "goalDiff": "+111",
+          "goalDiffNum": 111,
+          "points": 43,
+          "ppGoals": 5,
+          "pkGoals": 2
+        },
+        {
+          "rank": 2,
+          "team": "Leisku Musta",
+          "isTarget": false,
+          "gamesPlayed": 16,
+          "wins": 13,
+          "draws": 2,
+          "losses": 1,
+          "goalsFor": 120,
+          "goalsAgainst": 46,
+          "goalDiff": "+74",
+          "goalDiffNum": 74,
+          "points": 41,
+          "ppGoals": 8,
+          "pkGoals": 3
+        },
+        {
+          "rank": 3,
+          "team": "FBC Turku II",
+          "isTarget": false,
+          "gamesPlayed": 16,
+          "wins": 10,
+          "draws": 1,
+          "losses": 5,
+          "goalsFor": 122,
+          "goalsAgainst": 98,
+          "goalDiff": "+24",
+          "goalDiffNum": 24,
+          "points": 31,
+          "ppGoals": 8,
+          "pkGoals": 1
+        },
+        {
+          "rank": 4,
+          "team": "SB Naantali",
+          "isTarget": false,
+          "gamesPlayed": 16,
+          "wins": 9,
+          "draws": 0,
+          "losses": 7,
+          "goalsFor": 117,
+          "goalsAgainst": 73,
+          "goalDiff": "+44",
+          "goalDiffNum": 44,
+          "points": 27,
+          "ppGoals": 3,
+          "pkGoals": 5
+        },
+        {
+          "rank": 5,
+          "team": "UHV Bulls",
+          "isTarget": false,
+          "gamesPlayed": 16,
+          "wins": 6,
+          "draws": 1,
+          "losses": 9,
+          "goalsFor": 78,
+          "goalsAgainst": 109,
+          "goalDiff": "-31",
+          "goalDiffNum": -31,
+          "points": 19,
+          "ppGoals": 2,
+          "pkGoals": 1
+        },
+        {
+          "rank": 6,
+          "team": "SB Naantali Valkoinen",
+          "isTarget": false,
+          "gamesPlayed": 16,
+          "wins": 6,
+          "draws": 0,
+          "losses": 10,
+          "goalsFor": 81,
+          "goalsAgainst": 117,
+          "goalDiff": "-36",
+          "goalDiffNum": -36,
+          "points": 18,
+          "ppGoals": 2,
+          "pkGoals": 2
+        },
+        {
+          "rank": 7,
+          "team": "FBC Turku Sininen",
+          "isTarget": true,
+          "gamesPlayed": 16,
+          "wins": 4,
+          "draws": 1,
+          "losses": 11,
+          "goalsFor": 75,
+          "goalsAgainst": 124,
+          "goalDiff": "-49",
+          "goalDiffNum": -49,
+          "points": 13,
+          "ppGoals": 4,
+          "pkGoals": 1
+        },
+        {
+          "rank": 8,
+          "team": "OU",
+          "isTarget": false,
+          "gamesPlayed": 16,
+          "wins": 4,
+          "draws": 0,
+          "losses": 12,
+          "goalsFor": 55,
+          "goalsAgainst": 130,
+          "goalDiff": "-75",
+          "goalDiffNum": -75,
+          "points": 12,
+          "ppGoals": 2,
+          "pkGoals": 1
+        },
+        {
+          "rank": 9,
+          "team": "SB Somero",
+          "isTarget": false,
+          "gamesPlayed": 16,
+          "wins": 3,
+          "draws": 0,
+          "losses": 13,
+          "goalsFor": 54,
+          "goalsAgainst": 116,
+          "goalDiff": "-62",
+          "goalDiffNum": -62,
+          "points": 9,
+          "ppGoals": 3,
+          "pkGoals": 0
+        }
+      ],
+      "extraStandings": [],
+      "skaters": [
+        {
+          "number": "15",
+          "name": "Nooa Vuorinen",
+          "games": 16,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "8",
+          "name": "Oskari Kuokkanen",
+          "games": 16,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "77",
+          "name": "Viljami Lentiö",
+          "games": 16,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "19",
+          "name": "Ville Vuorenpää",
+          "games": 16,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "56",
+          "name": "Aarni Kostiander",
+          "games": 14,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "12",
+          "name": "Atte Suurkaulio",
+          "games": 14,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "99",
+          "name": "Nooa Mattila",
+          "games": 14,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "25",
+          "name": "Veikko Alaluusua",
+          "games": 12,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "39",
+          "name": "Luca Lehtonen",
+          "games": 9,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "34",
+          "name": "Veikko Saarinen",
+          "games": 9,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "71",
+          "name": "Sonan Meheretu Jaleta",
+          "games": 8,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "22",
+          "name": "Valtteri Lehtovirta",
+          "games": 7,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "86",
+          "name": "Eemeli Salminen",
+          "games": 4,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "54",
+          "name": "Linda Leppänen",
+          "games": 3,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "48",
+          "name": "Onni Laitsalmi",
+          "games": 3,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "69",
+          "name": "Sofia Aaltonen",
+          "games": 2,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "4",
+          "name": "Elsa Rantasalo",
+          "games": 1,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        }
+      ],
+      "goalies": [
+        {
+          "number": "33",
+          "name": "Daniel Sivil",
+          "games": 11,
+          "played": 11,
+          "playedWithStats": 0,
+          "saves": 0,
+          "goalsAgainst": 0,
+          "savesWithGa": 0,
+          "gaWithSaves": 0,
+          "assists": 0,
+          "penaltyMinutes": 0,
+          "savePct": "-",
+          "gaa": "-"
+        }
+      ],
+      "matches": [
+        {
+          "date": "2021-09-25",
+          "dateFi": "25.9.2021",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": true,
+          "opponent": "Leisku Musta",
+          "gf": 3,
+          "ga": 11,
+          "score": "3–11",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "periodsText": "0–5, 0–3, 3–3",
+          "venue": "Vehmaan liikuntahalli"
+        },
+        {
+          "date": "2021-09-25",
+          "dateFi": "25.9.2021",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": false,
+          "opponent": "OU",
+          "gf": 7,
+          "ga": 4,
+          "score": "7–4",
+          "outcome": "V",
+          "periods": [
+            [
+              5,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "periodsText": "5–2, 1–2, 1–0",
+          "venue": "Vehmaan liikuntahalli"
+        },
+        {
+          "date": "2021-10-09",
+          "dateFi": "9.10.2021",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": true,
+          "opponent": "FBC Turku II",
+          "gf": 7,
+          "ga": 7,
+          "score": "7–7",
+          "outcome": "T",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "periodsText": "1–1, 2–1, 4–5",
+          "venue": "Nouste-Areena, Nousiainen"
+        },
+        {
+          "date": "2021-10-09",
+          "dateFi": "9.10.2021",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": false,
+          "opponent": "SB Naantali Valkoinen",
+          "gf": 5,
+          "ga": 4,
+          "score": "5–4",
+          "outcome": "V",
+          "periods": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "periodsText": "3–0, 1–2, 1–2",
+          "venue": "Nouste-Areena, Nousiainen"
+        },
+        {
+          "date": "2021-11-13",
+          "dateFi": "13.11.2021",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": false,
+          "opponent": "UHV Bulls",
+          "gf": 4,
+          "ga": 10,
+          "score": "4–10",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              5
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "periodsText": "0–5, 2–1, 2–4",
+          "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2021-11-28",
+          "dateFi": "28.11.2021",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": true,
+          "opponent": "UHV Bulls",
+          "gf": 3,
+          "ga": 6,
+          "score": "3–6",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "periodsText": "1–3, 0–2, 2–1",
+          "venue": "SB-Areena, Turku"
+        },
+        {
+          "date": "2021-11-28",
+          "dateFi": "28.11.2021",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": false,
+          "opponent": "SB Naantali",
+          "gf": 2,
+          "ga": 6,
+          "score": "2–6",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "periodsText": "1–2, 1–3, 0–1",
+          "venue": "SB-Areena, Turku"
+        },
+        {
+          "date": "2021-12-19",
+          "dateFi": "19.12.2021",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": true,
+          "opponent": "SB Somero",
+          "gf": 6,
+          "ga": 4,
+          "score": "6–4",
+          "outcome": "V",
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "periodsText": "1–1, 3–2, 2–1",
+          "venue": "Kalannin yläaste, Uusikaupunki"
+        },
+        {
+          "date": "2021-12-19",
+          "dateFi": "19.12.2021",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": false,
+          "opponent": "KaPa-65",
+          "gf": 3,
+          "ga": 11,
+          "score": "3–11",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "periodsText": "1–6, 1–3, 1–2",
+          "venue": "Kalannin yläaste, Uusikaupunki"
+        },
+        {
+          "date": "2022-01-08",
+          "dateFi": "8.1.2022",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": true,
+          "opponent": "OU",
+          "gf": 6,
+          "ga": 10,
+          "score": "6–10",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "periodsText": "2–4, 3–2, 1–4",
+          "venue": "Oripään liikuntahalli, Oripää"
+        },
+        {
+          "date": "2022-01-08",
+          "dateFi": "8.1.2022",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": false,
+          "opponent": "SB Naantali Valkoinen",
+          "gf": 3,
+          "ga": 11,
+          "score": "3–11",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "periodsText": "0–2, 1–3, 2–6",
+          "venue": "Oripään liikuntahalli, Oripää"
+        },
+        {
+          "date": "2022-01-30",
+          "dateFi": "30.1.2022",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": false,
+          "opponent": "KaPa-65",
+          "gf": 1,
+          "ga": 5,
+          "score": "1–5",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "periodsText": "0–0, 0–0, 1–5",
+          "venue": "Maijamäen liikuntahalli, Naantali"
+        },
+        {
+          "date": "2022-01-30",
+          "dateFi": "30.1.2022",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": true,
+          "opponent": "Leisku Musta",
+          "gf": 3,
+          "ga": 7,
+          "score": "3–7",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "periodsText": "1–3, 0–1, 2–3",
+          "venue": "Maijamäen liikuntahalli, Naantali"
+        },
+        {
+          "date": "2022-03-12",
+          "dateFi": "12.3.2022",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": true,
+          "opponent": "SB Somero",
+          "gf": 5,
+          "ga": 11,
+          "score": "5–11",
+          "outcome": "H",
+          "periods": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "periodsText": "1–3, 1–4, 3–4",
+          "venue": "Someron MH"
+        },
+        {
+          "date": "2022-04-02",
+          "dateFi": "2.4.2022",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": false,
+          "opponent": "SB Naantali",
+          "gf": 4,
+          "ga": 9,
+          "score": "4–9",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              7
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "periodsText": "2–1, 0–7, 2–1",
+          "venue": "Hirvihovi Loimaa"
+        },
+        {
+          "date": "2022-04-02",
+          "dateFi": "2.4.2022",
+          "level": "P12 ALEMPI HAASTAJA LR (P12-03 LR)",
+          "isHome": true,
+          "opponent": "FBC Turku II",
+          "gf": 13,
+          "ga": 8,
+          "score": "13–8",
+          "outcome": "V",
+          "periods": [
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "periodsText": "4–3, 5–4, 4–1",
+          "venue": "Hirvihovi Loimaa"
+        }
+      ]
+    },
+    {
+      "season": "2020-2021",
+      "division": "E2-POJAT YLEMPI HAASTAJA LR",
+      "coaches": "FBC Turku 2010-valmennus (vanha Tulospalvelu-arkisto ilman toimihenkilötietoja)",
+      "source": "Salibandyliitto Tulospalvelu (team_id=17054)",
+      "pointsHidden": true,
+      "rank": 7,
+      "teamCount": 10,
+      "leaguePoints": 4,
+      "totalRecord": {
+        "gamesPlayed": 5,
+        "wins": 1,
+        "draws": 1,
+        "losses": 3,
+        "goalsFor": 20,
+        "goalsAgainst": 36,
+        "goalDiff": -16
+      },
+      "teamStats": {
+        "penaltiesMin": 0,
+        "yvGoals": 1,
+        "avGoals": 0
+      },
+      "note": "Valmennus: FBC Turku 2010-valmennus (vanha Tulospalvelu-arkisto ilman toimihenkilötietoja). FBC Turku haastaja E2-sarjassa (koronapandemian keskeyttämä kausi, 5 pelattua ottelua; mukana Oskari Kuokkanen, Valtteri Lehtovirta, Nooa Vuorinen, Atte Suurkaulio, Daniel Sivil ym.). Salibandyliitto ei julkaise E2-ikäluokan pelaajapisteitä.",
+      "groupUrl": "https://tulospalvelu.salibandy.fi/category/880!sb2020/group/2551/",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "USB",
+          "isTarget": false,
+          "gamesPlayed": 5,
+          "wins": 5,
+          "draws": 0,
+          "losses": 0,
+          "goalsFor": 61,
+          "goalsAgainst": 13,
+          "goalDiff": "+48",
+          "goalDiffNum": 48,
+          "points": 15,
+          "ppGoals": 0,
+          "pkGoals": 0
+        },
+        {
+          "rank": 2,
+          "team": "PöU",
+          "isTarget": false,
+          "gamesPlayed": 5,
+          "wins": 5,
+          "draws": 0,
+          "losses": 0,
+          "goalsFor": 43,
+          "goalsAgainst": 21,
+          "goalDiff": "+22",
+          "goalDiffNum": 22,
+          "points": 15,
+          "ppGoals": 0,
+          "pkGoals": 0
+        },
+        {
+          "rank": 3,
+          "team": "Karhut Beast",
+          "isTarget": false,
+          "gamesPlayed": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "goalsFor": 37,
+          "goalsAgainst": 17,
+          "goalDiff": "+20",
+          "goalDiffNum": 20,
+          "points": 9,
+          "ppGoals": 0,
+          "pkGoals": 1
+        },
+        {
+          "rank": 4,
+          "team": "SBS Masku Valkoinen",
+          "isTarget": false,
+          "gamesPlayed": 5,
+          "wins": 3,
+          "draws": 0,
+          "losses": 2,
+          "goalsFor": 41,
+          "goalsAgainst": 34,
+          "goalDiff": "+7",
+          "goalDiffNum": 7,
+          "points": 9,
+          "ppGoals": 2,
+          "pkGoals": 0
+        },
+        {
+          "rank": 5,
+          "team": "Airisto SB Piraijat",
+          "isTarget": false,
+          "gamesPlayed": 4,
+          "wins": 3,
+          "draws": 0,
+          "losses": 1,
+          "goalsFor": 33,
+          "goalsAgainst": 30,
+          "goalDiff": "+3",
+          "goalDiffNum": 3,
+          "points": 9,
+          "ppGoals": 1,
+          "pkGoals": 0
+        },
+        {
+          "rank": 6,
+          "team": "SB Naantali Valkoinen",
+          "isTarget": false,
+          "gamesPlayed": 4,
+          "wins": 1,
+          "draws": 1,
+          "losses": 2,
+          "goalsFor": 16,
+          "goalsAgainst": 29,
+          "goalDiff": "-13",
+          "goalDiffNum": -13,
+          "points": 4,
+          "ppGoals": 0,
+          "pkGoals": 2
+        },
+        {
+          "rank": 7,
+          "team": "FBC Turku haastaja",
+          "isTarget": true,
+          "gamesPlayed": 5,
+          "wins": 1,
+          "draws": 1,
+          "losses": 3,
+          "goalsFor": 20,
+          "goalsAgainst": 36,
+          "goalDiff": "-16",
+          "goalDiffNum": -16,
+          "points": 4,
+          "ppGoals": 1,
+          "pkGoals": 0
+        },
+        {
+          "rank": 8,
+          "team": "SBS Rupu Sininen",
+          "isTarget": false,
+          "gamesPlayed": 4,
+          "wins": 1,
+          "draws": 0,
+          "losses": 3,
+          "goalsFor": 27,
+          "goalsAgainst": 32,
+          "goalDiff": "-5",
+          "goalDiffNum": -5,
+          "points": 3,
+          "ppGoals": 0,
+          "pkGoals": 0
+        },
+        {
+          "rank": 9,
+          "team": "KaKo",
+          "isTarget": false,
+          "gamesPlayed": 5,
+          "wins": 0,
+          "draws": 0,
+          "losses": 5,
+          "goalsFor": 24,
+          "goalsAgainst": 40,
+          "goalDiff": "-16",
+          "goalDiffNum": -16,
+          "points": 0,
+          "ppGoals": 0,
+          "pkGoals": 0
+        },
+        {
+          "rank": 10,
+          "team": "FBC Turku Sininen",
+          "isTarget": false,
+          "gamesPlayed": 5,
+          "wins": 0,
+          "draws": 0,
+          "losses": 5,
+          "goalsFor": 11,
+          "goalsAgainst": 61,
+          "goalDiff": "-50",
+          "goalDiffNum": -50,
+          "points": 0,
+          "ppGoals": 0,
+          "pkGoals": 0
+        }
+      ],
+      "extraStandings": [],
+      "skaters": [
+        {
+          "number": "18",
+          "name": "Aaron Haaristo",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "12",
+          "name": "Atte Suurkaulio",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "10",
+          "name": "Aulon Bakiu",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "25",
+          "name": "Elmeri Järvinen",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "99",
+          "name": "Nooa Mattila",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "15",
+          "name": "Nooa Vuorinen",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "48",
+          "name": "Onni Laitsalmi",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "8",
+          "name": "Oskari Kuokkanen",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "22",
+          "name": "Valtteri Lehtovirta",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "34",
+          "name": "Veikko Saarinen",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "77",
+          "name": "Viljami Lentiö",
+          "games": 5,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "19",
+          "name": "Ville Vuorenpää",
+          "games": 3,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "56",
+          "name": "Aarni Kostiander",
+          "games": 2,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        },
+        {
+          "number": "81",
+          "name": "Rasmus Helenius",
+          "games": 2,
+          "gamesWithPoints": 0,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "penaltyMinutes": 0,
+          "pointsPerGame": "–"
+        }
+      ],
+      "goalies": [
+        {
+          "number": "33",
+          "name": "Daniel Sivil",
+          "games": 3,
+          "played": 3,
+          "playedWithStats": 0,
+          "saves": 0,
+          "goalsAgainst": 0,
+          "savesWithGa": 0,
+          "gaWithSaves": 0,
+          "assists": 0,
+          "penaltyMinutes": 0,
+          "savePct": "-",
+          "gaa": "-"
+        },
+        {
+          "number": "72",
+          "name": "Casper Lundqvist",
+          "games": 2,
+          "played": 2,
+          "playedWithStats": 0,
+          "saves": 0,
+          "goalsAgainst": 0,
+          "savesWithGa": 0,
+          "gaWithSaves": 0,
+          "assists": 0,
+          "penaltyMinutes": 0,
+          "savePct": "-",
+          "gaa": "-"
+        }
+      ],
+      "matches": [
+        {
+          "date": "2020-10-10",
+          "dateFi": "10.10.2020",
+          "level": "E2-POJAT YLEMPI HAASTAJA LR (2551)",
+          "isHome": true,
+          "opponent": "SB Naantali Valkoinen",
+          "gf": 4,
+          "ga": 4,
+          "score": "4–4",
+          "outcome": "T",
+          "periods": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "periodsText": "0–1, 1–2, 3–1",
+          "venue": "Hemmingin liikuntahalli, Masku"
+        },
+        {
+          "date": "2020-10-10",
+          "dateFi": "10.10.2020",
+          "level": "E2-POJAT YLEMPI HAASTAJA LR (2551)",
+          "isHome": false,
+          "opponent": "PöU",
+          "gf": 5,
+          "ga": 11,
+          "score": "5–11",
+          "outcome": "H",
+          "periods": [
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "periodsText": "2–2, 1–4, 2–5",
+          "venue": "Hemmingin liikuntahalli, Masku"
+        },
+        {
+          "date": "2020-10-22",
+          "dateFi": "22.10.2020",
+          "level": "E2-POJAT YLEMPI HAASTAJA LR (2551)",
+          "isHome": true,
+          "opponent": "FBC Turku Sininen",
+          "gf": 9,
+          "ga": 4,
+          "score": "9–4",
+          "outcome": "V",
+          "periods": [
+            [
+              2,
+              0
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "periodsText": "2–0, 6–2, 1–2",
+          "venue": "Sport Garden, Turku"
+        },
+        {
+          "date": "2020-11-14",
+          "dateFi": "14.11.2020",
+          "level": "E2-POJAT YLEMPI HAASTAJA LR (2551)",
+          "isHome": false,
+          "opponent": "USB",
+          "gf": 1,
+          "ga": 13,
+          "score": "1–13",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              7
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "periodsText": "0–7, 1–4, 0–2",
+          "venue": "Kisariihi, Pöytyä"
+        },
+        {
+          "date": "2020-11-14",
+          "dateFi": "14.11.2020",
+          "level": "E2-POJAT YLEMPI HAASTAJA LR (2551)",
+          "isHome": true,
+          "opponent": "Airisto SB Piraijat",
+          "gf": 1,
+          "ga": 4,
+          "score": "1–4",
+          "outcome": "H",
+          "periods": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "periodsText": "0–1, 0–1, 1–2",
+          "venue": "Kisariihi, Pöytyä"
         }
       ]
     }
