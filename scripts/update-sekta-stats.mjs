@@ -1,14 +1,12 @@
 #!/usr/bin/env node
 /**
- * SekTa Salibandy – Automaattinen staattisen sarjatilanne-, pistepörssi- ja historiatilastosivun generaattori
+ * SekTa Salibandy – Staattisen sarjatilanne-, pistepörssi- ja 21 kauden historia-arkiston generaattori
  *
- * 1. Hakee kuluvan kauden tuoreimmat viralliset tiedot Salibandyliiton Tulospalvelusta (team_id=2814).
- * 2. Yhdistää kuluvan kauden tiedot seuran vahvistettuun historialliseen arkistoon (data/sekta-historia.json, kaudet 2006–2026).
- * 3. Laskee kaikkien aikojen tilastot (ottelut, maalit, syötöt, pisteet, jäähyt, hattutemput, voittomaalit, maalivahdit, kausiennätykset).
- * 4. Tuottaa 100 % staattisen HTML-sivun (ei asiakaspuolen JS-latausta -> Grok & hakukoneet lukevat kaiken suoraan!).
- *
- * Käyttö:
- *   node scripts/update-sekta-stats.mjs [--out-dir .] [--history-json ./data/sekta-historia.json] [--league-js ../SekTa_WebPages/src/data/leagueStandings.js]
+ * - Viikkopäivitys hakee VAIN kuluvan kauden tuoreimmat tiedot Salibandyliiton Tulospalvelusta (team_id=2814, ~9 s).
+ * - Yhdistää kuluvan kauden pysyvään historialliseen arkistoon (data/sekta-historia.json, 20 päättynyttä kautta 2006–2026).
+ * - Laskee automaattisesti kaikkien aikojen tilastot, ennätykset, erikoistilastot, kunniakerhot,
+ *   vastustajatilastot (Head-to-Head), hallitilastot, putket, erätilastot ja kausikohtaiset ottelut.
+ * - Tuottaa 100 % staattisen HTML-sivun (0 suoritettavaa <script>-tagia -> Grok & hakukoneet lukevat kaiken suoraan!).
  */
 
 import fs from 'node:fs';
@@ -34,7 +32,6 @@ const NAME_ALIASES = {
   ', henri': 'Henri Vilmunen',
 };
 
-// Parse CLI args
 const args = process.argv.slice(2);
 function getArg(flag, fallback = null) {
   const idx = args.indexOf(flag);
@@ -62,6 +59,64 @@ function normalizePlayerName(raw, fromTulospalvelu = false) {
   }
   s = s.replace(/\s+/g, ' ').trim();
   return NAME_ALIASES[s.toLowerCase()] || s;
+}
+
+function normalizeVenue(rawVenue, rawCity = '') {
+  let s = String(rawVenue || '').replace(/\s+/g, ' ').trim();
+  const city = String(rawCity || '').replace(/\s+/g, ' ').trim();
+  if (!s) return city || 'Tuntematon halli';
+  s = s.replace(/\s+kentt[äa]\s*\d+/gi, '').trim();
+  const low = s.toLowerCase();
+  if (low.includes('leaf')) return 'Leaf-Areena, Turku';
+  if (low.includes('sb-areena') || low.includes('sb areena')) return 'SB-Areena, Turku';
+  if (low.includes('räntämä')) return 'Räntämäen Liikuntakeskus, Turku';
+  if (low.includes('sport garden')) return 'Sport Garden, Turku';
+  if (low.includes('punt')) return 'PUNT, Parainen';
+  if (low.includes('maijamä')) return 'Maijamäen liikuntahalli, Naantali';
+  if (low.includes('taivassalo')) return 'Taivassalon liikuntahalli';
+  if (low.includes('hani')) return 'HaNi-Halli, Mynämäki';
+  if (low.includes('pohitulli')) return 'Pohitullin koulu, Uusikaupunki';
+  if (low.includes('nouste')) return 'Nouste-Areena, Nousiainen';
+  if (low.includes('oripää')) return 'Oripään liikuntahalli, Oripää';
+  if (low.includes('hemmingin')) return 'Hemmingin liikuntahalli, Masku';
+  if (low.includes('jokioisten')) return 'Jokioisten Leipä Areena, Forssa';
+  if (low.includes('kisariihi')) return 'Kisariihi, Pöytyä';
+  if (low.includes('lietohalli')) return 'Lietohalli, Lieto';
+  if (low.includes('laurin koulu')) return 'Laurin koulu, Mynämäki';
+  if (low.includes('salohalli')) return 'Salohalli, Salo';
+  if (low.includes('halikon')) return 'Halikon liikuntahalli, Salo';
+  if (low.includes('taalintehtaa')) return 'Taalintehtaan liikuntahalli, Kemiö';
+  if (low.includes('momentum')) return 'Momentum-halli, Pori';
+  if (low.includes('påminne')) return 'Påminne-halli, Raasepori';
+  if (low.includes('somero')) return 'Someron monitoimihalli, Somero';
+  if (low.includes('kilosport')) {
+    return (low.includes('paimio') || city.toLowerCase() === 'paimio') ? 'Kilosport, Paimio' : 'Kilosport, Turku';
+  }
+  if (city && !low.includes(city.toLowerCase())) return `${s}, ${city}`;
+  return s;
+}
+
+function normalizeOpponent(raw) {
+  let s = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  s = s.replace(/\s+III$/i, ' 3').replace(/\s+II$/i, ' 2').replace(/\s+IV$/i, ' 4');
+  const aliases = {
+    'fbc blueriver': 'FBC Blue River',
+    'tuwe 3': 'TuWe 3',
+    'afc 6': 'AFC Campus 6',
+    'afc campus2': 'AFC Campus 2',
+    'pif1': 'PIF 1',
+    'sb naantali 2': 'SB Naantali 2',
+    'sb naantali 3': 'SB Naantali 3',
+    'sbs masku 2': 'SBS Masku 2',
+    'sbs lieto 2': 'SBS Lieto 2',
+    'sbs wirmo 2': 'SBS Wirmo 2',
+    'fbc turku 3': 'FBC Turku 3',
+    'fosu akatemia': 'FoSu Akatemia',
+    'fosu united': 'FoSu United',
+    'team lsm': 'Team LSM',
+  };
+  return aliases[s.toLowerCase()] || s;
 }
 
 function findBrowserExecutable() {
@@ -107,7 +162,7 @@ async function launchBrowser() {
   throw new Error('Ei löytynyt puppeteer-core, puppeteer tai playwright -kirjastoa.');
 }
 
-function escapeHtml(s) {
+function esc(s) {
   return String(s ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -116,46 +171,32 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
-function formatFiDate(isoDate) {
+function formatFiDate(isoDate, withWeekday = true) {
   if (!isoDate) return '';
   const parts = String(isoDate).split('-');
   if (parts.length !== 3) return isoDate;
   const d = new Date(`${isoDate}T12:00:00Z`);
   const days = ['Su', 'Ma', 'Ti', 'Ke', 'To', 'Pe', 'La'];
-  const wd = Number.isNaN(d.getTime()) ? '' : days[d.getUTCDay()];
-  return `${wd} ${Number(parts[2])}.${Number(parts[1])}.${parts[0]}`.trim();
+  const wd = withWeekday && !Number.isNaN(d.getTime()) ? days[d.getUTCDay()] + ' ' : '';
+  return `${wd}${Number(parts[2])}.${Number(parts[1])}.${parts[0]}`.trim();
 }
 
 function formatFiTime(timeStr) {
-  if (!timeStr) return '';
-  return String(timeStr).slice(0, 5);
+  return timeStr ? String(timeStr).slice(0, 5) : '';
 }
 
 function getHelsinkiNow() {
   const now = new Date();
   const datePart = new Intl.DateTimeFormat('fi-FI', {
-    timeZone: 'Europe/Helsinki',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
+    timeZone: 'Europe/Helsinki', day: '2-digit', month: '2-digit', year: 'numeric',
   }).format(now);
   const timePart = new Intl.DateTimeFormat('fi-FI', {
-    timeZone: 'Europe/Helsinki',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
+    timeZone: 'Europe/Helsinki', hour: '2-digit', minute: '2-digit', hour12: false,
   }).format(now);
   const isoDate = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Helsinki',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
+    timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(now);
-  return {
-    iso: now.toISOString(),
-    isoDate,
-    display: `${datePart} klo ${timePart.replace('.', ':')}`,
-  };
+  return { iso: now.toISOString(), isoDate, display: `${datePart} klo ${timePart.replace('.', ':')}` };
 }
 
 function computeFormForTeam(teamId, allGroupMatches) {
@@ -168,9 +209,7 @@ function computeFormForTeam(teamId, allGroupMatches) {
     const isHome = String(m.team_A_id) === String(teamId);
     const gf = Number(isHome ? m.fs_A : m.fs_B);
     const ga = Number(isHome ? m.fs_B : m.fs_A);
-    if (gf > ga) return 'V';
-    if (gf < ga) return 'H';
-    return 'T';
+    return gf > ga ? 'V' : gf < ga ? 'H' : 'T';
   });
 }
 
@@ -178,11 +217,8 @@ async function fetchTulospalveluData() {
   const { kind, browser } = await launchBrowser();
   try {
     const page = await browser.newPage();
-    if (kind === 'puppeteer') {
-      await page.setViewport({ width: 1280, height: 900 });
-    } else {
-      await page.setViewportSize({ width: 1280, height: 900 });
-    }
+    if (kind === 'puppeteer') await page.setViewport({ width: 1280, height: 900 });
+    else await page.setViewportSize({ width: 1280, height: 900 });
 
     let teamApi = null;
     let groupApi = null;
@@ -196,15 +232,12 @@ async function fetchTulospalveluData() {
         if (ep === 'getTeam' && !u.includes('competition_id=')) teamApi = await res.json();
         else if (ep === 'getTeam' && !teamApi) teamApi = await res.json();
         else if (ep === 'getGroup') groupApi = await res.json();
-        else if (ep === 'getMatches') matchesApi = await res.json();
+        else if (ep === 'getMatches' && u.includes(`team_id=${TEAM_ID}`)) matchesApi = await res.json();
       } catch {}
     });
 
     console.log(`[1/2] Haetaan kuluvan kauden sarjataulukko ja ottelut: ${INFO_URL}`);
-    await page.goto(INFO_URL, {
-      waitUntil: kind === 'puppeteer' ? 'networkidle2' : 'networkidle',
-      timeout: 35000,
-    });
+    await page.goto(INFO_URL, { waitUntil: kind === 'puppeteer' ? 'networkidle2' : 'networkidle', timeout: 35000 });
     await new Promise((r) => setTimeout(r, 1800));
 
     const domStandingsForm = await page.evaluate(() => {
@@ -221,79 +254,44 @@ async function fetchTulospalveluData() {
     });
 
     console.log(`[2/2] Haetaan kuluvan kauden pistepörssi ja maalivahdit: ${PLAYERS_URL}`);
-    await page.goto(PLAYERS_URL, {
-      waitUntil: kind === 'puppeteer' ? 'networkidle2' : 'networkidle',
-      timeout: 35000,
-    });
+    await page.goto(PLAYERS_URL, { waitUntil: kind === 'puppeteer' ? 'networkidle2' : 'networkidle', timeout: 35000 });
     await new Promise((r) => setTimeout(r, 2000));
 
     const scrapedPlayers = await page.evaluate(() => {
       const tables = Array.from(document.querySelectorAll('table'));
       const goalies = [];
       const skaters = [];
-
       for (const tbl of tables) {
         const headers = Array.from(tbl.querySelectorAll('thead th, tr:first-child th')).map((th) => th.innerText.trim());
         const rows = Array.from(tbl.querySelectorAll('tbody tr'));
         if (!rows.length) continue;
-
         const isGoalieTable = headers.includes('To') || headers.includes('Pm') || headers.includes('Po');
         const isSkaterTable = headers.includes('M') && headers.includes('P') && headers.includes('Jmin');
-
         for (const tr of rows) {
           const cells = Array.from(tr.querySelectorAll('td')).map((td) => td.innerText.trim());
           if (cells.length < 5) continue;
-
           if (isGoalieTable) {
-            const number = cells[0];
-            const rawName = cells[1];
-            const o = Number(cells[2]) || 0;
-            const po = Number(cells[3]) || 0;
             const to = Number(cells[4]) || 0;
-            const tPerO = cells[5] && cells[5] !== 'NaN' ? cells[5] : '-';
             const pm = Number(cells[6]) || 0;
-            const pmPerO = cells[7] && cells[7] !== 'NaN' ? cells[7] : '-';
-            const s = Number(cells[8]) || 0;
-            const r = Number(cells[9]) || 0;
             const totalShots = to + pm;
-            const savePct = totalShots > 0 ? ((to / totalShots) * 100).toFixed(1) : '-';
-            if (rawName) {
+            if (cells[1]) {
               goalies.push({
-                number,
-                rawName,
-                games: o,
-                played: po,
-                playedWithStats: (to > 0 || pm > 0) ? po : 0,
-                saves: to,
-                savesPerGame: tPerO,
-                goalsAgainst: pm,
-                gaa: pmPerO,
-                savePct,
-                assists: s,
-                penaltyMinutes: r,
+                number: cells[0], rawName: cells[1],
+                games: Number(cells[2]) || 0, played: Number(cells[3]) || 0,
+                playedWithStats: (to > 0 || pm > 0) ? (Number(cells[3]) || 0) : 0,
+                saves: to, savesPerGame: cells[5] && cells[5] !== 'NaN' ? cells[5] : '-',
+                goalsAgainst: pm, gaa: cells[7] && cells[7] !== 'NaN' ? cells[7] : '-',
+                savePct: totalShots > 0 ? ((to / totalShots) * 100).toFixed(1) : '-',
+                assists: Number(cells[8]) || 0, penaltyMinutes: Number(cells[9]) || 0,
               });
             }
           } else if (isSkaterTable) {
-            const number = cells[0];
-            const rawName = cells[1];
-            const o = Number(cells[2]) || 0;
-            const m = Number(cells[3]) || 0;
-            const s = Number(cells[4]) || 0;
-            const p = Number(cells[5]) || 0;
-            const jmin = Number(cells[6]) || 0;
-            const note = (cells[7] || '').trim();
-            const ppm = o > 0 ? (p / o).toFixed(2) : '0.00';
-            if (rawName) {
+            const o = Number(cells[2]) || 0, m = Number(cells[3]) || 0, s = Number(cells[4]) || 0, p = Number(cells[5]) || 0;
+            if (cells[1]) {
               skaters.push({
-                number,
-                rawName,
-                games: o,
-                goals: m,
-                assists: s,
-                points: p,
-                pointsPerGame: ppm,
-                penaltyMinutes: jmin,
-                note,
+                number: cells[0], rawName: cells[1], games: o, goals: m, assists: s, points: p,
+                pointsPerGame: o > 0 ? (p / o).toFixed(2) : '0.00',
+                penaltyMinutes: Number(cells[6]) || 0, note: (cells[7] || '').trim(),
               });
             }
           }
@@ -302,9 +300,7 @@ async function fetchTulospalveluData() {
       return { goalies, skaters };
     });
 
-    if (!groupApi || !groupApi.group) {
-      throw new Error('Tulospalvelun sarjataulukkotieto (getGroup) ei latautunut.');
-    }
+    if (!groupApi || !groupApi.group) throw new Error('Tulospalvelun sarjataulukkotieto (getGroup) ei latautunut.');
 
     const group = groupApi.group;
     const team = teamApi?.team || {};
@@ -332,11 +328,8 @@ async function fetchTulospalveluData() {
           wins: Number(t.matches_won) || 0,
           draws: Number(t.matches_tied) || 0,
           losses: Number(t.matches_lost) || 0,
-          goalsFor: gf,
-          goalsAgainst: ga,
-          goals: `${gf}–${ga}`,
-          goalDiffNum: diff,
-          goalDiff: diff > 0 ? `+${diff}` : `${diff}`,
+          goalsFor: gf, goalsAgainst: ga, goals: `${gf}–${ga}`,
+          goalDiffNum: diff, goalDiff: diff > 0 ? `+${diff}` : `${diff}`,
           points: Number(t.points) || 0,
           pointsPerMatch: Number(t.points_per_match || 0).toFixed(2),
           ppGoals: Number(t.goals_for_powerplay) || 0,
@@ -355,35 +348,41 @@ async function fetchTulospalveluData() {
       const played = m.status === 'Played';
       const fsA = played ? Number(m.fs_A) : null;
       const fsB = played ? Number(m.fs_B) : null;
+      const gf = played ? (isHome ? fsA : fsB) : null;
+      const ga = played ? (isHome ? fsB : fsA) : null;
       let outcome = '';
-      if (played) {
-        const sektaGoals = isHome ? fsA : fsB;
-        const oppGoals = isHome ? fsB : fsA;
-        outcome = sektaGoals > oppGoals ? 'V' : sektaGoals < oppGoals ? 'H' : 'T';
-      }
+      if (played) outcome = gf > ga ? 'V' : gf < ga ? 'H' : 'T';
       const periods = [];
+      const periodsSektaFirst = [];
       for (let i = 1; i <= 4; i++) {
         if (m[`p${i}s_A`] !== '' && m[`p${i}s_A`] !== undefined && m[`p${i}s_B`] !== '' && m[`p${i}s_B`] !== undefined) {
           periods.push(`${m[`p${i}s_A`]}–${m[`p${i}s_B`]}`);
+          periodsSektaFirst.push(isHome ? [Number(m[`p${i}s_A`]), Number(m[`p${i}s_B`])] : [Number(m[`p${i}s_B`]), Number(m[`p${i}s_A`])]);
         }
       }
+      const level = categoryName.includes('M3DIV') ? 'III-Divisioona' : categoryName.includes('M4DIV') ? 'IV-Divisioona' : categoryName;
       return {
         matchId: String(m.match_id),
         date: m.date || '',
-        dateFi: formatFiDate(m.date),
+        dateFi: formatFiDate(m.date, true),
+        dateShort: formatFiDate(m.date, false),
         time: formatFiTime(m.time),
+        level,
         homeTeam: m.team_A_name || '',
         awayTeam: m.team_B_name || '',
         isHome,
-        opponent: isHome ? (m.team_B_name || '') : (m.team_A_name || ''),
+        opponent: normalizeOpponent(isHome ? (m.team_B_name || '') : (m.team_A_name || '')),
         played,
+        gf, ga,
         score: played ? `${fsA}–${fsB}` : '–',
-        homeScore: fsA,
-        awayScore: fsB,
+        scoreSektaFirst: played ? `${gf}–${ga}` : '–',
+        homeScore: fsA, awayScore: fsB,
         periods: periods.join(', '),
+        periodsArr: periodsSektaFirst,
         outcome,
         venue: (m.venue_name || '').trim(),
         city: (m.venue_city_name || '').trim(),
+        venueNorm: normalizeVenue(m.venue_name, m.venue_city_name),
         streamUrl: m.stream || '',
       };
     };
@@ -391,67 +390,35 @@ async function fetchTulospalveluData() {
     const playedMatches = allTeamMatches.filter((m) => m.status === 'Played').map(mapMatch).reverse();
     const upcomingMatches = allTeamMatches.filter((m) => m.status !== 'Played').map(mapMatch);
 
-    // Normalize live names to canonical "Etunimi Sukunimi" so current & historical seasons merge 100% cleanly!
     const skaters = scrapedPlayers.skaters
       .map((p) => ({
-        number: p.number,
-        name: normalizePlayerName(p.rawName, true),
-        games: p.games,
-        goals: p.goals,
-        assists: p.assists,
-        points: p.points,
-        pointsPerGame: p.pointsPerGame,
-        penaltyMinutes: p.penaltyMinutes,
-        note: p.note,
+        number: p.number, name: normalizePlayerName(p.rawName, true),
+        games: p.games, goals: p.goals, assists: p.assists, points: p.points,
+        pointsPerGame: p.pointsPerGame, penaltyMinutes: p.penaltyMinutes, note: p.note,
       }))
-      .sort((a, b) =>
-        (b.points - a.points) ||
-        (b.goals - a.goals) ||
-        (b.assists - a.assists) ||
-        (a.games - b.games) ||
-        (Number(a.number) - Number(b.number))
-      );
+      .sort((a, b) => (b.points - a.points) || (b.goals - a.goals) || (b.assists - a.assists) || (a.games - b.games) || (Number(a.number) - Number(b.number)));
 
     const goalies = scrapedPlayers.goalies
       .map((g) => ({
-        number: g.number,
-        name: normalizePlayerName(g.rawName, true),
-        games: g.games,
-        played: g.played,
-        playedWithStats: g.playedWithStats,
-        saves: g.saves,
-        savesPerGame: g.savesPerGame,
-        goalsAgainst: g.goalsAgainst,
-        gaa: g.gaa,
-        savePct: g.savePct,
-        assists: g.assists,
-        penaltyMinutes: g.penaltyMinutes,
+        number: g.number, name: normalizePlayerName(g.rawName, true),
+        games: g.games, played: g.played, playedWithStats: g.playedWithStats,
+        saves: g.saves, savesPerGame: g.savesPerGame, goalsAgainst: g.goalsAgainst,
+        gaa: g.gaa, savePct: g.savePct, assists: g.assists, penaltyMinutes: g.penaltyMinutes,
       }))
       .sort((a, b) => (b.played - a.played) || (b.saves - a.saves));
 
     return {
       updated: getHelsinkiNow(),
       team: {
-        id: TEAM_ID,
-        name: team.team_name || TEAM_NAME,
-        club: team.club_name || 'Sekundäärinen Taito',
-        city: (team.club_city_name || 'Turku').trim(),
+        id: TEAM_ID, name: team.team_name || TEAM_NAME,
+        club: team.club_name || 'Sekundäärinen Taito', city: (team.club_city_name || 'Turku').trim(),
       },
       league: {
-        competitionId,
-        competitionName,
-        season,
-        categoryName,
-        groupName,
+        competitionId, competitionName, season, categoryName, groupName,
         groupUrl: `https://tulospalvelu.salibandy.fi/category/${group.category_id}!${competitionId}/group/${group.group_id}/`,
-        teamUrl: INFO_URL,
-        playersUrl: PLAYERS_URL,
+        teamUrl: INFO_URL, playersUrl: PLAYERS_URL,
       },
-      standings,
-      skaters,
-      goalies,
-      upcomingMatches,
-      playedMatches,
+      standings, skaters, goalies, upcomingMatches, playedMatches,
     };
   } finally {
     await browser.close();
@@ -461,11 +428,13 @@ async function fetchTulospalveluData() {
 function loadHistoricalArchive(currentSeason) {
   if (!fs.existsSync(historyJsonPath)) {
     console.warn(`[WARN] Historiatiedostoa ei löytynyt: ${historyJsonPath}`);
-    return [];
+    return { seasons: [], goalMilestones: [] };
   }
   const raw = JSON.parse(fs.readFileSync(historyJsonPath, 'utf8'));
-  // Never double-count the current active season if it ever appears in archive
-  return (raw.seasons || []).filter((s) => s.season !== currentSeason);
+  return {
+    seasons: (raw.seasons || []).filter((s) => s.season !== currentSeason),
+    goalMilestones: raw.goalMilestones || [],
+  };
 }
 
 function shortSeason(season) {
@@ -482,13 +451,50 @@ function computeSpan(seasonsList) {
     })
     .filter(Boolean);
   if (!years.length) return seasonsList[0];
-  const minY = Math.min(...years.map((y) => y[0]));
-  const maxY = Math.max(...years.map((y) => y[1]));
-  return `${minY}–${maxY}`;
+  return `${Math.min(...years.map((y) => y[0]))}–${Math.max(...years.map((y) => y[1]))}`;
 }
 
-function computeAllTimeData(currentData, historicalSeasons) {
+function classifyLevel(levelStr) {
+  const s = String(levelStr || '').trim().toLowerCase();
+  if (s.includes('cup')) return 'Suomen Cup';
+  if (s.includes('kars')) return 'Karsinnat';
+  if (/^iii[\s-]|3[\s-]div|m3d/.test(s)) return 'III-divisioona';
+  if (/^iv[\s-]|4[\s-]div|m4d/.test(s)) return 'IV-divisioona';
+  if (/^v[\s-]|5[\s-]div|m5d/.test(s)) return 'V-divisioona';
+  return 'Muu sarja';
+}
+
+function computePeriodStats(matches) {
+  const p = [
+    { name: '1. erä', gf: 0, ga: 0, w: 0, d: 0, l: 0, count: 0 },
+    { name: '2. erä', gf: 0, ga: 0, w: 0, d: 0, l: 0, count: 0 },
+    { name: '3. erä', gf: 0, ga: 0, w: 0, d: 0, l: 0, count: 0 },
+  ];
+  for (const m of matches) {
+    const arr = m.periods || m.periodsArr || [];
+    for (let i = 0; i < 3; i++) {
+      if (!arr[i] || arr[i].length < 2) continue;
+      const [a, b] = arr[i];
+      p[i].gf += a;
+      p[i].ga += b;
+      p[i].count++;
+      if (a > b) p[i].w++;
+      else if (a < b) p[i].l++;
+      else p[i].d++;
+    }
+  }
+  return p.map((x) => ({
+    ...x,
+    diff: x.gf - x.ga,
+    winPct: x.count > 0 ? ((x.w / x.count) * 100).toFixed(1) : '0.0',
+  }));
+}
+
+function computeAllTimeData(currentData, archive) {
+  const historicalSeasons = archive.seasons;
+  const goalMilestones = archive.goalMilestones;
   const sektaCurr = currentData.standings.find((s) => s.isSekta) || null;
+  const currTotalPim = currentData.skaters.reduce((sum, p) => sum + (p.penaltyMinutes || 0), 0);
 
   const currentSeasonEntry = {
     season: currentData.league.season,
@@ -500,27 +506,48 @@ function computeAllTimeData(currentData, historicalSeasons) {
     leaguePoints: sektaCurr ? sektaCurr.points : null,
     totalRecord: sektaCurr
       ? {
-          gamesPlayed: sektaCurr.gamesPlayed,
-          wins: sektaCurr.wins,
-          draws: sektaCurr.draws,
-          losses: sektaCurr.losses,
-          goalsFor: sektaCurr.goalsFor,
-          goalsAgainst: sektaCurr.goalsAgainst,
-          goalDiff: sektaCurr.goalDiffNum,
+          gamesPlayed: sektaCurr.gamesPlayed, wins: sektaCurr.wins, draws: sektaCurr.draws, losses: sektaCurr.losses,
+          goalsFor: sektaCurr.goalsFor, goalsAgainst: sektaCurr.goalsAgainst, goalDiff: sektaCurr.goalDiffNum,
         }
       : { gamesPlayed: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, goalDiff: 0 },
+    teamStats: {
+      penaltiesMin: currTotalPim,
+      yvGoals: sektaCurr ? sektaCurr.ppGoals : 0,
+      avGoals: sektaCurr ? sektaCurr.pkGoals : 0,
+    },
     note: 'Kuluva kausi (käynnissä).',
     groupUrl: currentData.league.groupUrl,
     standings: currentData.standings,
     skaters: currentData.skaters,
     goalies: currentData.goalies,
+    matches: [...currentData.playedMatches].reverse().map((m) => ({
+      date: m.date,
+      dateFi: m.dateShort,
+      level: m.level,
+      isHome: m.isHome,
+      opponent: m.opponent,
+      gf: m.gf,
+      ga: m.ga,
+      score: m.scoreSektaFirst,
+      outcome: m.outcome,
+      periods: m.periodsArr,
+      periodsText: m.periodsArr.map((p) => `${p[0]}–${p[1]}`).join(', '),
+      venue: m.venueNorm,
+    })),
   };
 
-  const allSeasons = [currentSeasonEntry, ...historicalSeasons];
+  const allSeasonsDesc = [currentSeasonEntry, ...historicalSeasons];
+  const allSeasonsAsc = [...allSeasonsDesc].reverse();
 
-  // 1. Club totals across all seasons
+  // 1. Club totals & roster / debutant analytics (chronological order!)
   let clubO = 0, clubV = 0, clubT = 0, clubH = 0, clubGF = 0, clubGA = 0;
-  for (const s of allSeasons) {
+  const seenEver = new Set();
+  const debutantsBySeason = {};
+  const rosterSizeBySeason = {};
+  const seasonPointsChampions = {};
+  const seasonGoalChampions = {};
+
+  for (const s of allSeasonsAsc) {
     const r = s.totalRecord || {};
     clubO += r.gamesPlayed || 0;
     clubV += r.wins || 0;
@@ -528,59 +555,85 @@ function computeAllTimeData(currentData, historicalSeasons) {
     clubH += r.losses || 0;
     clubGF += r.goalsFor || 0;
     clubGA += r.goalsAgainst || 0;
+
+    const seasonNames = new Set();
+    for (const p of s.skaters || []) {
+      if ((p.games || 0) > 0 || (p.goals || 0) > 0 || (p.assists || 0) > 0) {
+        seasonNames.add(normalizePlayerName(p.name, false));
+      }
+    }
+    for (const g of s.goalies || []) {
+      if ((g.played || 0) > 0 || (g.saves || 0) > 0 || (g.goalsAgainst || 0) > 0) {
+        seasonNames.add(normalizePlayerName(g.name, false));
+      }
+    }
+    const debuts = [];
+    for (const n of seasonNames) {
+      if (!seenEver.has(n)) {
+        seenEver.add(n);
+        debuts.push(n);
+      }
+    }
+    debutantsBySeason[s.season] = debuts;
+    rosterSizeBySeason[s.season] = seasonNames.size;
+
+    // Count completed-season points & goals champions
+    if (!s.isCurrent && (s.skaters || []).length) {
+      const topP = s.skaters[0];
+      if (topP && topP.points > 0) {
+        for (const p of s.skaters.filter((x) => x.points === topP.points)) {
+          const nm = normalizePlayerName(p.name, false);
+          seasonPointsChampions[nm] = (seasonPointsChampions[nm] || 0) + 1;
+        }
+      }
+      const maxG = Math.max(...s.skaters.map((x) => x.goals || 0));
+      if (maxG > 0) {
+        for (const p of s.skaters.filter((x) => x.goals === maxG)) {
+          const nm = normalizePlayerName(p.name, false);
+          seasonGoalChampions[nm] = (seasonGoalChampions[nm] || 0) + 1;
+        }
+      }
+    }
   }
 
   // 2. Aggregate all-time skaters + single-season highs
   const skaterMap = new Map();
   const singleSeasonPerformances = [];
 
-  for (const s of allSeasons) {
+  for (const s of allSeasonsDesc) {
     for (const p of s.skaters || []) {
       const name = normalizePlayerName(p.name, false);
       if (!name) continue;
-      const played = (p.games || 0) > 0 || (p.goals || 0) > 0 || (p.assists || 0) > 0;
-      if (!played) continue;
+      if (!((p.games || 0) > 0 || (p.goals || 0) > 0 || (p.assists || 0) > 0)) continue;
 
       if (!skaterMap.has(name)) {
         skaterMap.set(name, {
-          name,
-          games: 0,
-          goals: 0,
-          assists: 0,
-          points: 0,
-          penaltyMinutes: 0,
-          gwg: 0,
-          hattricks: 0,
-          seasons: [],
-          bestSeasonPoints: -1,
-          bestSeasonLabel: '',
+          name, games: 0, goals: 0, assists: 0, points: 0, penaltyMinutes: 0,
+          gwg: 0, yv: 0, av: 0, hattricks: 0, tm: 0, im: 0,
+          seasons: [], bestSeasonPoints: -1, bestSeasonLabel: '',
         });
       }
       const t = skaterMap.get(name);
       t.games += p.games || 0;
       t.goals += p.goals || 0;
       t.assists += p.assists || 0;
-      t.points += p.points || ((p.goals || 0) + (p.assists || 0));
+      const pts = p.points || ((p.goals || 0) + (p.assists || 0));
+      t.points += pts;
       t.penaltyMinutes += p.penaltyMinutes || 0;
       t.gwg += p.gwg || 0;
+      t.yv += p.yv || 0;
+      t.av += p.av || 0;
       t.hattricks += p.hattricks || 0;
+      t.tm += p.tm || 0;
+      t.im += p.im || 0;
       if (!t.seasons.includes(s.season)) t.seasons.push(s.season);
 
-      const pts = p.points || ((p.goals || 0) + (p.assists || 0));
       if (pts > t.bestSeasonPoints || (pts === t.bestSeasonPoints && (p.goals || 0) > 0)) {
         t.bestSeasonPoints = pts;
         t.bestSeasonLabel = pts > 0 ? `${shortSeason(s.season)}: ${p.goals}+${p.assists}=${pts}` : '';
       }
-
       if (pts > 0) {
-        singleSeasonPerformances.push({
-          name,
-          season: s.season,
-          games: p.games || 0,
-          goals: p.goals || 0,
-          assists: p.assists || 0,
-          points: pts,
-        });
+        singleSeasonPerformances.push({ name, season: s.season, games: p.games || 0, goals: p.goals || 0, assists: p.assists || 0, points: pts });
       }
     }
   }
@@ -590,15 +643,16 @@ function computeAllTimeData(currentData, historicalSeasons) {
       name: p.name,
       seasonsCount: p.seasons.length,
       activeSpan: computeSpan(p.seasons),
-      games: p.games,
-      goals: p.goals,
-      assists: p.assists,
-      points: p.points,
+      games: p.games, goals: p.goals, assists: p.assists, points: p.points,
       pointsPerGame: p.games > 0 ? (p.points / p.games).toFixed(2) : '0.00',
       pointsPerGameNum: p.games > 0 ? p.points / p.games : 0,
+      goalsPerGameNum: p.games > 0 ? p.goals / p.games : 0,
+      assistsPerGameNum: p.games > 0 ? p.assists / p.games : 0,
+      goalSharePct: p.points > 0 ? (p.goals / p.points) * 100 : 0,
+      assistSharePct: p.points > 0 ? (p.assists / p.points) * 100 : 0,
+      pimPerGameNum: p.games > 0 ? p.penaltyMinutes / p.games : 0,
       penaltyMinutes: p.penaltyMinutes,
-      gwg: p.gwg,
-      hattricks: p.hattricks,
+      gwg: p.gwg, yv: p.yv, av: p.av, hattricks: p.hattricks, tm: p.tm, im: p.im,
       bestSeason: p.bestSeasonLabel || '–',
     }))
     .sort((a, b) => (b.points - a.points) || (b.goals - a.goals) || (b.assists - a.assists) || (b.games - a.games) || a.name.localeCompare(b.name, 'fi'))
@@ -606,24 +660,13 @@ function computeAllTimeData(currentData, historicalSeasons) {
 
   // 3. Aggregate all-time goalies
   const goalieMap = new Map();
-  for (const s of allSeasons) {
+  for (const s of allSeasonsDesc) {
     for (const g of s.goalies || []) {
       const name = normalizePlayerName(g.name, false);
       if (!name) continue;
       if ((g.played || 0) <= 0 && (g.saves || 0) <= 0 && (g.goalsAgainst || 0) <= 0) continue;
-
       if (!goalieMap.has(name)) {
-        goalieMap.set(name, {
-          name,
-          played: 0,
-          playedWithStats: 0,
-          saves: 0,
-          goalsAgainst: 0,
-          shutouts: 0,
-          assists: 0,
-          penaltyMinutes: 0,
-          seasons: [],
-        });
+        goalieMap.set(name, { name, played: 0, playedWithStats: 0, saves: 0, goalsAgainst: 0, shutouts: 0, assists: 0, penaltyMinutes: 0, seasons: [] });
       }
       const t = goalieMap.get(name);
       t.played += g.played || 0;
@@ -641,73 +684,277 @@ function computeAllTimeData(currentData, historicalSeasons) {
   const allTimeGoalies = Array.from(goalieMap.values())
     .map((g) => {
       const shots = g.saves + g.goalsAgainst;
-      const savePct = shots > 0 ? ((g.saves / shots) * 100).toFixed(1) : '-';
-      const gaa = g.playedWithStats > 0 ? (g.goalsAgainst / g.playedWithStats).toFixed(2) : '-';
       return {
-        name: g.name,
-        seasonsCount: g.seasons.length,
-        activeSpan: computeSpan(g.seasons),
-        played: g.played,
-        playedWithStats: g.playedWithStats,
-        saves: g.saves,
-        goalsAgainst: g.goalsAgainst,
-        savePct,
-        gaa,
-        shutouts: g.shutouts,
-        assists: g.assists,
-        penaltyMinutes: g.penaltyMinutes,
+        name: g.name, seasonsCount: g.seasons.length, activeSpan: computeSpan(g.seasons),
+        played: g.played, playedWithStats: g.playedWithStats, saves: g.saves, goalsAgainst: g.goalsAgainst,
+        savePct: shots > 0 ? ((g.saves / shots) * 100).toFixed(1) : '-',
+        gaa: g.playedWithStats > 0 ? (g.goalsAgainst / g.playedWithStats).toFixed(2) : '-',
+        shutouts: g.shutouts, assists: g.assists, penaltyMinutes: g.penaltyMinutes,
       };
     })
     .sort((a, b) => (b.played - a.played) || (b.saves - a.saves))
     .map((g, idx) => ({ rank: idx + 1, ...g }));
 
-  // 4. Leaderboards / Records (Top 5 each)
+  // 4. Deep match analytics across ALL ~385 chronological matches (2006–2027)!
+  const allMatchesChron = [];
+  for (const s of allSeasonsAsc) {
+    for (const m of s.matches || []) {
+      allMatchesChron.push({ ...m, season: s.season });
+    }
+  }
+
+  const opponentsMap = new Map();
+  const venuesMap = new Map();
+  const levelsMap = new Map();
+  const monthsMap = new Map();
+  const weekdaysMap = new Map();
+  const homeRec = { o: 0, v: 0, t: 0, h: 0, gf: 0, ga: 0 };
+  const awayRec = { o: 0, v: 0, t: 0, h: 0, gf: 0, ga: 0 };
+
+  let oneGoalWins = 0, oneGoalLosses = 0, blowoutWins = 0, blowoutLosses = 0, tenPlusGames = 0, shutoutWins = 0, shutoutLosses = 0;
+
+  // Streaks
+  let curWin = 0, maxWin = 0, winStart = null, bestWinRange = null;
+  let curUnbeaten = 0, maxUnbeaten = 0, unbStart = null, bestUnbRange = null;
+  let curLoss = 0, maxLoss = 0, lossStart = null, bestLossRange = null;
+
+  const MONTHS_FI = ['', 'Tammikuu', 'Helmikuu', 'Maaliskuu', 'Huhtikuu', 'Toukokuu', 'Kesäkuu', 'Heinäkuu', 'Elokuu', 'Syyskuu', 'Lokakuu', 'Marraskuu', 'Joulukuu'];
+  const WDAYS_FI = ['Sunnuntai', 'Maanantai', 'Tiistai', 'Keskiviikko', 'Torstai', 'Perjantai', 'Lauantai'];
+
+  function accRec(rec, m) {
+    rec.o++;
+    if (m.outcome === 'V') rec.v++;
+    else if (m.outcome === 'H') rec.h++;
+    else rec.t++;
+    rec.gf += m.gf;
+    rec.ga += m.ga;
+    rec.lastSeason = m.season;
+  }
+
+  for (const m of allMatchesChron) {
+    // Home / Away
+    accRec(m.isHome ? homeRec : awayRec, m);
+
+    // Opponent
+    if (!opponentsMap.has(m.opponent)) opponentsMap.set(m.opponent, { name: m.opponent, o: 0, v: 0, t: 0, h: 0, gf: 0, ga: 0, lastSeason: '' });
+    accRec(opponentsMap.get(m.opponent), m);
+
+    // Venue
+    const vName = m.venue || 'Tuntematon halli';
+    if (!venuesMap.has(vName)) venuesMap.set(vName, { name: vName, o: 0, v: 0, t: 0, h: 0, gf: 0, ga: 0, lastSeason: '' });
+    accRec(venuesMap.get(vName), m);
+
+    // Division level
+    const lvl = classifyLevel(m.level);
+    if (!levelsMap.has(lvl)) levelsMap.set(lvl, { name: lvl, o: 0, v: 0, t: 0, h: 0, gf: 0, ga: 0 });
+    accRec(levelsMap.get(lvl), m);
+
+    // Month & Weekday
+    if (m.date && /^\d{4}-\d{2}-\d{2}$/.test(m.date)) {
+      const mo = Number(m.date.slice(5, 7));
+      if (!monthsMap.has(mo)) monthsMap.set(mo, { mo, name: MONTHS_FI[mo] || String(mo), o: 0, v: 0, t: 0, h: 0, gf: 0, ga: 0 });
+      accRec(monthsMap.get(mo), m);
+
+      const dObj = new Date(`${m.date}T12:00:00Z`);
+      if (!Number.isNaN(dObj.getTime())) {
+        const wd = dObj.getUTCDay();
+        if (!weekdaysMap.has(wd)) weekdaysMap.set(wd, { wd, name: WDAYS_FI[wd], o: 0, v: 0, t: 0, h: 0, gf: 0, ga: 0 });
+        accRec(weekdaysMap.get(wd), m);
+      }
+    }
+
+    // Margin & special match types
+    const diff = m.gf - m.ga;
+    if (diff === 1) oneGoalWins++;
+    if (diff === -1) oneGoalLosses++;
+    if (diff >= 5) blowoutWins++;
+    if (diff <= -5) blowoutLosses++;
+    if (m.gf >= 10) tenPlusGames++;
+    if (m.ga === 0 && m.gf > 0) shutoutWins++;
+    if (m.gf === 0 && m.ga > 0) shutoutLosses++;
+
+    // Streaks
+    if (m.outcome === 'V') {
+      if (curWin === 0) winStart = m;
+      curWin++;
+      if (curWin > maxWin) { maxWin = curWin; bestWinRange = `${winStart.dateFi} – ${m.dateFi} (${winStart.season}${winStart.season !== m.season ? '–' + m.season : ''})`; }
+    } else curWin = 0;
+
+    if (m.outcome === 'V' || m.outcome === 'T') {
+      if (curUnbeaten === 0) unbStart = m;
+      curUnbeaten++;
+      if (curUnbeaten > maxUnbeaten) { maxUnbeaten = curUnbeaten; bestUnbRange = `${unbStart.dateFi} – ${m.dateFi} (${unbStart.season}${unbStart.season !== m.season ? '–' + m.season : ''})`; }
+    } else curUnbeaten = 0;
+
+    if (m.outcome === 'H') {
+      if (curLoss === 0) lossStart = m;
+      curLoss++;
+      if (curLoss > maxLoss) { maxLoss = curLoss; bestLossRange = `${lossStart.dateFi} – ${m.dateFi} (${lossStart.season}${lossStart.season !== m.season ? '–' + m.season : ''})`; }
+    } else curLoss = 0;
+  }
+
+  const finalizeRec = (r) => ({
+    ...r,
+    diff: r.gf - r.ga,
+    winPct: r.o > 0 ? ((r.v / r.o) * 100).toFixed(1) : '0.0',
+    gfAvg: r.o > 0 ? (r.gf / r.o).toFixed(2) : '0.00',
+    gaAvg: r.o > 0 ? (r.ga / r.o).toFixed(2) : '0.00',
+  });
+
+  const opponentsAll = Array.from(opponentsMap.values())
+    .map(finalizeRec)
+    .sort((a, b) => (b.o - a.o) || (b.v - a.v) || (b.diff - a.diff) || a.name.localeCompare(b.name, 'fi'));
+
+  const venuesAll = Array.from(venuesMap.values())
+    .filter((v) => v.name !== 'Tuntematon halli')
+    .map(finalizeRec)
+    .sort((a, b) => (b.o - a.o) || (b.v - a.v));
+
+  const levelOrder = ['III-divisioona', 'IV-divisioona', 'V-divisioona', 'Karsinnat', 'Suomen Cup', 'Muu sarja'];
+  const levelsSummary = Array.from(levelsMap.values())
+    .map(finalizeRec)
+    .sort((a, b) => levelOrder.indexOf(a.name) - levelOrder.indexOf(b.name));
+
+  const monthOrder = [8, 9, 10, 11, 12, 1, 2, 3, 4, 5];
+  const monthsSummary = Array.from(monthsMap.values())
+    .map(finalizeRec)
+    .sort((a, b) => monthOrder.indexOf(a.mo) - monthOrder.indexOf(b.mo));
+
+  const wdayOrder = [1, 2, 3, 4, 5, 6, 0];
+  const weekdaysSummary = Array.from(weekdaysMap.values())
+    .map(finalizeRec)
+    .sort((a, b) => wdayOrder.indexOf(a.wd) - wdayOrder.indexOf(b.wd));
+
+  const allPeriods = computePeriodStats(allMatchesChron);
+
+  // Biggest wins, biggest losses, highest scoring matches
+  const biggestWins = [...allMatchesChron]
+    .filter((m) => m.gf > m.ga)
+    .sort((a, b) => ((b.gf - b.ga) - (a.gf - a.ga)) || (b.gf - a.gf))
+    .slice(0, 6);
+  const biggestLosses = [...allMatchesChron]
+    .filter((m) => m.ga > m.gf)
+    .sort((a, b) => ((b.ga - b.gf) - (a.ga - a.gf)) || (b.ga - a.ga))
+    .slice(0, 6);
+  const highestScoring = [...allMatchesChron]
+    .sort((a, b) => ((b.gf + b.ga) - (a.gf + a.ga)) || (b.gf - a.gf))
+    .slice(0, 6);
+
+  // Aggregate special teams across all seasons (2006–2025 + current 2026–2027)
+  const specialTotals = {
+    penaltiesMin: 0, oppPenaltiesMin: 0, yvGoals: 0, avGoals: 0, srGoals: 0, tvGoals: 0, imGoals: 0, tmGoals: 0,
+    yvAgainst: 0, avAgainst: 0, tmAgainst: 0, shutoutsFor: 0, shutoutsAgainst: 0,
+    zeroPenaltyGames: 0, sektaZeroPenaltyGames: 0, penShotMade: 0, penShotAtt: 0, oppPenShotMade: 0, oppPenShotAtt: 0,
+  };
+  for (const s of allSeasonsDesc) {
+    const ts = s.teamStats;
+    if (!ts) continue;
+    specialTotals.penaltiesMin += ts.penaltiesMin || 0;
+    specialTotals.oppPenaltiesMin += ts.oppPenaltiesMin || 0;
+    specialTotals.yvGoals += ts.yvGoals || 0;
+    specialTotals.avGoals += ts.avGoals || 0;
+    specialTotals.srGoals += ts.srGoals || 0;
+    specialTotals.tvGoals += ts.tvGoals || 0;
+    specialTotals.imGoals += ts.imGoals || 0;
+    specialTotals.tmGoals += ts.tmGoals || 0;
+    specialTotals.yvAgainst += ts.yvAgainst || 0;
+    specialTotals.avAgainst += ts.avAgainst || 0;
+    specialTotals.tmAgainst += ts.tmAgainst || 0;
+    specialTotals.shutoutsFor += ts.shutoutsFor || 0;
+    specialTotals.shutoutsAgainst += ts.shutoutsAgainst || 0;
+    specialTotals.zeroPenaltyGames += ts.zeroPenaltyGames || 0;
+    specialTotals.sektaZeroPenaltyGames += ts.sektaZeroPenaltyGames || 0;
+    if (ts.penShotFor) { specialTotals.penShotMade += ts.penShotFor.made || 0; specialTotals.penShotAtt += ts.penShotFor.attempts || 0; }
+    if (ts.penShotAgainst) { specialTotals.oppPenShotMade += ts.penShotAgainst.made || 0; specialTotals.oppPenShotAtt += ts.penShotAgainst.attempts || 0; }
+  }
+
+  // 5. Creative Player Analytics (Clubs, Profiles, Families, Loyalty, One-Season Wonders)
   const topBy = (arr, cmp, limit = 5) => [...arr].sort(cmp).slice(0, limit);
+
+  const surnameMap = new Map();
+  for (const p of allTimeSkaters) {
+    const parts = p.name.split(' ');
+    const surname = parts[parts.length - 1];
+    if (!surnameMap.has(surname)) surnameMap.set(surname, { surname, players: [], games: 0, goals: 0, assists: 0, points: 0 });
+    const f = surnameMap.get(surname);
+    f.players.push(p.name);
+    f.games += p.games;
+    f.goals += p.goals;
+    f.assists += p.assists;
+    f.points += p.points;
+  }
+  const familyClans = Array.from(surnameMap.values())
+    .filter((f) => f.players.length >= 2)
+    .sort((a, b) => (b.points - a.points) || (b.games - a.games));
+
+  const oneSeasonSkaters = allTimeSkaters.filter((p) => p.seasonsCount === 1);
+  const rosterSizesArr = allSeasonsDesc.map((s) => ({ season: s.season, count: rosterSizeBySeason[s.season] || 0, debuts: debutantsBySeason[s.season] || [] }));
+  const avgRosterSize = rosterSizesArr.length ? (rosterSizesArr.reduce((sum, x) => sum + x.count, 0) / rosterSizesArr.length).toFixed(1) : '0';
+  const largestRoster = [...rosterSizesArr].sort((a, b) => b.count - a.count)[0];
+  const smallestRoster = [...rosterSizesArr].filter((x) => x.season !== '2020-2021').sort((a, b) => a.count - b.count)[0];
+
   const records = {
     mostGames: topBy(allTimeSkaters, (a, b) => (b.games - a.games) || (b.points - a.points)),
+    mostSeasons: topBy(allTimeSkaters, (a, b) => (b.seasonsCount - a.seasonsCount) || (b.games - a.games)),
     mostPoints: topBy(allTimeSkaters, (a, b) => (b.points - a.points) || (b.goals - a.goals)),
     mostGoals: topBy(allTimeSkaters, (a, b) => (b.goals - a.goals) || (b.points - a.points)),
     mostAssists: topBy(allTimeSkaters, (a, b) => (b.assists - a.assists) || (b.points - a.points)),
-    bestPPG: topBy(
-      allTimeSkaters.filter((p) => p.games >= 20),
-      (a, b) => (b.pointsPerGameNum - a.pointsPerGameNum) || (b.points - a.points)
-    ),
+    bestPPG: topBy(allTimeSkaters.filter((p) => p.games >= 20), (a, b) => (b.pointsPerGameNum - a.pointsPerGameNum) || (b.points - a.points)),
+    bestGPG: topBy(allTimeSkaters.filter((p) => p.games >= 20), (a, b) => (b.goalsPerGameNum - a.goalsPerGameNum) || (b.goals - a.goals)),
+    bestAPG: topBy(allTimeSkaters.filter((p) => p.games >= 20), (a, b) => (b.assistsPerGameNum - a.assistsPerGameNum) || (b.assists - a.assists)),
+    purestSnipers: topBy(allTimeSkaters.filter((p) => p.points >= 20), (a, b) => (b.goalSharePct - a.goalSharePct) || (b.goals - a.goals)),
+    purestPlaymakers: topBy(allTimeSkaters.filter((p) => p.points >= 20), (a, b) => (b.assistSharePct - a.assistSharePct) || (b.assists - a.assists)),
+    cleanestPlayers: topBy(allTimeSkaters.filter((p) => p.games >= 30), (a, b) => (a.pimPerGameNum - b.pimPerGameNum) || (b.games - a.games)),
+    zeroPimMostGames: topBy(allTimeSkaters.filter((p) => p.penaltyMinutes === 0 && p.games > 0), (a, b) => b.games - a.games),
     mostPenaltyMinutes: topBy(allTimeSkaters, (a, b) => (b.penaltyMinutes - a.penaltyMinutes) || (b.games - a.games)),
+    highestPimRate: topBy(allTimeSkaters.filter((p) => p.games >= 20 && p.penaltyMinutes > 0), (a, b) => (b.pimPerGameNum - a.pimPerGameNum)),
     mostHattricks: topBy(allTimeSkaters.filter((p) => p.hattricks > 0), (a, b) => (b.hattricks - a.hattricks) || (b.goals - a.goals)),
     mostGWG: topBy(allTimeSkaters.filter((p) => p.gwg > 0), (a, b) => (b.gwg - a.gwg) || (b.goals - a.goals)),
+    mostYVGoals: topBy(allTimeSkaters.filter((p) => p.yv > 0), (a, b) => (b.yv - a.yv) || (b.goals - a.goals)),
     bestSingleSeasonPoints: topBy(singleSeasonPerformances, (a, b) => (b.points - a.points) || (b.goals - a.goals)),
     bestSingleSeasonGoals: topBy(singleSeasonPerformances, (a, b) => (b.goals - a.goals) || (b.points - a.points)),
+    bestOneSeasonWonders: topBy(oneSeasonSkaters.filter((p) => p.points > 0), (a, b) => (b.points - a.points) || (b.goals - a.goals)),
+    pointsChampions: Object.entries(seasonPointsChampions).map(([name, titles]) => ({ name, titles })).sort((a, b) => b.titles - a.titles || a.name.localeCompare(b.name, 'fi')),
+    goalChampions: Object.entries(seasonGoalChampions).map(([name, titles]) => ({ name, titles })).sort((a, b) => b.titles - a.titles || a.name.localeCompare(b.name, 'fi')),
     mostGoalieGames: topBy(allTimeGoalies, (a, b) => (b.played - a.played) || (b.saves - a.saves)),
     mostSaves: topBy(allTimeGoalies.filter((g) => g.saves > 0), (a, b) => (b.saves - a.saves) || (b.played - a.played)),
     mostShutouts: topBy(allTimeGoalies.filter((g) => g.shutouts > 0), (a, b) => (b.shutouts - a.shutouts) || (b.played - a.played)),
-    bestTeamSeasonGoals: topBy(allSeasons, (a, b) => (b.totalRecord.goalsFor - a.totalRecord.goalsFor), 3).map((s) => ({
-      season: s.season,
-      division: s.division,
-      goalsFor: s.totalRecord.goalsFor,
-      goalsAgainst: s.totalRecord.goalsAgainst,
-      gamesPlayed: s.totalRecord.gamesPlayed,
-      wins: s.totalRecord.wins,
+    bestTeamSeasonGoals: topBy(allSeasonsDesc, (a, b) => (b.totalRecord.goalsFor - a.totalRecord.goalsFor), 3).map((s) => ({
+      season: s.season, division: s.division, goalsFor: s.totalRecord.goalsFor, goalsAgainst: s.totalRecord.goalsAgainst,
+      gamesPlayed: s.totalRecord.gamesPlayed, wins: s.totalRecord.wins,
     })),
   };
 
-  // 5. Seasons summary table (all 21 seasons)
-  const seasonsSummary = allSeasons.map((s) => {
+  const clubs = {
+    games300: [...allTimeSkaters].filter((p) => p.games >= 300).sort((a, b) => b.games - a.games),
+    games200: [...allTimeSkaters].filter((p) => p.games >= 200).sort((a, b) => b.games - a.games),
+    games100: [...allTimeSkaters].filter((p) => p.games >= 100).sort((a, b) => b.games - a.games),
+    points100: [...allTimeSkaters].filter((p) => p.points >= 100).sort((a, b) => b.points - a.points),
+    goals50: [...allTimeSkaters].filter((p) => p.goals >= 50).sort((a, b) => b.goals - a.goals),
+    assists50: [...allTimeSkaters].filter((p) => p.assists >= 50).sort((a, b) => b.assists - a.assists),
+    nearPoints100: [...allTimeSkaters].filter((p) => p.points >= 80 && p.points < 100).sort((a, b) => b.points - a.points),
+  };
+
+  // 6. Enriched Seasons Summary Table (21 seasons)
+  const seasonsSummary = allSeasonsDesc.map((s) => {
     const r = s.totalRecord;
     const topScorer = (s.skaters || [])[0] || null;
     const topGoals = [...(s.skaters || [])].sort((a, b) => (b.goals - a.goals) || (b.points - a.points))[0] || null;
+    const winPct = r.gamesPlayed > 0 ? ((r.wins / r.gamesPlayed) * 100).toFixed(0) + ' %' : '–';
+    const gfAvg = r.gamesPlayed > 0 ? (r.goalsFor / r.gamesPlayed).toFixed(2) : '–';
+    const gaAvg = r.gamesPlayed > 0 ? (r.goalsAgainst / r.gamesPlayed).toFixed(2) : '–';
     return {
-      season: s.season,
-      isCurrent: Boolean(s.isCurrent),
-      division: s.division,
+      season: s.season, isCurrent: Boolean(s.isCurrent), division: s.division,
       rankText: s.rank ? `${s.rank}. / ${s.teamCount}` : '–',
-      gamesPlayed: r.gamesPlayed,
-      wins: r.wins,
-      draws: r.draws,
-      losses: r.losses,
-      goals: `${r.goalsFor}–${r.goalsAgainst}`,
-      goalDiffNum: r.goalDiff,
-      goalDiff: r.goalDiff > 0 ? `+${r.goalDiff}` : `${r.goalDiff}`,
+      rosterCount: rosterSizeBySeason[s.season] || 0,
+      debutCount: (debutantsBySeason[s.season] || []).length,
+      debutants: debutantsBySeason[s.season] || [],
+      gamesPlayed: r.gamesPlayed, wins: r.wins, draws: r.draws, losses: r.losses, winPct,
+      goals: `${r.goalsFor}–${r.goalsAgainst}`, gfAvg, gaAvg,
+      goalDiffNum: r.goalDiff, goalDiff: r.goalDiff > 0 ? `+${r.goalDiff}` : `${r.goalDiff}`,
       leaguePoints: s.leaguePoints,
+      yvGoals: s.teamStats?.yvGoals ?? null,
+      penaltiesMin: s.teamStats?.penaltiesMin ?? null,
       topScorer: topScorer && topScorer.points > 0 ? `${topScorer.name} (${topScorer.goals}+${topScorer.assists}=${topScorer.points})` : '–',
       topGoalScorer: topGoals && topGoals.goals > 0 ? `${topGoals.name} (${topGoals.goals} m)` : '–',
       note: s.note || '',
@@ -715,32 +962,63 @@ function computeAllTimeData(currentData, historicalSeasons) {
   });
 
   const clubTotals = {
-    seasonsCount: allSeasons.length,
-    firstSeason: allSeasons[allSeasons.length - 1]?.season || '2006-2007',
+    seasonsCount: allSeasonsDesc.length,
+    firstSeason: allSeasonsDesc[allSeasonsDesc.length - 1]?.season || '2006-2007',
     latestSeason: currentData.league.season,
-    gamesPlayed: clubO,
-    wins: clubV,
-    draws: clubT,
-    losses: clubH,
+    gamesPlayed: clubO, wins: clubV, draws: clubT, losses: clubH,
     winPct: clubO > 0 ? ((clubV / clubO) * 100).toFixed(1) : '0.0',
-    goalsFor: clubGF,
-    goalsAgainst: clubGA,
-    goalDiff: clubGF - clubGA,
+    goalsFor: clubGF, goalsAgainst: clubGA, goalDiff: clubGF - clubGA,
+    gfPerGame: clubO > 0 ? (clubGF / clubO).toFixed(2) : '0.00',
+    gaPerGame: clubO > 0 ? (clubGA / clubO).toFixed(2) : '0.00',
+    totalUniquePeople: seenEver.size,
     uniqueSkaters: allTimeSkaters.length,
     uniqueGoalies: allTimeGoalies.length,
+    oneSeasonSkatersCount: oneSeasonSkaters.length,
+    avgRosterSize,
+    largestRoster,
+    smallestRoster,
+    totalMatchesArchived: allMatchesChron.length,
+    uniqueOpponents: opponentsAll.length,
+    uniqueVenues: venuesAll.length,
   };
 
-  return { clubTotals, records, allTimeSkaters, allTimeGoalies, seasonsSummary };
+  return {
+    clubTotals,
+    records,
+    clubs,
+    familyClans,
+    allTimeSkaters,
+    allTimeGoalies,
+    seasonsSummary,
+    debutantsBySeason,
+    rosterSizeBySeason,
+    analytics: {
+      homeRecord: finalizeRec(homeRec),
+      awayRecord: finalizeRec(awayRec),
+      periods: allPeriods,
+      levels: levelsSummary,
+      months: monthsSummary,
+      weekdays: weekdaysSummary,
+      streaks: {
+        longestWin: { count: maxWin, range: bestWinRange },
+        longestUnbeaten: { count: maxUnbeaten, range: bestUnbRange },
+        longestLoss: { count: maxLoss, range: bestLossRange },
+      },
+      matchTypes: { oneGoalWins, oneGoalLosses, blowoutWins, blowoutLosses, tenPlusGames, shutoutWins, shutoutLosses },
+      biggestWins,
+      biggestLosses,
+      highestScoring,
+      specialTotals,
+      opponents: opponentsAll,
+      venues: venuesAll,
+      goalMilestones,
+    },
+  };
 }
 
 function renderFormBadges(form) {
-  if (!form || !form.length) return '<span class="muted">–</span>';
-  return form
-    .map((f) => {
-      const cls = f === 'V' ? 'badge-win' : f === 'H' ? 'badge-loss' : 'badge-draw';
-      return `<span class="form-badge ${cls}">${escapeHtml(f)}</span>`;
-    })
-    .join('');
+  if (!form || !form.length) return '<span class="m">–</span>';
+  return form.map((f) => `<span class="fb ${f === 'V' ? 'w' : f === 'H' ? 'l' : 'd'}">${esc(f)}</span>`).join('');
 }
 
 function buildStaticHtml(data, historicalSeasons, allTime) {
@@ -751,8 +1029,8 @@ function buildStaticHtml(data, historicalSeasons, allTime) {
   const mainGoalie = data.goalies[0] || null;
   const ct = allTime.clubTotals;
   const rec = allTime.records;
+  const an = allTime.analytics;
 
-  // Current season summary sentences
   const summarySentences = [];
   if (sekta) {
     summarySentences.push(
@@ -761,146 +1039,154 @@ function buildStaticHtml(data, historicalSeasons, allTime) {
   }
   if (topScorer) {
     const tiedTop = data.skaters.filter((p) => p.points === topScorer.points && topScorer.points > 0);
-    const names = tiedTop.map((p) => `#${p.number} ${p.name} (${p.goals}+${p.assists}=${p.points})`).join(', ');
-    summarySentences.push(`Kuluvan kauden pistepörssin kärjessä: ${names}.`);
+    summarySentences.push(`Kuluvan kauden pistepörssin kärjessä: ${tiedTop.map((p) => `#${p.number} ${p.name} (${p.goals}+${p.assists}=${p.points})`).join(', ')}.`);
   }
-  if (topGoalScorer && topGoalScorer.goals > 0) {
-    summarySentences.push(`Kuluvan kauden paras maalintekijä: #${topGoalScorer.number} ${topGoalScorer.name} (${topGoalScorer.goals} maalia).`);
-  }
-  if (mainGoalie && mainGoalie.played > 0) {
-    summarySentences.push(`Ykkösmaalivahti kaudella ${data.league.season}: #${mainGoalie.number} ${mainGoalie.name} (${mainGoalie.played} pelattua ottelua, ${mainGoalie.saves} torjuntaa, torjuntaprosentti ${mainGoalie.savePct} %, PM/O ${mainGoalie.gaa}).`);
-  }
-  if (nextGame) {
-    summarySentences.push(`Seuraava ottelu: ${nextGame.dateFi} klo ${nextGame.time} ${nextGame.homeTeam} – ${nextGame.awayTeam} (${nextGame.venue}${nextGame.city ? ', ' + nextGame.city : ''}).`);
-  }
+  if (topGoalScorer && topGoalScorer.goals > 0) summarySentences.push(`Paras maalintekijä (${data.league.season}): #${topGoalScorer.number} ${topGoalScorer.name} (${topGoalScorer.goals} m).`);
+  if (mainGoalie && mainGoalie.played > 0) summarySentences.push(`Ykkösmaalivahti (${data.league.season}): #${mainGoalie.number} ${mainGoalie.name} (${mainGoalie.played} po, ${mainGoalie.saves} to, T% ${mainGoalie.savePct} %, PM/O ${mainGoalie.gaa}).`);
+  if (nextGame) summarySentences.push(`Seuraava ottelu: ${nextGame.dateFi} klo ${nextGame.time} ${nextGame.homeTeam} – ${nextGame.awayTeam} (${nextGame.venue}${nextGame.city ? ', ' + nextGame.city : ''}).`);
 
-  // All-time plain-Finnish records summary (super easy for Grok to quote verbatim!)
   const fmtList = (arr, fn) => arr.map((x, i) => `${i + 1}. ${fn(x)}`).join(', ');
+  const bestPeriod = [...an.periods].sort((a, b) => b.diff - a.diff)[0];
+  const topVenue = an.venues[0];
+  const topOpp = an.opponents[0];
+  const bigWin = an.biggestWins[0];
+  const bigLoss = an.biggestLosses[0];
+  const highScore = an.highestScoring[0];
+
   const allTimeProse = [
-    `SekTan ${ct.seasonsCount} kauden (${ct.firstSeason} – ${ct.latestSeason}) kokonaissaldo: ${ct.gamesPlayed} ottelua, ${ct.wins} voittoa (${ct.winPct} %), ${ct.draws} tasapeliä, ${ct.losses} tappiota, maalit ${ct.goalsFor}–${ct.goalsAgainst} (${ct.goalDiff >= 0 ? '+' : ''}${ct.goalDiff}). Seurassa on pelannut ${ct.uniqueSkaters} kenttäpelaajaa ja ${ct.uniqueGoalies} maalivahtia.`,
-    `Eniten otteluita kautta aikain: ${fmtList(rec.mostGames, (p) => `${p.name} (${p.games} o, ${p.seasonsCount} kautta)`)}.`,
+    `SekTan ${ct.seasonsCount} kauden (${ct.firstSeason}–${ct.latestSeason}) kokonaissaldo: ${ct.gamesPlayed} ottelua, ${ct.wins} voittoa (${ct.winPct} %), ${ct.draws} tasapeliä, ${ct.losses} tappiota, maalit ${ct.goalsFor}–${ct.goalsAgainst} (${ct.goalDiff >= 0 ? '+' : ''}${ct.goalDiff}, keskimäärin ${ct.gfPerGame}–${ct.gaPerGame} / ottelu).`,
+    `Pelaajamäärä historiassa: Yhteensä ${ct.totalUniquePeople} yksilöllistä pelaajaa (${ct.uniqueSkaters} kenttäpelaajaa ja ${ct.uniqueGoalies} maalivahtia; keskimäärin ${ct.avgRosterSize} pelaajaa/kausi, suurin rinki ${ct.largestRoster.season}: ${ct.largestRoster.count} pelaajaa, tiivein täysi kausi ${ct.smallestRoster.season}: ${ct.smallestRoster.count} pelaajaa). Yhden kauden SekTassa pelanneita on ${ct.oneSeasonSkatersCount}. Vastustajia yhteensä ${ct.uniqueOpponents} ja pelihalleja ${ct.uniqueVenues}.`,
+    `Eniten otteluita kautta aikain: ${fmtList(rec.mostGames, (p) => `${p.name} (${p.games} o, ${p.seasonsCount} kautta)`)}. Eniten kausia: ${fmtList(rec.mostSeasons, (p) => `${p.name} (${p.seasonsCount} k)`)}.`,
     `Eniten pisteitä kautta aikain: ${fmtList(rec.mostPoints, (p) => `${p.name} (${p.points} p: ${p.goals}+${p.assists}, ${p.games} o)`)}.`,
     `Eniten maaleja kautta aikain: ${fmtList(rec.mostGoals, (p) => `${p.name} (${p.goals} m, ${p.games} o)`)}.`,
     `Eniten syöttöjä kautta aikain: ${fmtList(rec.mostAssists, (p) => `${p.name} (${p.assists} s, ${p.games} o)`)}.`,
-    `Paras pistekeskiarvo (väh. 20 ottelua): ${fmtList(rec.bestPPG, (p) => `${p.name} (${p.pointsPerGame} p/o, ${p.points} p / ${p.games} o)`)}.`,
-    `Eniten jäähyminuutteja kautta aikain: ${fmtList(rec.mostPenaltyMinutes, (p) => `${p.name} (${p.penaltyMinutes} min)`)}.`,
-    `Eniten hattutemppuja (tilastoidut kaudet 2006–2025): ${fmtList(rec.mostHattricks, (p) => `${p.name} (${p.hattricks} kpl)`)}.`,
-    `Eniten voittomaaleja (tilastoidut kaudet 2006–2025): ${fmtList(rec.mostGWG, (p) => `${p.name} (${p.gwg} kpl)`)}.`,
-    `Eniten pisteitä yhdellä kaudella: ${fmtList(rec.bestSingleSeasonPoints, (p) => `${p.name} ${p.season} (${p.points} p: ${p.goals}+${p.assists})`)}.`,
-    `Eniten maaleja yhdellä kaudella: ${fmtList(rec.bestSingleSeasonGoals, (p) => `${p.name} ${p.season} (${p.goals} m)`)}.`,
-    `Eniten maalivahtiotteluita: ${fmtList(rec.mostGoalieGames, (g) => `${g.name} (${g.played} o)`)}. Eniten tilastoituja torjuntoja (2019–2027): ${fmtList(rec.mostSaves, (g) => `${g.name} (${g.saves} to, T% ${g.savePct} %)`)}. Eniten nollapelejä: ${fmtList(rec.mostShutouts, (g) => `${g.name} (${g.shutouts} np)`)}.`,
-    `Eniten tehtyjä maaleja yhdellä kaudella (joukkue): ${fmtList(rec.bestTeamSeasonGoals, (s) => `${s.season} (${s.goalsFor} maalia, ${s.wins} voittoa / ${s.gamesPlayed} o)`)}.`,
+    `Paras pistekeskiarvo (väh. 20 o): ${fmtList(rec.bestPPG, (p) => `${p.name} (${p.pointsPerGame} p/o)`)}. Kovin maalitahti: ${fmtList(rec.bestGPG.slice(0, 3), (p) => `${p.name} (${p.goalsPerGameNum.toFixed(2)} m/o)`)}.`,
+    `Eniten jäähyminuutteja: ${fmtList(rec.mostPenaltyMinutes, (p) => `${p.name} (${p.penaltyMinutes} min)`)}. Herrasmiespelaajat (väh. 30 o, pienin RM/o): ${fmtList(rec.cleanestPlayers.slice(0, 3), (p) => `${p.name} (${p.penaltyMinutes} min / ${p.games} o)`)}.`,
+    `Eniten hattutemppuja (2006–2025): ${fmtList(rec.mostHattricks, (p) => `${p.name} (${p.hattricks})`)}. Eniten voittomaaleja: ${fmtList(rec.mostGWG, (p) => `${p.name} (${p.gwg})`)}. Eniten YV-maaleja: ${fmtList(rec.mostYVGoals.slice(0, 3), (p) => `${p.name} (${p.yv})`)}.`,
+    `Yhden kauden ennätykset: Pisteet ${fmtList(rec.bestSingleSeasonPoints.slice(0, 3), (p) => `${p.name} ${p.season} (${p.points} p: ${p.goals}+${p.assists})`)}. Maalit ${fmtList(rec.bestSingleSeasonGoals.slice(0, 3), (p) => `${p.name} ${p.season} (${p.goals} m)`)}.`,
+    `Maalivahdit kautta aikain: Eniten otteluita ${fmtList(rec.mostGoalieGames.slice(0, 4), (g) => `${g.name} (${g.played} o)`)}. Eniten torjuntoja (2019–2027) ${fmtList(rec.mostSaves.slice(0, 3), (g) => `${g.name} (${g.saves} to, ${g.savePct} %)`)}. Eniten nollapelejä: ${fmtList(rec.mostShutouts, (g) => `${g.name} (${g.shutouts} np)`)}.`,
+    `Putket & otteluennätykset: Pisin voittoputki ${an.streaks.longestWin.count} ottelua (${an.streaks.longestWin.range}), pisin tappioton putki ${an.streaks.longestUnbeaten.count} ottelua (${an.streaks.longestUnbeaten.range}), pisin tappioputki ${an.streaks.longestLoss.count} ottelua (${an.streaks.longestLoss.range}). Suurin voitto: ${bigWin ? `SekTa – ${bigWin.opponent} ${bigWin.score} (${bigWin.dateFi}, ${bigWin.season})` : '–'}. Suurin tappio: ${bigLoss ? `SekTa – ${bigLoss.opponent} ${bigLoss.score} (${bigLoss.dateFi}, ${bigLoss.season})` : '–'}. Runsasmaalisin peli: ${highScore ? `SekTa – ${highScore.opponent} ${highScore.score} (${highScore.gf + highScore.ga} maalia, ${highScore.dateFi})` : '–'}.`,
+    `Pelilliset tunnusluvut: Vahvin erä on ${bestPeriod.name} (maalit ${bestPeriod.gf}–${bestPeriod.ga}, ${bestPeriod.diff >= 0 ? '+' : ''}${bestPeriod.diff}, erävoitto% ${bestPeriod.winPct} %). Kotisaldo ${an.homeRecord.v}V–${an.homeRecord.t}T–${an.homeRecord.h}H (${an.homeRecord.winPct} %), vierassaldo ${an.awayRecord.v}V–${an.awayRecord.t}T–${an.awayRecord.h}H (${an.awayRecord.winPct} %). Yleisin kotihalli: ${topVenue ? `${topVenue.name} (${topVenue.o} o, ${topVenue.v}V–${topVenue.t}T–${topVenue.h}H, ${topVenue.winPct} %)` : '–'}. Yleisin vastustaja: ${topOpp ? `${topOpp.name} (${topOpp.o} o, ${topOpp.v}V–${topOpp.t}T–${topOpp.h}H)` : '–'}. Maalin pelejä (ero ±1): ${an.matchTypes.oneGoalWins} voittoa, ${an.matchTypes.oneGoalLosses} tappiota. 10+ tehdyn maalin otteluita: ${an.matchTypes.tenPlusGames} kpl.`,
   ];
 
-  // Current season rows
+  // Compact table rows (CSS :nth-child aligns numeric columns!)
   const standingsRows = data.standings
-    .map(
-      (s) =>
-        `<tr class="${s.isSekta ? 'row-sekta' : ''}"><td class="num">${s.rank}.</td><td class="team-cell"><strong>${escapeHtml(s.team)}</strong></td><td class="num">${s.gamesPlayed}</td><td class="num">${s.wins}</td><td class="num">${s.draws}</td><td class="num">${s.losses}</td><td class="num">${escapeHtml(s.goals)}</td><td class="num ${s.goalDiffNum > 0 ? 'pos' : s.goalDiffNum < 0 ? 'neg' : ''}">${escapeHtml(s.goalDiff)}</td><td class="num pts"><strong>${s.points}</strong></td><td class="num muted">${escapeHtml(s.pointsPerMatch)}</td><td class="num muted">${s.ppGoals}/${s.pkGoals}</td><td class="form-cell">${renderFormBadges(s.form)}</td></tr>`
-    )
+    .map((s) => `<tr${s.isSekta ? ' class="sekta"' : ''}><td>${s.rank}.</td><td><b>${esc(s.team)}</b></td><td>${s.gamesPlayed}</td><td>${s.wins}</td><td>${s.draws}</td><td>${s.losses}</td><td>${esc(s.goals)}</td><td class="${s.goalDiffNum > 0 ? 'pos' : s.goalDiffNum < 0 ? 'neg' : ''}">${esc(s.goalDiff)}</td><td class="pts"><b>${s.points}</b></td><td>${esc(s.pointsPerMatch)}</td><td>${s.ppGoals}/${s.pkGoals}</td><td class="fc">${renderFormBadges(s.form)}</td></tr>`)
     .join('\n');
 
   const skaterRows = data.skaters
-    .map(
-      (p, idx) =>
-        `<tr><td class="num muted">${idx + 1}.</td><td class="num">#${escapeHtml(p.number)}</td><td><strong>${escapeHtml(p.name)}</strong>${p.note ? ` <span class="tag-note">${escapeHtml(p.note)}</span>` : ''}</td><td class="num">${p.games}</td><td class="num">${p.goals}</td><td class="num">${p.assists}</td><td class="num pts"><strong>${p.points}</strong></td><td class="num muted">${escapeHtml(p.pointsPerGame)}</td><td class="num muted">${p.penaltyMinutes}</td></tr>`
-    )
+    .map((p, i) => `<tr><td>${i + 1}.</td><td>#${esc(p.number)}</td><td><b>${esc(p.name)}</b>${p.note ? ` <span class="tag">${esc(p.note)}</span>` : ''}</td><td>${p.games}</td><td>${p.goals}</td><td>${p.assists}</td><td class="pts"><b>${p.points}</b></td><td>${esc(p.pointsPerGame)}</td><td>${p.penaltyMinutes}</td></tr>`)
     .join('\n');
 
   const goalieRows = data.goalies
-    .map(
-      (g) =>
-        `<tr><td class="num">#${escapeHtml(g.number)}</td><td><strong>${escapeHtml(g.name)}</strong></td><td class="num">${g.games}</td><td class="num">${g.played}</td><td class="num"><strong>${g.saves}</strong></td><td class="num muted">${escapeHtml(g.savesPerGame)}</td><td class="num">${g.goalsAgainst}</td><td class="num muted">${escapeHtml(g.gaa)}</td><td class="num pts"><strong>${g.savePct !== '-' ? g.savePct + ' %' : '–'}</strong></td><td class="num muted">${g.assists}</td><td class="num muted">${g.penaltyMinutes}</td></tr>`
-    )
+    .map((g) => `<tr><td>#${esc(g.number)}</td><td><b>${esc(g.name)}</b></td><td>${g.games}</td><td>${g.played}</td><td><b>${g.saves}</b></td><td>${esc(g.savesPerGame)}</td><td>${g.goalsAgainst}</td><td>${esc(g.gaa)}</td><td class="pts"><b>${g.savePct !== '-' ? g.savePct + ' %' : '–'}</b></td><td>${g.assists}</td><td>${g.penaltyMinutes}</td></tr>`)
     .join('\n');
 
   const upcomingRows = data.upcomingMatches.length
-    ? data.upcomingMatches
-        .map(
-          (m) =>
-            `<tr><td><strong>${escapeHtml(m.dateFi)}</strong></td><td class="num">${escapeHtml(m.time)}</td><td>${m.isHome ? '<strong>SekTa</strong>' : escapeHtml(m.homeTeam)} – ${!m.isHome ? '<strong>SekTa</strong>' : escapeHtml(m.awayTeam)}</td><td>${escapeHtml(m.venue)}${m.city ? `, <span class="muted">${escapeHtml(m.city)}</span>` : ''}</td><td>${m.streamUrl ? `<a href="${escapeHtml(m.streamUrl)}" target="_blank" rel="noopener">SalibandyTV</a>` : '<span class="muted">–</span>'}</td></tr>`
-        )
-        .join('\n')
-    : '<tr><td colspan="5" class="muted">Ei tulevia otteluita tälle kaudelle.</td></tr>';
+    ? data.upcomingMatches.map((m) => `<tr><td><b>${esc(m.dateFi)}</b></td><td>${esc(m.time)}</td><td>${m.isHome ? '<b>SekTa</b>' : esc(m.homeTeam)} – ${!m.isHome ? '<b>SekTa</b>' : esc(m.awayTeam)}</td><td>${esc(m.venue)}${m.city ? `, <span class="m">${esc(m.city)}</span>` : ''}</td><td>${m.streamUrl ? `<a href="${esc(m.streamUrl)}" target="_blank" rel="noopener">SalibandyTV</a>` : '–'}</td></tr>`).join('\n')
+    : '<tr><td colspan="5" class="m">Ei tulevia otteluita tälle kaudelle.</td></tr>';
 
   const playedRows = data.playedMatches.length
-    ? data.playedMatches
-        .map((m) => {
-          const badgeCls = m.outcome === 'V' ? 'badge-win' : m.outcome === 'H' ? 'badge-loss' : 'badge-draw';
-          return `<tr><td>${escapeHtml(m.dateFi)}</td><td>${m.isHome ? '<strong>SekTa</strong>' : escapeHtml(m.homeTeam)} – ${!m.isHome ? '<strong>SekTa</strong>' : escapeHtml(m.awayTeam)}</td><td class="num pts"><strong>${escapeHtml(m.score)}</strong></td><td class="num muted">${escapeHtml(m.periods || '–')}</td><td class="num"><span class="form-badge ${badgeCls}">${escapeHtml(m.outcome)}</span></td><td class="muted">${escapeHtml(m.venue)}</td></tr>`;
-        })
-        .join('\n')
-    : '<tr><td colspan="6" class="muted">Ei pelattuja otteluita vielä.</td></tr>';
+    ? data.playedMatches.map((m) => `<tr><td>${esc(m.dateFi)}</td><td>${m.isHome ? '<b>SekTa</b>' : esc(m.homeTeam)} – ${!m.isHome ? '<b>SekTa</b>' : esc(m.awayTeam)}</td><td class="pts"><b>${esc(m.score)}</b></td><td>${esc(m.periods || '–')}</td><td><span class="fb ${m.outcome === 'V' ? 'w' : m.outcome === 'H' ? 'l' : 'd'}">${esc(m.outcome)}</span></td><td class="m">${esc(m.venue)}</td></tr>`).join('\n')
+    : '<tr><td colspan="6" class="m">Ei pelattuja otteluita vielä.</td></tr>';
 
-  // All-time skaters table rows
+  // All-time skaters & goalies
   const allTimeSkaterRows = allTime.allTimeSkaters
-    .map(
-      (p) =>
-        `<tr><td class="num muted">${p.rank}.</td><td><strong>${escapeHtml(p.name)}</strong></td><td class="num muted">${p.seasonsCount}</td><td class="num muted">${escapeHtml(p.activeSpan)}</td><td class="num">${p.games}</td><td class="num">${p.goals}</td><td class="num">${p.assists}</td><td class="num pts"><strong>${p.points}</strong></td><td class="num muted">${escapeHtml(p.pointsPerGame)}</td><td class="num muted">${p.penaltyMinutes}</td><td class="num muted">${p.gwg || '–'}</td><td class="num muted">${p.hattricks || '–'}</td><td class="muted">${escapeHtml(p.bestSeason)}</td></tr>`
-    )
+    .map((p) => `<tr><td>${p.rank}.</td><td><b>${esc(p.name)}</b></td><td>${p.seasonsCount}</td><td>${esc(p.activeSpan)}</td><td>${p.games}</td><td>${p.goals}</td><td>${p.assists}</td><td class="pts"><b>${p.points}</b></td><td>${esc(p.pointsPerGame)}</td><td>${p.penaltyMinutes}</td><td>${p.gwg || '–'}</td><td>${p.yv || '–'}</td><td>${p.hattricks || '–'}</td><td>${esc(p.bestSeason)}</td></tr>`)
     .join('\n');
 
-  // All-time goalies table rows
   const allTimeGoalieRows = allTime.allTimeGoalies
-    .map(
-      (g) =>
-        `<tr><td class="num muted">${g.rank}.</td><td><strong>${escapeHtml(g.name)}</strong></td><td class="num muted">${g.seasonsCount}</td><td class="num muted">${escapeHtml(g.activeSpan)}</td><td class="num"><strong>${g.played}</strong></td><td class="num">${g.saves || '–'}</td><td class="num">${g.goalsAgainst || '–'}</td><td class="num pts"><strong>${g.savePct !== '-' ? g.savePct + ' %' : '–'}</strong></td><td class="num muted">${escapeHtml(g.gaa)}</td><td class="num">${g.shutouts || '–'}</td><td class="num muted">${g.assists || '0'}</td><td class="num muted">${g.penaltyMinutes || '0'}</td></tr>`
-    )
+    .map((g) => `<tr><td>${g.rank}.</td><td><b>${esc(g.name)}</b></td><td>${g.seasonsCount}</td><td>${esc(g.activeSpan)}</td><td><b>${g.played}</b></td><td>${g.saves || '–'}</td><td>${g.goalsAgainst || '–'}</td><td class="pts"><b>${g.savePct !== '-' ? g.savePct + ' %' : '–'}</b></td><td>${esc(g.gaa)}</td><td>${g.shutouts || '–'}</td><td>${g.assists || '0'}</td><td>${g.penaltyMinutes || '0'}</td></tr>`)
     .join('\n');
 
-  // 21-season summary table rows
+  // 21-season enriched overview
   const seasonsSummaryRows = allTime.seasonsSummary
-    .map(
-      (s) =>
-        `<tr class="${s.isCurrent ? 'row-sekta' : ''}"><td><strong>${escapeHtml(s.season)}</strong>${s.isCurrent ? ' <span class="tag-note">LIVE</span>' : ''}</td><td>${escapeHtml(s.division)}</td><td class="num">${escapeHtml(s.rankText)}</td><td class="num">${s.gamesPlayed}</td><td class="num">${s.wins}</td><td class="num">${s.draws}</td><td class="num">${s.losses}</td><td class="num">${escapeHtml(s.goals)}</td><td class="num ${s.goalDiffNum > 0 ? 'pos' : s.goalDiffNum < 0 ? 'neg' : ''}">${escapeHtml(s.goalDiff)}</td><td class="num pts"><strong>${s.leaguePoints ?? '–'}</strong></td><td>${escapeHtml(s.topScorer)}</td><td>${escapeHtml(s.topGoalScorer)}</td></tr>`
-    )
+    .map((s) => `<tr${s.isCurrent ? ' class="sekta"' : ''}><td><b>${esc(s.season)}</b>${s.isCurrent ? ' <span class="tag">LIVE</span>' : ''}</td><td>${esc(s.division)}</td><td>${esc(s.rankText)}</td><td>${s.rosterCount}${s.debutCount ? ` <span class="m">(+${s.debutCount})</span>` : ''}</td><td>${s.gamesPlayed}</td><td>${s.wins}</td><td>${s.draws}</td><td>${s.losses}</td><td>${esc(s.winPct)}</td><td>${esc(s.goals)}</td><td class="${s.goalDiffNum > 0 ? 'pos' : s.goalDiffNum < 0 ? 'neg' : ''}">${esc(s.goalDiff)}</td><td class="pts"><b>${s.leaguePoints ?? '–'}</b></td><td>${s.penaltiesMin ?? '–'}</td><td>${esc(s.topScorer)}</td></tr>`)
     .join('\n');
 
-  // Per-season detailed static HTML <details> blocks (20 completed historical seasons!)
+  // Analytics tables HTML
+  const levelRows = an.levels.map((l) => `<tr><td><b>${esc(l.name)}</b></td><td>${l.o}</td><td>${l.v}</td><td>${l.t}</td><td>${l.h}</td><td class="pts"><b>${l.winPct} %</b></td><td>${l.gf}–${l.ga}</td><td class="${l.diff > 0 ? 'pos' : l.diff < 0 ? 'neg' : ''}">${l.diff > 0 ? '+' + l.diff : l.diff}</td><td>${l.gfAvg}</td><td>${l.gaAvg}</td></tr>`).join('');
+  const periodRows = an.periods.map((p) => `<tr><td><b>${esc(p.name)}</b></td><td>${p.count}</td><td>${p.gf}–${p.ga}</td><td class="${p.diff > 0 ? 'pos' : p.diff < 0 ? 'neg' : ''}"><b>${p.diff > 0 ? '+' + p.diff : p.diff}</b></td><td>${p.w}</td><td>${p.d}</td><td>${p.l}</td><td class="pts"><b>${p.winPct} %</b></td></tr>`).join('');
+  const homeAwayRows = [
+    { label: 'Kotipelit (K)', ...an.homeRecord },
+    { label: 'Vieraspelit (V)', ...an.awayRecord },
+  ].map((r) => `<tr><td><b>${r.label}</b></td><td>${r.o}</td><td>${r.v}</td><td>${r.t}</td><td>${r.h}</td><td class="pts"><b>${r.winPct} %</b></td><td>${r.gf}–${r.ga}</td><td class="${r.diff > 0 ? 'pos' : r.diff < 0 ? 'neg' : ''}">${r.diff > 0 ? '+' + r.diff : r.diff}</td></tr>`).join('');
+  const monthRows = an.months.map((m) => `<tr><td><b>${esc(m.name)}</b></td><td>${m.o}</td><td>${m.v}</td><td>${m.t}</td><td>${m.h}</td><td class="pts"><b>${m.winPct} %</b></td><td>${m.gf}–${m.ga}</td><td>${m.gfAvg}</td></tr>`).join('');
+  const wdayRows = an.weekdays.map((w) => `<tr><td><b>${esc(w.name)}</b></td><td>${w.o}</td><td>${w.v}</td><td>${w.t}</td><td>${w.h}</td><td class="pts"><b>${w.winPct} %</b></td><td>${w.gf}–${w.ga}</td></tr>`).join('');
+
+  const matchRecordRows = (arr) => arr.map((m) => `<tr><td>${esc(m.dateFi)}</td><td>${esc(m.season)}</td><td><b>SekTa – ${esc(m.opponent)}</b></td><td class="pts"><b>${esc(m.score)}</b></td><td>${m.gf - m.ga > 0 ? '+' + (m.gf - m.ga) : m.gf - m.ga}</td><td class="m">${esc(m.venue)}</td></tr>`).join('');
+
+  const oppRows = an.opponents.map((o, i) => `<tr><td>${i + 1}.</td><td><b>${esc(o.name)}</b></td><td>${o.o}</td><td>${o.v}</td><td>${o.t}</td><td>${o.h}</td><td class="pts"><b>${o.winPct} %</b></td><td>${o.gf}–${o.ga}</td><td class="${o.diff > 0 ? 'pos' : o.diff < 0 ? 'neg' : ''}">${o.diff > 0 ? '+' + o.diff : o.diff}</td><td>${esc(o.lastSeason)}</td></tr>`).join('\n');
+  const venueRows = an.venues.map((v, i) => `<tr><td>${i + 1}.</td><td><b>${esc(v.name)}</b></td><td>${v.o}</td><td>${v.v}</td><td>${v.t}</td><td>${v.h}</td><td class="pts"><b>${v.winPct} %</b></td><td>${v.gf}–${v.ga}</td><td class="${v.diff > 0 ? 'pos' : v.diff < 0 ? 'neg' : ''}">${v.diff > 0 ? '+' + v.diff : v.diff}</td></tr>`).join('\n');
+  const milestoneRows = an.goalMilestones.map((g) => `<tr><td class="pts"><b>${g.goalNumber}.</b></td><td>${esc(g.season)}</td><td>${esc(g.dateFi)}</td><td>${esc(g.match)}</td><td><b>${esc(g.score)}</b></td><td><b>${esc(g.scorer)}</b></td><td class="m">${esc(g.venue)}</td></tr>`).join('\n');
+
+  const familyRows = allTime.familyClans.map((f) => `<tr><td><b>${esc(f.surname)}</b></td><td>${f.players.length}</td><td>${esc(f.players.join(', '))}</td><td>${f.games}</td><td>${f.goals}</td><td>${f.assists}</td><td class="pts"><b>${f.points}</b></td></tr>`).join('');
+
+  // Per-season FULL archive blocks (20 completed seasons: team summary + standings + full skaters + goalies + ALL season matches!)
   const historicalSeasonBlocks = historicalSeasons
     .map((s, idx) => {
       const r = s.totalRecord;
       const top = (s.skaters || [])[0];
+      const matches = s.matches || [];
+      const winPct = r.gamesPlayed > 0 ? ((r.wins / r.gamesPlayed) * 100).toFixed(1) : '0.0';
+      const gfAvg = r.gamesPlayed > 0 ? (r.goalsFor / r.gamesPlayed).toFixed(2) : '0.00';
+      const gaAvg = r.gamesPlayed > 0 ? (r.goalsAgainst / r.gamesPlayed).toFixed(2) : '0.00';
+      const sPeriods = computePeriodStats(matches);
+      const sHome = { o: 0, v: 0, t: 0, h: 0 };
+      const sAway = { o: 0, v: 0, t: 0, h: 0 };
+      for (const m of matches) {
+        const tgt = m.isHome ? sHome : sAway;
+        tgt.o++;
+        if (m.outcome === 'V') tgt.v++; else if (m.outcome === 'H') tgt.h++; else tgt.t++;
+      }
+      const bestWin = [...matches].filter((m) => m.gf > m.ga).sort((a, b) => (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf)[0];
+      const worstLoss = [...matches].filter((m) => m.ga > m.gf).sort((a, b) => (b.ga - b.gf) - (a.ga - a.gf) || b.ga - a.ga)[0];
+      const debuts = allTime.debutantsBySeason[s.season] || [];
+      const rosterN = allTime.rosterSizeBySeason[s.season] || 0;
+      const ts = s.teamStats || {};
+
       const summaryMeta = [
         s.rank ? `Sija ${s.rank}/${s.teamCount}` : null,
-        `${r.gamesPlayed} O (${r.wins}V–${r.draws}T–${r.losses}H)`,
-        `Maalit ${r.goalsFor}–${r.goalsAgainst} (${r.goalDiff >= 0 ? '+' : ''}${r.goalDiff})`,
+        `${r.gamesPlayed} O (${r.wins}V–${r.draws}T–${r.losses}H, ${winPct}%)`,
+        `${r.goalsFor}–${r.goalsAgainst}`,
+        `${rosterN} pel.`,
         top ? `Kärki: ${top.name} ${top.goals}+${top.assists}=${top.points}` : null,
       ].filter(Boolean).join(' · ');
 
+      const statsStrip = [
+        `<b>Ottelut:</b> ${r.gamesPlayed} (${r.wins}V–${r.draws}T–${r.losses}H, voitto% ${winPct} %)`,
+        `<b>Maalit:</b> ${r.goalsFor}–${r.goalsAgainst} (${r.goalDiff >= 0 ? '+' : ''}${r.goalDiff}, ${gfAvg}–${gaAvg} / o)`,
+        `<b>Koti / Vieras:</b> ${sHome.v}V-${sHome.t}T-${sHome.h}H / ${sAway.v}V-${sAway.t}T-${sAway.h}H`,
+        sPeriods[0].count ? `<b>Erät (1./2./3.):</b> ${sPeriods[0].gf}–${sPeriods[0].ga} / ${sPeriods[1].gf}–${sPeriods[1].ga} / ${sPeriods[2].gf}–${sPeriods[2].ga}` : null,
+        ts.yvGoals !== null && ts.yvGoals !== undefined ? `<b>Erikoistilanteet:</b> YV ${ts.yvGoals}${ts.yvAgainst !== undefined ? ` (pääst. ${ts.yvAgainst})` : ''}, AV ${ts.avGoals || 0}${ts.penShotFor?.attempts ? `, RL ${ts.penShotFor.made}/${ts.penShotFor.attempts}` : ''}` : null,
+        ts.penaltiesMin !== undefined ? `<b>Jäähyt:</b> ${ts.penaltiesMin} min${ts.oppPenaltiesMin ? ` (vst ${ts.oppPenaltiesMin} min)` : ''}${ts.zeroPenaltyGames ? `, jäähyttömiä pelejä ${ts.zeroPenaltyGames}` : ''}` : null,
+        `<b>Rinki:</b> ${rosterN} pelaajaa${debuts.length ? ` · <b>Debytantit (${debuts.length}):</b> ${esc(debuts.join(', '))}` : ''}`,
+        bestWin ? `<b>Suurin voitto:</b> vs ${esc(bestWin.opponent)} ${bestWin.score}` : null,
+        worstLoss ? `<b>Suurin tappio:</b> vs ${esc(worstLoss.opponent)} ${worstLoss.score}` : null,
+      ].filter(Boolean).join(' · ');
+
       const standingsHtml = s.standings && s.standings.length
-        ? `<div class="sub-block"><h3>Sarjataulukko (${escapeHtml(s.division)})</h3><div class="table-wrap"><table><thead><tr><th class="num">#</th><th>Joukkue</th><th class="num">O</th><th class="num">V</th><th class="num">T</th><th class="num">H</th><th class="num">Maalit</th><th class="num">ME</th><th class="num">P</th></tr></thead><tbody>${s.standings
-            .map(
-              (t) =>
-                `<tr class="${t.isSekta ? 'row-sekta' : ''}"><td class="num">${t.rank}.</td><td><strong>${escapeHtml(t.team)}</strong></td><td class="num">${t.gamesPlayed}</td><td class="num">${t.wins}</td><td class="num">${t.draws}</td><td class="num">${t.losses}</td><td class="num">${t.goalsFor}–${t.goalsAgainst}</td><td class="num ${t.goalDiffNum > 0 ? 'pos' : t.goalDiffNum < 0 ? 'neg' : ''}">${escapeHtml(t.goalDiff)}</td><td class="num pts"><strong>${t.points}</strong></td></tr>`
-            )
-            .join('')}</tbody></table></div></div>`
+        ? `<div class="sb"><h3>Sarjataulukko (${esc(s.division)})</h3><div class="tw"><table class="t-st2"><thead><tr><th>#</th><th>Joukkue</th><th>O</th><th>V</th><th>T</th><th>H</th><th>Maalit</th><th>ME</th><th>P</th></tr></thead><tbody>${s.standings.map((t) => `<tr${t.isSekta ? ' class="sekta"' : ''}><td>${t.rank}.</td><td><b>${esc(t.team)}</b></td><td>${t.gamesPlayed}</td><td>${t.wins}</td><td>${t.draws}</td><td>${t.losses}</td><td>${t.goalsFor}–${t.goalsAgainst}</td><td class="${t.goalDiffNum > 0 ? 'pos' : t.goalDiffNum < 0 ? 'neg' : ''}">${esc(t.goalDiff)}</td><td class="pts"><b>${t.points}</b></td></tr>`).join('')}</tbody></table></div></div>`
         : '';
 
       const skatersHtml = s.skaters && s.skaters.length
-        ? `<div class="sub-block"><h3>Pelaajatilastot ${escapeHtml(s.season)} (${s.skaters.length} pelaajaa)</h3><div class="table-wrap"><table><thead><tr><th class="num">#</th><th>Pelaaja</th><th class="num">O</th><th class="num">M</th><th class="num">S</th><th class="num">P</th><th class="num">P/O</th><th class="num">RM</th></tr></thead><tbody>${s.skaters
-            .map(
-              (p, i) =>
-                `<tr><td class="num muted">${i + 1}.</td><td><strong>${escapeHtml(p.name)}</strong></td><td class="num">${p.games}</td><td class="num">${p.goals}</td><td class="num">${p.assists}</td><td class="num pts"><strong>${p.points}</strong></td><td class="num muted">${escapeHtml(p.pointsPerGame)}</td><td class="num muted">${p.penaltyMinutes}</td></tr>`
-            )
-            .join('')}</tbody></table></div></div>`
+        ? `<div class="sb"><h3>Pelaajatilastot ${esc(s.season)} (${s.skaters.length} kenttäpelaajaa)</h3><div class="tw"><table class="t-sk2"><thead><tr><th>#</th><th>Pelaaja</th><th>O</th><th>M</th><th>S</th><th>P</th><th>P/O</th><th>RM</th><th>VM</th><th>YV</th><th>AV</th><th>H</th></tr></thead><tbody>${s.skaters.map((p, i) => `<tr><td>${i + 1}.</td><td><b>${esc(p.name)}</b></td><td>${p.games}</td><td>${p.goals}</td><td>${p.assists}</td><td class="pts"><b>${p.points}</b></td><td>${esc(p.pointsPerGame)}</td><td>${p.penaltyMinutes}</td><td>${p.gwg || '–'}</td><td>${p.yv || '–'}</td><td>${p.av || '–'}</td><td>${p.hattricks || '–'}</td></tr>`).join('')}</tbody></table></div></div>`
         : '';
 
       const goaliesHtml = s.goalies && s.goalies.length
-        ? `<div class="sub-block"><h3>Maalivahdit ${escapeHtml(s.season)}</h3><div class="table-wrap"><table><thead><tr><th>Maalivahti</th><th class="num">PO</th><th class="num">To</th><th class="num">PM</th><th class="num">T%</th><th class="num">PM/O</th><th class="num">NP</th><th class="num">S</th></tr></thead><tbody>${s.goalies
-            .map(
-              (g) =>
-                `<tr><td><strong>${escapeHtml(g.name)}</strong></td><td class="num">${g.played}</td><td class="num">${g.saves || '–'}</td><td class="num">${g.goalsAgainst || '–'}</td><td class="num pts"><strong>${g.savePct !== '-' ? g.savePct + ' %' : '–'}</strong></td><td class="num muted">${escapeHtml(g.gaa)}</td><td class="num">${g.shutouts || '–'}</td><td class="num muted">${g.assists || 0}</td></tr>`
-            )
-            .join('')}</tbody></table></div></div>`
+        ? `<div class="sb"><h3>Maalivahdit ${esc(s.season)}</h3><div class="tw"><table class="t-gv2"><thead><tr><th>Maalivahti</th><th>PO</th><th>To</th><th>PM</th><th>T%</th><th>PM/O</th><th>NP</th><th>S</th></tr></thead><tbody>${s.goalies.map((g) => `<tr><td><b>${esc(g.name)}</b></td><td>${g.played}</td><td>${g.saves || '–'}</td><td>${g.goalsAgainst || '–'}</td><td class="pts"><b>${g.savePct !== '-' ? g.savePct + ' %' : '–'}</b></td><td>${esc(g.gaa)}</td><td>${g.shutouts || '–'}</td><td>${g.assists || 0}</td></tr>`).join('')}</tbody></table></div></div>`
         : '';
 
-      const noteHtml = s.note ? `<p class="season-note">${escapeHtml(s.note)}${s.groupUrl ? ` <a href="${escapeHtml(s.groupUrl)}" target="_blank" rel="noopener">Tulospalvelu ↗</a>` : ''}</p>` : '';
+      const matchesHtml = matches.length
+        ? `<div class="sb"><h3>Kauden ottelut ${esc(s.season)} (${matches.length} kpl)</h3><div class="tw"><table class="t-mh"><thead><tr><th>Pvm</th><th>Sarja</th><th>K/V</th><th>Vastustaja</th><th>Tulos</th><th>Erät</th><th>V/T/H</th><th>Halli</th></tr></thead><tbody>${matches.map((m) => `<tr><td>${esc(m.dateFi)}</td><td>${esc(m.level)}</td><td>${m.isHome ? 'K' : 'V'}</td><td><b>${esc(m.opponent)}</b></td><td class="pts"><b>${esc(m.score)}</b></td><td>${esc(m.periodsText || '–')}</td><td><span class="fb ${m.outcome === 'V' ? 'w' : m.outcome === 'H' ? 'l' : 'd'}">${m.outcome}</span></td><td>${esc(m.venue)}</td></tr>`).join('')}</tbody></table></div></div>`
+        : '';
 
-      return `<details class="season-archive" id="kausi-${escapeHtml(s.season)}"${idx === 0 ? ' open' : ''}>
-        <summary><span class="season-title">Kausi ${escapeHtml(s.season)} – ${escapeHtml(s.division)}</span><span class="season-meta">${escapeHtml(summaryMeta)}</span></summary>
-        <div class="season-body">${noteHtml}${standingsHtml}${skatersHtml}${goaliesHtml}</div>
-      </details>`;
+      const noteHtml = s.note ? `<p class="sn">${esc(s.note)}${s.groupUrl ? ` <a href="${esc(s.groupUrl)}" target="_blank" rel="noopener">Tulospalvelu ↗</a>` : ''}</p>` : '';
+
+      return `<details class="sa" id="kausi-${esc(s.season)}"${idx === 0 ? ' open' : ''}>
+<summary><span class="st">Kausi ${esc(s.season)} – ${esc(s.division)}</span><span class="sm">${esc(summaryMeta)}</span></summary>
+<div class="sbody">${noteHtml}<div class="sstrip">${statsStrip}</div>${standingsHtml}${skatersHtml}${goaliesHtml}${matchesHtml}</div>
+</details>`;
     })
     .join('\n');
 
@@ -914,276 +1200,316 @@ function buildStaticHtml(data, historicalSeasons, allTime) {
     description: `${summarySentences.join(' ')} ${allTimeProse.slice(0, 5).join(' ')}`,
   };
 
-  const leadGames = rec.mostGames[0];
-  const leadPts = rec.mostPoints[0];
-  const leadGoals = rec.mostGoals[0];
-  const leadAssists = rec.mostAssists[0];
-  const leadPim = rec.mostPenaltyMinutes[0];
-  const leadSaves = rec.mostSaves[0];
+  const leadGames = rec.mostGames[0], leadPts = rec.mostPoints[0], leadGoals = rec.mostGoals[0];
+  const leadAssists = rec.mostAssists[0], leadPim = rec.mostPenaltyMinutes[0], leadSaves = rec.mostSaves[0];
+  const sp = an.specialTotals;
 
   return `<!DOCTYPE html>
 <html lang="fi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SekTa Salibandy – Sarjatilanne, Pistepörssi &amp; Kaikkien aikojen tilastot (${escapeHtml(ct.firstSeason)}–${escapeHtml(ct.latestSeason)})</title>
-  <meta name="description" content="${escapeHtml(summarySentences[0] || '')} ${escapeHtml(allTimeProse[0] || '')}">
-  <meta name="robots" content="index,follow">
-  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0b1120;color:#f1f5f9;line-height:1.5}
-    a{color:#60a5fa;text-decoration:none}a:hover{text-decoration:underline}
-    .topbar{background:#0f172a;border-bottom:1px solid #1e293b;padding:10px 16px;position:sticky;top:0;z-index:20}
-    .topbar-inner{max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-    .brand{font-weight:800;font-size:1.02rem;color:#fff}
-    .nav-links{display:flex;gap:8px;flex-wrap:wrap}
-    .nav-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;font-size:.84rem;font-weight:700;border:1px solid #334155;background:#1e293b;color:#e2e8f0}
-    .nav-btn:hover{background:#334155;text-decoration:none}
-    .nav-btn.primary{background:#2563eb;border-color:#3b82f6;color:#fff}
-    .container{max-width:1160px;margin:0 auto;padding:18px 16px 48px}
-    .hero{background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(37,99,235,.16));border:1px solid rgba(139,92,246,.35);border-radius:14px;padding:16px 18px;margin-bottom:16px}
-    .hero h1{margin:0 0 6px;font-size:1.4rem;line-height:1.25;color:#fff}
-    .hero-meta{font-size:.84rem;color:#cbd5e1;margin-bottom:8px}
-    .summary-text{margin:0;font-size:.9rem;color:#e2e8f0}
-    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
-    @media (max-width:600px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
-    .kpi-card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:11px 13px}
-    .kpi-card.gold{border-color:rgba(251,191,36,.38);background:linear-gradient(180deg,rgba(251,191,36,.08),#0f172a)}
-    .kpi-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8;font-weight:700}
-    .kpi-val{font-size:1.12rem;font-weight:800;color:#fff;margin-top:2px}
-    .kpi-sub{font-size:.76rem;color:#94a3b8;margin-top:2px}
-    .jump-nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
-    .jump-nav a{padding:5px 10px;border-radius:999px;background:#1e293b;border:1px solid #334155;color:#cbd5e1;font-size:.8rem;font-weight:600}
-    .jump-nav a:hover{background:#334155;color:#fff;text-decoration:none}
-    .jump-nav a.accent{background:rgba(124,58,237,.25);border-color:rgba(167,139,250,.45);color:#ede9fe}
-    section.card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:15px;margin-bottom:16px;scroll-margin-top:68px}
-    section.card h2{margin:0 0 11px;font-size:1.1rem;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-    .records-prose{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:.86rem;color:#cbd5e1}
-    .records-prose p{margin:0 0 6px}.records-prose p:last-child{margin-bottom:0}
-    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-    table{width:100%;border-collapse:collapse;font-size:.85rem}
-    th,td{padding:6px 9px;border-bottom:1px solid #1e293b;text-align:left;white-space:nowrap}
-    th{color:#94a3b8;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;background:#0b1222}
-    tbody tr:hover{background:rgba(148,163,184,.06)}
-    tr.row-sekta{background:rgba(168,85,247,.18)!important;outline:1px solid rgba(192,132,252,.45)}
-    tr.row-sekta td{color:#fff}
-    .num{text-align:right;font-variant-numeric:tabular-nums}
-    .pts{color:#fbbf24}.pos{color:#34d399}.neg{color:#f87171}.muted{color:#94a3b8}
-    .form-cell{display:flex;gap:3px;align-items:center}
-    .form-badge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font-size:.72rem;font-weight:800}
-    .badge-win{background:rgba(16,185,129,.22);color:#34d399;border:1px solid rgba(16,185,129,.4)}
-    .badge-loss{background:rgba(239,68,68,.22);color:#f87171;border:1px solid rgba(239,68,68,.4)}
-    .badge-draw{background:rgba(245,158,11,.22);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}
-    .tag-note{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:4px;font-size:.7rem;background:#1e293b;color:#93c5fd;border:1px solid #334155}
-    details.season-archive{background:#0b1222;border:1px solid #1e293b;border-radius:10px;margin-bottom:9px;overflow:hidden;scroll-margin-top:68px}
-    details.season-archive[open]{border-color:#334155}
-    details.season-archive summary{cursor:pointer;padding:10px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem;list-style:none}
-    details.season-archive summary::-webkit-details-marker{display:none}
-    details.season-archive summary:hover{background:rgba(148,163,184,.07)}
-    .season-title{font-weight:800;color:#fff}
-    .season-meta{font-size:.8rem;color:#94a3b8}
-    .season-body{padding:0 13px 13px;border-top:1px solid #1e293b}
-    .season-note{font-size:.83rem;color:#cbd5e1;margin:10px 0}
-    .sub-block{margin-top:12px}
-    .sub-block h3{margin:0 0 6px;font-size:.9rem;color:#e2e8f0}
-    footer{margin-top:22px;padding-top:14px;border-top:1px solid #1e293b;font-size:.8rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SekTa Salibandy – Sarjatilanne, Pistepörssi &amp; ${ct.seasonsCount} kauden tilastoarkisto (${esc(ct.firstSeason.slice(0, 4))}–${esc(ct.latestSeason.slice(-4))})</title>
+<meta name="description" content="${esc(summarySentences[0] || '')} ${esc(allTimeProse[0] || '')}">
+<meta name="robots" content="index,follow">
+<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0b1120;color:#f1f5f9;line-height:1.48}
+a{color:#60a5fa;text-decoration:none}a:hover{text-decoration:underline}
+.topbar{background:#0f172a;border-bottom:1px solid #1e293b;padding:10px 16px;position:sticky;top:0;z-index:20}
+.topbar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1rem;color:#fff}
+.nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;font-size:.83rem;font-weight:700;border:1px solid #334155;background:#1e293b;color:#e2e8f0}
+.nav-btn:hover{background:#334155;text-decoration:none}
+.nav-btn.primary{background:#2563eb;border-color:#3b82f6;color:#fff}
+.container{max-width:1180px;margin:0 auto;padding:16px 14px 48px}
+.hero{background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(37,99,235,.16));border:1px solid rgba(139,92,246,.35);border-radius:14px;padding:15px 18px;margin-bottom:14px}
+.hero h1{margin:0 0 6px;font-size:1.36rem;line-height:1.25;color:#fff}
+.hero-meta{font-size:.83rem;color:#cbd5e1;margin-bottom:8px}
+.summary-text{margin:0;font-size:.89rem;color:#e2e8f0}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin-bottom:14px}
+@media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.kpi-card{background:#0f172a;border:1px solid #1e293b;border-radius:11px;padding:10px 12px}
+.kpi-card.gold{border-color:rgba(251,191,36,.38);background:linear-gradient(180deg,rgba(251,191,36,.08),#0f172a)}
+.kpi-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8;font-weight:700}
+.kpi-val{font-size:1.1rem;font-weight:800;color:#fff;margin-top:2px}
+.kpi-sub{font-size:.75rem;color:#94a3b8;margin-top:2px}
+.jump-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.jump-nav a{padding:5px 10px;border-radius:999px;background:#1e293b;border:1px solid #334155;color:#cbd5e1;font-size:.79rem;font-weight:600}
+.jump-nav a:hover{background:#334155;color:#fff;text-decoration:none}
+.jump-nav a.ac{background:rgba(124,58,237,.25);border-color:rgba(167,139,250,.45);color:#ede9fe}
+section.card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:14px;margin-bottom:15px;scroll-margin-top:68px}
+section.card h2{margin:0 0 10px;font-size:1.08rem;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.prose{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:11px 13px;margin:0 0 12px;font-size:.84rem;color:#cbd5e1}
+.prose p{margin:0 0 5px}.prose p:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.box{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:11px 13px}
+.box h3{margin:0 0 8px;font-size:.9rem;color:#e2e8f0}
+.box ul{margin:0;padding-left:18px;font-size:.83rem;color:#cbd5e1}
+.box li{margin-bottom:4px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th,td{padding:5px 8px;border-bottom:1px solid #1e293b;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{color:#94a3b8;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;background:#0b1222}
+tbody tr:hover{background:rgba(148,163,184,.06)}
+tr.sekta{background:rgba(168,85,247,.18)!important;outline:1px solid rgba(192,132,252,.45)}
+tr.sekta td{color:#fff}
+.pts{color:#fbbf24}.pos{color:#34d399}.neg{color:#f87171}.m{color:#94a3b8}
+/* Compact CSS-driven numeric alignments (saves ~70KB of repetitive class="num") */
+.t-st th:nth-child(1),.t-st td:nth-child(1),.t-st th:nth-child(n+3):nth-child(-n+11),.t-st td:nth-child(n+3):nth-child(-n+11),
+.t-st2 th:nth-child(1),.t-st2 td:nth-child(1),.t-st2 th:nth-child(n+3),.t-st2 td:nth-child(n+3),
+.t-sk th:nth-child(1),.t-sk td:nth-child(1),.t-sk th:nth-child(2),.t-sk td:nth-child(2),.t-sk th:nth-child(n+4),.t-sk td:nth-child(n+4),
+.t-sk2 th:nth-child(1),.t-sk2 td:nth-child(1),.t-sk2 th:nth-child(n+3),.t-sk2 td:nth-child(n+3),
+.t-gv th:nth-child(1),.t-gv td:nth-child(1),.t-gv th:nth-child(n+3),.t-gv td:nth-child(n+3),
+.t-gv2 th:nth-child(n+2),.t-gv2 td:nth-child(n+2),
+.t-mar th:nth-child(1),.t-mar td:nth-child(1),.t-mar th:nth-child(n+3):nth-child(-n+13),.t-mar td:nth-child(n+3):nth-child(-n+13),
+.t-sea th:nth-child(n+3):nth-child(-n+13),.t-sea td:nth-child(n+3):nth-child(-n+13),
+.t-num th:nth-child(n+2),.t-num td:nth-child(n+2),
+.t-h2h th:nth-child(1),.t-h2h td:nth-child(1),.t-h2h th:nth-child(n+3),.t-h2h td:nth-child(n+3){text-align:right}
+.fc{display:flex;gap:3px;align-items:center}
+.fb{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:4px;font-size:.71rem;font-weight:800}
+.fb.w{background:rgba(16,185,129,.22);color:#34d399;border:1px solid rgba(16,185,129,.4)}
+.fb.l{background:rgba(239,68,68,.22);color:#f87171;border:1px solid rgba(239,68,68,.4)}
+.fb.d{background:rgba(245,158,11,.22);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}
+.tag{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:4px;font-size:.69rem;background:#1e293b;color:#93c5fd;border:1px solid #334155}
+details.sa{background:#0b1222;border:1px solid #1e293b;border-radius:10px;margin-bottom:8px;overflow:hidden;scroll-margin-top:68px}
+details.sa[open]{border-color:#334155}
+details.sa summary{cursor:pointer;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.86rem;list-style:none}
+details.sa summary::-webkit-details-marker{display:none}
+details.sa summary:hover{background:rgba(148,163,184,.07)}
+.st{font-weight:800;color:#fff}.sm{font-size:.79rem;color:#94a3b8}
+.sbody{padding:0 12px 12px;border-top:1px solid #1e293b}
+.sn{font-size:.82rem;color:#cbd5e1;margin:8px 0}
+.sstrip{background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:9px 11px;margin:8px 0 4px;font-size:.8rem;color:#cbd5e1;line-height:1.55}
+.sb{margin-top:10px}.sb h3{margin:0 0 5px;font-size:.88rem;color:#e2e8f0}
+footer{margin-top:20px;padding-top:12px;border-top:1px solid #1e293b;font-size:.79rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">🏆 SekTa – Sarjatilanne &amp; ${ct.seasonsCount} kauden tilastoarkisto (${escapeHtml(ct.firstSeason.slice(0, 4))}–${escapeHtml(ct.latestSeason.slice(-4))})</div>
-      <nav class="nav-links" aria-label="Päänavigaatio">
-        <a class="nav-btn primary" href="${escapeHtml(backHref)}">${escapeHtml(backLabel)}</a>
-        <a class="nav-btn" href="${escapeHtml(altSiteHref)}">${escapeHtml(altSiteLabel)}</a>
-        <a class="nav-btn" href="${escapeHtml(data.league.teamUrl)}" target="_blank" rel="noopener">Tulospalvelu ↗</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <article class="hero">
-      <h1>SekTa Salibandy – Kausi ${escapeHtml(data.league.season)} &amp; Seurahistoria 2006–2027</h1>
-      <div class="hero-meta">
-        Kuluva kausi: <strong>${escapeHtml(data.league.categoryName)} (${escapeHtml(data.league.groupName)})</strong> ·
-        Arkistossa: <strong>${ct.seasonsCount} kautta (${ct.gamesPlayed} ottelua, ${ct.goalsFor} maalia)</strong> ·
-        Päivitetty: <time datetime="${escapeHtml(data.updated.iso)}"><strong>${escapeHtml(data.updated.display)}</strong></time>
-        (automaattinen viikkopäivitys, 100 % staattinen HTML)
-      </div>
-      <p class="summary-text">${escapeHtml(summarySentences.join(' '))}</p>
-    </article>
-
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Sarjasijoitus (${escapeHtml(data.league.season)})</div>
-        <div class="kpi-val">${sekta ? `${sekta.rank}. / ${data.standings.length}` : '–'}</div>
-        <div class="kpi-sub">${sekta ? `${sekta.points} pistettä (${sekta.pointsPerMatch} p/o)` : ''}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Kauden saldo &amp; Maaliero</div>
-        <div class="kpi-val">${sekta ? `${sekta.wins}V – ${sekta.draws}T – ${sekta.losses}H` : '–'}</div>
-        <div class="kpi-sub">${sekta ? `Maalit ${sekta.goals} (${sekta.goalDiff})` : ''}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Kauden pistepörssin kärki</div>
-        <div class="kpi-val">${topScorer ? `#${escapeHtml(topScorer.number)} ${escapeHtml(topScorer.name)}` : '–'}</div>
-        <div class="kpi-sub">${topScorer ? `${topScorer.goals}+${topScorer.assists} = ${topScorer.points} p (${topScorer.games} o)` : ''}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Seuraava ottelu</div>
-        <div class="kpi-val">${nextGame ? escapeHtml(nextGame.opponent) : 'Kausi päättynyt'}</div>
-        <div class="kpi-sub">${nextGame ? `${escapeHtml(nextGame.dateFi)} klo ${escapeHtml(nextGame.time)} · ${escapeHtml(nextGame.venue)}` : ''}</div>
-      </div>
-    </div>
-
-    <nav class="jump-nav" aria-label="Sivun osiot">
-      <a href="#sarjataulukko">📊 Sarjataulukko</a>
-      <a href="#tulevat-pelit">📅 Tulevat pelit (${data.upcomingMatches.length})</a>
-      <a href="#pisteporssi">🏒 Kauden pistepörssi (${data.skaters.length})</a>
-      <a href="#maalivahdit">🧤 Kauden maalivahdit (${data.goalies.length})</a>
-      <a href="#pelatut-pelit">✅ Pelatut ottelut (${data.playedMatches.length})</a>
-      <a class="accent" href="#kaikkien-aikojen">🏅 Kaikkien aikojen ennätykset</a>
-      <a class="accent" href="#maraton-pelaajat">👑 Maratontaulukko (${allTime.allTimeSkaters.length})</a>
-      <a class="accent" href="#maraton-maalivahdit">🛡️ MV kautta aikain (${allTime.allTimeGoalies.length})</a>
-      <a class="accent" href="#kausihistoria">📜 Kaikki ${ct.seasonsCount} kautta</a>
-      <a class="accent" href="#kaudet-arkisto">📂 Kausikohtaiset tilastot</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">🏆 SekTa – Sarjatilanne &amp; ${ct.seasonsCount} kauden tilastoarkisto (${esc(ct.firstSeason.slice(0, 4))}–${esc(ct.latestSeason.slice(-4))})</div>
+    <nav class="nav-links" aria-label="Päänavigaatio">
+      <a class="nav-btn primary" href="${esc(backHref)}">${esc(backLabel)}</a>
+      <a class="nav-btn" href="${esc(altSiteHref)}">${esc(altSiteLabel)}</a>
+      <a class="nav-btn" href="${esc(data.league.teamUrl)}" target="_blank" rel="noopener">Tulospalvelu ↗</a>
     </nav>
+  </div>
+</header>
 
-    <section class="card" id="sarjataulukko">
-      <h2>
-        <span>📊 Sarjataulukko – ${escapeHtml(data.league.groupName)} (${escapeHtml(data.league.season)})</span>
-        <a href="${escapeHtml(data.league.groupUrl)}" target="_blank" rel="noopener" style="font-size:.82rem;font-weight:600">Virallinen lohkosivu ↗</a>
-      </h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th class="num">#</th><th>Joukkue</th><th class="num">O</th><th class="num">V</th><th class="num">T</th><th class="num">H</th><th class="num">Maalit</th><th class="num">ME</th><th class="num">P</th><th class="num">P/O</th><th class="num">YV/AV</th><th>Kunto</th></tr></thead>
-          <tbody>${standingsRows}</tbody>
-        </table>
+<main class="container">
+  <article class="hero">
+    <h1>SekTa Salibandy – Kausi ${esc(data.league.season)} &amp; Täydellinen Seurahistoria (${esc(ct.firstSeason.slice(0, 4))}–${esc(ct.latestSeason.slice(-4))})</h1>
+    <div class="hero-meta">
+      Kuluva kausi: <b>${esc(data.league.categoryName)} (${esc(data.league.groupName)})</b> ·
+      Arkisto: <b>${ct.seasonsCount} kautta · ${ct.gamesPlayed} ottelua · ${ct.goalsFor} maalia · ${ct.totalUniquePeople} pelaajaa</b> ·
+      Päivitetty: <time datetime="${esc(data.updated.iso)}"><b>${esc(data.updated.display)}</b></time>
+      (viikoittain päivittyvä 100 % staattinen HTML)
+    </div>
+    <p class="summary-text">${esc(summarySentences.join(' '))}</p>
+  </article>
+
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Sarjasijoitus (${esc(data.league.season)})</div><div class="kpi-val">${sekta ? `${sekta.rank}. / ${data.standings.length}` : '–'}</div><div class="kpi-sub">${sekta ? `${sekta.points} pistettä (${sekta.pointsPerMatch} p/o)` : ''}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Kauden saldo &amp; Maaliero</div><div class="kpi-val">${sekta ? `${sekta.wins}V – ${sekta.draws}T – ${sekta.losses}H` : '–'}</div><div class="kpi-sub">${sekta ? `Maalit ${sekta.goals} (${sekta.goalDiff})` : ''}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Kauden pistepörssin kärki</div><div class="kpi-val">${topScorer ? `#${esc(topScorer.number)} ${esc(topScorer.name)}` : '–'}</div><div class="kpi-sub">${topScorer ? `${topScorer.goals}+${topScorer.assists} = ${topScorer.points} p (${topScorer.games} o)` : ''}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Seuraava ottelu</div><div class="kpi-val">${nextGame ? esc(nextGame.opponent) : 'Kausi päättynyt'}</div><div class="kpi-sub">${nextGame ? `${esc(nextGame.dateFi)} klo ${esc(nextGame.time)} · ${esc(nextGame.venue)}` : ''}</div></div>
+  </div>
+
+  <nav class="jump-nav" aria-label="Sivun osiot">
+    <a href="#sarjataulukko">📊 Sarjataulukko</a>
+    <a href="#tulevat-pelit">📅 Tulevat (${data.upcomingMatches.length})</a>
+    <a href="#pisteporssi">🏒 Kauden pistepörssi</a>
+    <a href="#maalivahdit">🧤 Maalivahdit</a>
+    <a href="#pelatut-pelit">✅ Pelatut (${data.playedMatches.length})</a>
+    <a class="ac" href="#kaikkien-aikojen">🏅 Ennätykset</a>
+    <a class="ac" href="#erikoistilastot">💡 Erikoistilastot &amp; Kerhot</a>
+    <a class="ac" href="#maraton-pelaajat">👑 Maraton (${allTime.allTimeSkaters.length})</a>
+    <a class="ac" href="#maraton-maalivahdit">🛡️ MV kautta aikain</a>
+    <a class="ac" href="#vastustajat">⚔️ Vastustajat (${an.opponents.length})</a>
+    <a class="ac" href="#hallit">🏟️ Hallit (${an.venues.length})</a>
+    <a class="ac" href="#merkkipaalut">🎯 Merkkipaalut</a>
+    <a class="ac" href="#kausihistoria">📜 ${ct.seasonsCount} kautta</a>
+    <a class="ac" href="#kaudet-arkisto">📂 Kaudet &amp; ottelut</a>
+  </nav>
+
+  <section class="card" id="sarjataulukko">
+    <h2><span>📊 Sarjataulukko – ${esc(data.league.groupName)} (${esc(data.league.season)})</span><a href="${esc(data.league.groupUrl)}" target="_blank" rel="noopener" style="font-size:.8rem;font-weight:600">Virallinen lohkosivu ↗</a></h2>
+    <div class="tw"><table class="t-st"><thead><tr><th>#</th><th>Joukkue</th><th>O</th><th>V</th><th>T</th><th>H</th><th>Maalit</th><th>ME</th><th>P</th><th>P/O</th><th>YV/AV</th><th>Kunto</th></tr></thead><tbody>${standingsRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="tulevat-pelit">
+    <h2>📅 Tulevat ottelut (${data.upcomingMatches.length} kpl)</h2>
+    <div class="tw"><table><thead><tr><th>Päivämäärä</th><th>Klo</th><th>Ottelu</th><th>Halli / Paikkakunta</th><th>Lähetys</th></tr></thead><tbody>${upcomingRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="pisteporssi">
+    <h2>🏒 SekTan kenttäpelaajien pistepörssi (${esc(data.league.season)})</h2>
+    <div class="tw"><table class="t-sk"><thead><tr><th>#</th><th>Nro</th><th>Pelaaja</th><th>O</th><th>M</th><th>S</th><th>P</th><th>P/O</th><th>RM</th></tr></thead><tbody>${skaterRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="maalivahdit">
+    <h2>🧤 Maalivahdit (${esc(data.league.season)})</h2>
+    <div class="tw"><table class="t-gv"><thead><tr><th>Nro</th><th>Maalivahti</th><th>O</th><th>PO</th><th>To</th><th>T/O</th><th>PM</th><th>PM/O</th><th>T%</th><th>S</th><th>RM</th></tr></thead><tbody>${goalieRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="pelatut-pelit">
+    <h2>✅ Pelatut ottelut (${esc(data.league.season)}, ${data.playedMatches.length} kpl, uusin ensin)</h2>
+    <div class="tw"><table><thead><tr><th>Päivämäärä</th><th>Ottelu</th><th>Tulos</th><th>Erät</th><th>SekTa</th><th>Halli</th></tr></thead><tbody>${playedRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="kaikkien-aikojen">
+    <h2>🏅 SekTan kaikkien aikojen ennätykset (${esc(ct.firstSeason)}–${esc(ct.latestSeason)}, ${ct.seasonsCount} kautta)</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card gold"><div class="kpi-label">Eniten otteluita</div><div class="kpi-val">${leadGames ? esc(leadGames.name) : '–'}</div><div class="kpi-sub">${leadGames ? `${leadGames.games} o (${leadGames.seasonsCount} kautta)` : ''}</div></div>
+      <div class="kpi-card gold"><div class="kpi-label">Eniten pisteitä</div><div class="kpi-val">${leadPts ? esc(leadPts.name) : '–'}</div><div class="kpi-sub">${leadPts ? `${leadPts.points} p (${leadPts.goals}+${leadPts.assists})` : ''}</div></div>
+      <div class="kpi-card gold"><div class="kpi-label">Eniten maaleja</div><div class="kpi-val">${leadGoals ? esc(leadGoals.name) : '–'}</div><div class="kpi-sub">${leadGoals ? `${leadGoals.goals} maalia (${leadGoals.games} o)` : ''}</div></div>
+      <div class="kpi-card gold"><div class="kpi-label">Eniten syöttöjä</div><div class="kpi-val">${leadAssists ? esc(leadAssists.name) : '–'}</div><div class="kpi-sub">${leadAssists ? `${leadAssists.assists} syöttöä (${leadAssists.games} o)` : ''}</div></div>
+      <div class="kpi-card gold"><div class="kpi-label">Eniten jäähyminuutteja</div><div class="kpi-val">${leadPim ? esc(leadPim.name) : '–'}</div><div class="kpi-sub">${leadPim ? `${leadPim.penaltyMinutes} min (${leadPim.games} o)` : ''}</div></div>
+      <div class="kpi-card gold"><div class="kpi-label">Eniten torjuntoja (19–27)</div><div class="kpi-val">${leadSaves ? esc(leadSaves.name) : '–'}</div><div class="kpi-sub">${leadSaves ? `${leadSaves.saves} to (T% ${leadSaves.savePct} %)` : ''}</div></div>
+    </div>
+    <div class="prose">${allTimeProse.map((s) => `<p>${esc(s)}</p>`).join('\n')}</div>
+  </section>
+
+  <section class="card" id="erikoistilastot">
+    <h2>💡 Erikoistilastot, Kunniakerhot &amp; Seura-analytiikka (2006–2027)</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Pelaajia historiassa</div><div class="kpi-val">${ct.totalUniquePeople} hlö</div><div class="kpi-sub">${ct.uniqueSkaters} kenttäpel. · ${ct.uniqueGoalies} MV · ka. ${ct.avgRosterSize}/kausi</div></div>
+      <div class="kpi-card"><div class="kpi-label">Vastustajia &amp; Halleja</div><div class="kpi-val">${ct.uniqueOpponents} / ${ct.uniqueVenues}</div><div class="kpi-sub">${ct.totalMatchesArchived} arkistoitua ottelua</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pisin voittoputki</div><div class="kpi-val">${an.streaks.longestWin.count} ottelua</div><div class="kpi-sub">${esc(an.streaks.longestWin.range)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pisin tappioton putki</div><div class="kpi-val">${an.streaks.longestUnbeaten.count} ottelua</div><div class="kpi-sub">${esc(an.streaks.longestUnbeaten.range)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Maalin pelit (±1)</div><div class="kpi-val">${an.matchTypes.oneGoalWins}V – ${an.matchTypes.oneGoalLosses}H</div><div class="kpi-sub">Murskavoitot (≥+5): ${an.matchTypes.blowoutWins} · 10+ m: ${an.matchTypes.tenPlusGames}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Erikoistilanteet (06–27)</div><div class="kpi-val">YV ${sp.yvGoals} · AV ${sp.avGoals}</div><div class="kpi-sub">RL ${sp.penShotMade}/${sp.penShotAtt} · Jäähyt ${sp.penaltiesMin} min (vst ${sp.oppPenaltiesMin})</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="box">
+        <h3>🏛️ Kunniakerhot &amp; Rajapyykit</h3>
+        <ul>
+          <li><b>300+ ottelua (${allTime.clubs.games300.length}):</b> ${esc(allTime.clubs.games300.map((p) => `${p.name} (${p.games})`).join(', '))}</li>
+          <li><b>200+ ottelua (${allTime.clubs.games200.length}):</b> ${esc(allTime.clubs.games200.map((p) => `${p.name} (${p.games})`).join(', '))}</li>
+          <li><b>100+ ottelua (${allTime.clubs.games100.length} kenttäpel.):</b> ${esc(allTime.clubs.games100.map((p) => `${p.name} (${p.games})`).join(', '))}</li>
+          <li><b>100+ pistettä (${allTime.clubs.points100.length}):</b> ${esc(allTime.clubs.points100.map((p) => `${p.name} (${p.points})`).join(', '))}</li>
+          <li><b>100 pisteen ovella (80–99 p):</b> ${esc(allTime.clubs.nearPoints100.map((p) => `${p.name} (${p.points} p)`).join(', ') || '–')}</li>
+          <li><b>50+ maalia (${allTime.clubs.goals50.length}):</b> ${esc(allTime.clubs.goals50.map((p) => `${p.name} (${p.goals})`).join(', '))}</li>
+          <li><b>50+ syöttöä (${allTime.clubs.assists50.length}):</b> ${esc(allTime.clubs.assists50.map((p) => `${p.name} (${p.assists})`).join(', '))}</li>
+        </ul>
       </div>
-    </section>
 
-    <section class="card" id="tulevat-pelit">
-      <h2>📅 Tulevat ottelut (${data.upcomingMatches.length} kpl)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Päivämäärä</th><th class="num">Klo</th><th>Ottelu</th><th>Halli / Paikkakunta</th><th>Lähetys</th></tr></thead>
-          <tbody>${upcomingRows}</tbody>
-        </table>
+      <div class="box">
+        <h3>👑 Sisäisten pörssien voittajat &amp; Seuralegendat</h3>
+        <ul>
+          <li><b>Pistepörssin voitot (20 päättynyttä kautta):</b> ${esc(rec.pointsChampions.map((x) => `${x.name} (${x.titles}×)`).join(', '))}</li>
+          <li><b>Maalipörssin voitot (20 päättynyttä kautta):</b> ${esc(rec.goalChampions.map((x) => `${x.name} (${x.titles}×)`).join(', '))}</li>
+          <li><b>Uskollisimmat (eniten kausia):</b> ${esc(rec.mostSeasons.map((p) => `${p.name} (${p.seasonsCount}/${ct.seasonsCount})`).join(', '))}</li>
+          <li><b>Kauden ${esc(data.league.season)} debytantit (${(allTime.debutantsBySeason[data.league.season] || []).length}):</b> ${esc((allTime.debutantsBySeason[data.league.season] || []).join(', ') || '–')}</li>
+          <li><b>Yhden kauden tähdenlennot (${ct.oneSeasonSkatersCount} pel., top 4):</b> ${esc(rec.bestOneSeasonWonders.slice(0, 4).map((p) => `${p.name} (${p.points} p, ${p.activeSpan})`).join(', '))}</li>
+        </ul>
       </div>
-    </section>
 
-    <section class="card" id="pisteporssi">
-      <h2>🏒 SekTan kenttäpelaajien pistepörssi (${escapeHtml(data.league.season)})</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th class="num">#</th><th class="num">Nro</th><th>Pelaaja</th><th class="num">O</th><th class="num">M</th><th class="num">S</th><th class="num">P</th><th class="num">P/O</th><th class="num">RM</th></tr></thead>
-          <tbody>${skaterRows}</tbody>
-        </table>
+      <div class="box">
+        <h3>🎯 Sniperit vs. 🪄 Pelintekijät (väh. 20 pistettä)</h3>
+        <ul>
+          <li><b>Puhtaimmat maalintekijät (M/P %):</b> ${esc(rec.purestSnipers.map((p) => `${p.name} (${p.goalSharePct.toFixed(0)} % · ${p.goals}/${p.points})`).join(', '))}</li>
+          <li><b>Puhtaimmat pelintekijät (S/P %):</b> ${esc(rec.purestPlaymakers.map((p) => `${p.name} (${p.assistSharePct.toFixed(0)} % · ${p.assists}/${p.points})`).join(', '))}</li>
+          <li><b>Kovin maalitahti (M/O, väh. 20 o):</b> ${esc(rec.bestGPG.map((p) => `${p.name} (${p.goalsPerGameNum.toFixed(2)})`).join(', '))}</li>
+          <li><b>Kovin syöttötahti (S/O, väh. 20 o):</b> ${esc(rec.bestAPG.map((p) => `${p.name} (${p.assistsPerGameNum.toFixed(2)})`).join(', '))}</li>
+        </ul>
       </div>
-    </section>
 
-    <section class="card" id="maalivahdit">
-      <h2>🧤 Maalivahdit (${escapeHtml(data.league.season)})</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th class="num">Nro</th><th>Maalivahti</th><th class="num">O</th><th class="num">PO</th><th class="num">To</th><th class="num">T/O</th><th class="num">PM</th><th class="num">PM/O</th><th class="num">T%</th><th class="num">S</th><th class="num">RM</th></tr></thead>
-          <tbody>${goalieRows}</tbody>
-        </table>
+      <div class="box">
+        <h3>🤝 Herrasmiehet &amp; 🔥 Jäähykuninkaat</h3>
+        <ul>
+          <li><b>Vähiten jäähyjä/ottelu (väh. 30 o):</b> ${esc(rec.cleanestPlayers.map((p) => `${p.name} (${p.pimPerGameNum.toFixed(2)} min/o · ${p.penaltyMinutes}m/${p.games}o)`).join(', '))}</li>
+          <li><b>Eniten pelejä 0 jäähyminuutilla:</b> ${esc(rec.zeroPimMostGames.map((p) => `${p.name} (${p.games} o)`).join(', '))}</li>
+          <li><b>Jäähyherkimmät (RM/O, väh. 20 o):</b> ${esc(rec.highestPimRate.map((p) => `${p.name} (${p.pimPerGameNum.toFixed(2)} min/o · ${p.penaltyMinutes}m)`).join(', '))}</li>
+          <li><b>Jäähyttömät ottelut (06–25):</b> ${sp.zeroPenaltyGames} ottelua täysin ilman jäähyjä (${sp.sektaZeroPenaltyGames} peliä SekTa ilman jäähyjä)</li>
+        </ul>
       </div>
-    </section>
+    </div>
 
-    <section class="card" id="pelatut-pelit">
-      <h2>✅ Pelatut ottelut (${escapeHtml(data.league.season)}, ${data.playedMatches.length} kpl, uusin ensin)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Päivämäärä</th><th>Ottelu</th><th class="num">Tulos</th><th class="num">Erät</th><th class="num">SekTa</th><th>Halli</th></tr></thead>
-          <tbody>${playedRows}</tbody>
-        </table>
+    <div class="grid2">
+      <div class="box">
+        <h3>📊 Sarjatasojakauma (2006–2027)</h3>
+        <div class="tw"><table class="t-num"><thead><tr><th>Sarjataso</th><th>O</th><th>V</th><th>T</th><th>H</th><th>V%</th><th>Maalit</th><th>ME</th><th>M+/O</th><th>M-/O</th></tr></thead><tbody>${levelRows}</tbody></table></div>
       </div>
-    </section>
 
-    <section class="card" id="kaikkien-aikojen">
-      <h2>🏅 SekTan kaikkien aikojen ennätykset &amp; kärkitulokset (${escapeHtml(ct.firstSeason)} – ${escapeHtml(ct.latestSeason)}, ${ct.seasonsCount} kautta)</h2>
-      <div class="kpi-grid">
-        <div class="kpi-card gold">
-          <div class="kpi-label">Eniten otteluita</div>
-          <div class="kpi-val">${leadGames ? escapeHtml(leadGames.name) : '–'}</div>
-          <div class="kpi-sub">${leadGames ? `${leadGames.games} ottelua (${leadGames.seasonsCount} kautta)` : ''}</div>
-        </div>
-        <div class="kpi-card gold">
-          <div class="kpi-label">Eniten pisteitä</div>
-          <div class="kpi-val">${leadPts ? escapeHtml(leadPts.name) : '–'}</div>
-          <div class="kpi-sub">${leadPts ? `${leadPts.points} p (${leadPts.goals}+${leadPts.assists}, ${leadPts.games} o)` : ''}</div>
-        </div>
-        <div class="kpi-card gold">
-          <div class="kpi-label">Eniten maaleja</div>
-          <div class="kpi-val">${leadGoals ? escapeHtml(leadGoals.name) : '–'}</div>
-          <div class="kpi-sub">${leadGoals ? `${leadGoals.goals} maalia (${leadGoals.games} o)` : ''}</div>
-        </div>
-        <div class="kpi-card gold">
-          <div class="kpi-label">Eniten syöttöjä</div>
-          <div class="kpi-val">${leadAssists ? escapeHtml(leadAssists.name) : '–'}</div>
-          <div class="kpi-sub">${leadAssists ? `${leadAssists.assists} syöttöä (${leadAssists.games} o)` : ''}</div>
-        </div>
-        <div class="kpi-card gold">
-          <div class="kpi-label">Eniten jäähyminuutteja</div>
-          <div class="kpi-val">${leadPim ? escapeHtml(leadPim.name) : '–'}</div>
-          <div class="kpi-sub">${leadPim ? `${leadPim.penaltyMinutes} min (${leadPim.games} o)` : ''}</div>
-        </div>
-        <div class="kpi-card gold">
-          <div class="kpi-label">Eniten torjuntoja (2019–27)</div>
-          <div class="kpi-val">${leadSaves ? escapeHtml(leadSaves.name) : '–'}</div>
-          <div class="kpi-sub">${leadSaves ? `${leadSaves.saves} torjuntaa (T% ${leadSaves.savePct} %)` : ''}</div>
-        </div>
+      <div class="box">
+        <h3>⏱️ Eräkohtainen tilasto &amp; Koti/Vieras</h3>
+        <div class="tw"><table class="t-num"><thead><tr><th>Erä</th><th>O</th><th>Maalit</th><th>ME</th><th>V</th><th>T</th><th>H</th><th>V%</th></tr></thead><tbody>${periodRows}</tbody></table></div>
+        <div class="tw" style="margin-top:8px"><table class="t-num"><thead><tr><th>Sijainti</th><th>O</th><th>V</th><th>T</th><th>H</th><th>V%</th><th>Maalit</th><th>ME</th></tr></thead><tbody>${homeAwayRows}</tbody></table></div>
       </div>
-      <div class="records-prose">
-        ${allTimeProse.map((s) => `<p>${escapeHtml(s)}</p>`).join('\n        ')}
+
+      <div class="box">
+        <h3>📅 Kuukausi- &amp; Viikonpäivätilasto</h3>
+        <div class="tw"><table class="t-num"><thead><tr><th>Kuukausi</th><th>O</th><th>V</th><th>T</th><th>H</th><th>V%</th><th>Maalit</th><th>M+/O</th></tr></thead><tbody>${monthRows}</tbody></table></div>
+        <div class="tw" style="margin-top:8px"><table class="t-num"><thead><tr><th>Viikonpäivä</th><th>O</th><th>V</th><th>T</th><th>H</th><th>V%</th><th>Maalit</th></tr></thead><tbody>${wdayRows}</tbody></table></div>
       </div>
-    </section>
 
-    <section class="card" id="maraton-pelaajat">
-      <h2>👑 Kaikkien aikojen kenttäpelaajat – Maratontaulukko (${escapeHtml(ct.firstSeason)}–${escapeHtml(ct.latestSeason)}, ${allTime.allTimeSkaters.length} pelaajaa)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th class="num">#</th><th>Pelaaja</th><th class="num" title="Kaudet">K</th><th class="num">Vuodet</th><th class="num" title="Ottelut">O</th><th class="num" title="Maalit">M</th><th class="num" title="Syötöt">S</th><th class="num" title="Pisteet">P</th><th class="num" title="Pisteet per ottelu">P/O</th><th class="num" title="Jäähyminuutit">RM</th><th class="num" title="Voittomaalit (2006–2025)">VM</th><th class="num" title="Hattutemput (2006–2025)">H</th><th>Paras kausi</th></tr></thead>
-          <tbody>${allTimeSkaterRows}</tbody>
-        </table>
+      <div class="box">
+        <h3>👨‍👩‍👦 Sukunimipörssi (väh. 2 pelaajaa)</h3>
+        <div class="tw"><table class="t-num"><thead><tr><th>Sukunimi</th><th>Hlö</th><th>Pelaajat</th><th>O</th><th>M</th><th>S</th><th>P</th></tr></thead><tbody>${familyRows}</tbody></table></div>
       </div>
-    </section>
+    </div>
 
-    <section class="card" id="maraton-maalivahdit">
-      <h2>🛡️ Kaikkien aikojen maalivahdit (${escapeHtml(ct.firstSeason)}–${escapeHtml(ct.latestSeason)}, ${allTime.allTimeGoalies.length} maalivahtia)</h2>
-      <p class="season-note" style="margin-top:0">Huom: Salibandyliitto alkoi tilastoida IV/III-divisioonan maalivahtien torjunnat ja päästetyt maalit kaudesta 2019–2020 alkaen. Torjuntaprosentti (T%) ja PM/O on laskettu ainoastaan tilastoiduilta otteluilta.</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th class="num">#</th><th>Maalivahti</th><th class="num">K</th><th class="num">Vuodet</th><th class="num" title="Pelatut MV-ottelut">PO</th><th class="num" title="Tilastoidut torjunnat">To</th><th class="num" title="Tilastoidut päästetyt maalit">PM</th><th class="num" title="Torjuntaprosentti">T%</th><th class="num" title="Päästetyt maalit per ottelu">PM/O</th><th class="num" title="Nollapelit">NP</th><th class="num" title="Syötöt">S</th><th class="num" title="Jäähyminuutit">RM</th></tr></thead>
-          <tbody>${allTimeGoalieRows}</tbody>
-        </table>
+    <div class="grid2">
+      <div class="box">
+        <h3>🚀 Suurimmat voitot kautta aikain</h3>
+        <div class="tw"><table><thead><tr><th>Pvm</th><th>Kausi</th><th>Ottelu</th><th>Tulos</th><th>Ero</th><th>Halli</th></tr></thead><tbody>${matchRecordRows(an.biggestWins)}</tbody></table></div>
       </div>
-    </section>
-
-    <section class="card" id="kausihistoria">
-      <h2>📜 SekTan kausihistoria – Kaikki ${ct.seasonsCount} kautta (${escapeHtml(ct.firstSeason)}–${escapeHtml(ct.latestSeason)})</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Kausi</th><th>Sarja / Lohko</th><th class="num">Sija</th><th class="num">O</th><th class="num">V</th><th class="num">T</th><th class="num">H</th><th class="num">Maalit</th><th class="num">ME</th><th class="num">P</th><th>Paras pistemies</th><th>Paras maalintekijä</th></tr></thead>
-          <tbody>${seasonsSummaryRows}</tbody>
-        </table>
+      <div class="box">
+        <h3>💥 Runsasmaalisimmat &amp; Suurimmat tappiot</h3>
+        <div class="tw"><table><thead><tr><th>Pvm</th><th>Kausi</th><th>Runsasmaalisimmat</th><th>Tulos</th><th>Ero</th><th>Halli</th></tr></thead><tbody>${matchRecordRows(an.highestScoring.slice(0, 4))}</tbody></table></div>
+        <div class="tw" style="margin-top:8px"><table><thead><tr><th>Pvm</th><th>Kausi</th><th>Suurimmat tappiot</th><th>Tulos</th><th>Ero</th><th>Halli</th></tr></thead><tbody>${matchRecordRows(an.biggestLosses.slice(0, 4))}</tbody></table></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="card" id="kaudet-arkisto">
-      <h2>📂 Kausikohtaiset sarjataulukot &amp; pelaajatilastot (${historicalSeasons.length} päättynyttä kautta)</h2>
-      <p class="season-note" style="margin-top:0">Klikkaa kautta avataksesi sarjataulukon ja täydellisen pistepörssin. Kaikki kausitaulukot ovat suoraan staattisessa HTML:ssä myös tekoälyhakujen (mm. Grok) luettavissa.</p>
-      ${historicalSeasonBlocks}
-    </section>
+  <section class="card" id="maraton-pelaajat">
+    <h2>👑 Kaikkien aikojen kenttäpelaajat – Maratontaulukko (${esc(ct.firstSeason.slice(0, 4))}–${esc(ct.latestSeason.slice(-4))}, ${allTime.allTimeSkaters.length} pelaajaa)</h2>
+    <div class="tw"><table class="t-mar"><thead><tr><th>#</th><th>Pelaaja</th><th>K</th><th>Vuodet</th><th>O</th><th>M</th><th>S</th><th>P</th><th>P/O</th><th>RM</th><th>VM</th><th>YV</th><th>H</th><th>Paras kausi</th></tr></thead><tbody>${allTimeSkaterRows}</tbody></table></div>
+  </section>
 
-    <footer>
-      <div>Lähteet: <a href="${escapeHtml(data.league.teamUrl)}" target="_blank" rel="noopener">Suomen Salibandyliitto – Tulospalvelu (2015–2027)</a> &amp; SekTan tilastoarkisto (2006–2025)</div>
-      <div>Staattinen JSON: <a href="sekta-sarja.json">sekta-sarja.json</a> · Päivitetty ${escapeHtml(data.updated.display)}</div>
-    </footer>
-  </main>
+  <section class="card" id="maraton-maalivahdit">
+    <h2>🛡️ Kaikkien aikojen maalivahdit (${esc(ct.firstSeason.slice(0, 4))}–${esc(ct.latestSeason.slice(-4))}, ${allTime.allTimeGoalies.length} maalivahtia)</h2>
+    <p class="sn" style="margin-top:0">Torjuntaprosentti (T%) ja PM/O on laskettu tilastoiduilta otteluilta (2019–2027).</p>
+    <div class="tw"><table class="t-mar"><thead><tr><th>#</th><th>Maalivahti</th><th>K</th><th>Vuodet</th><th>PO</th><th>To</th><th>PM</th><th>T%</th><th>PM/O</th><th>NP</th><th>S</th><th>RM</th></tr></thead><tbody>${allTimeGoalieRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="vastustajat">
+    <h2>⚔️ Kaikkien aikojen vastustajatilasto – Head-to-Head (${an.opponents.length} vastustajaa, 2006–2027)</h2>
+    <div class="tw"><table class="t-h2h"><thead><tr><th>#</th><th>Vastustaja</th><th>O</th><th>V</th><th>T</th><th>H</th><th>V%</th><th>Maalit</th><th>ME</th><th>Viimeisin</th></tr></thead><tbody>${oppRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="hallit">
+    <h2>🏟️ Kaikkien aikojen hallitilasto (${an.venues.length} pelipaikkaa, 2006–2027)</h2>
+    <div class="tw"><table class="t-h2h"><thead><tr><th>#</th><th>Halli / Pelipaikka</th><th>O</th><th>V</th><th>T</th><th>H</th><th>V%</th><th>Maalit</th><th>ME</th></tr></thead><tbody>${venueRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="merkkipaalut">
+    <h2>🎯 Seuran merkkipaalumaalit (1. – 1650. maali)</h2>
+    <div class="tw"><table><thead><tr><th>Maali</th><th>Kausi</th><th>Pvm</th><th>Ottelu</th><th>Tulos</th><th>Tekijä (syöttäjä)</th><th>Halli</th></tr></thead><tbody>${milestoneRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="kausihistoria">
+    <h2>📜 SekTan kausihistoria – Kaikki ${ct.seasonsCount} kautta (${esc(ct.firstSeason)}–${esc(ct.latestSeason)})</h2>
+    <div class="tw"><table class="t-sea"><thead><tr><th>Kausi</th><th>Sarja / Lohko</th><th>Sija</th><th>Rinki (+uudet)</th><th>O</th><th>V</th><th>T</th><th>H</th><th>V%</th><th>Maalit</th><th>ME</th><th>P</th><th>RM</th><th>Paras pistemies</th></tr></thead><tbody>${seasonsSummaryRows}</tbody></table></div>
+  </section>
+
+  <section class="card" id="kaudet-arkisto">
+    <h2>📂 Jokaisen kauden kaikki tilastot, sarjataulukot &amp; ottelut (${historicalSeasons.length} päättynyttä kautta)</h2>
+    <p class="sn" style="margin-top:0">Klikkaa kautta avataksesi kauden joukkuetilastot, debytantit, virallisen sarjataulukon, pelaajatilastot (O, M, S, P, RM, VM, YV, AV, H), maalivahdit ja jokaisen pelatun ottelun. Kaikki tiedot ovat suoraan staattisessa HTML:ssä myös Grokille.</p>
+    ${historicalSeasonBlocks}
+  </section>
+
+  <footer>
+    <div>Lähteet: <a href="${esc(data.league.teamUrl)}" target="_blank" rel="noopener">Suomen Salibandyliitto – Tulospalvelu (2015–2027)</a> &amp; SekTan tilastoarkisto (2006–2025) · Viikkopäivitys hakee vain kuluvan kauden.</div>
+    <div>Staattinen JSON: <a href="sekta-sarja.json">sekta-sarja.json</a> · Päivitetty ${esc(data.updated.display)}</div>
+  </footer>
+</main>
 </body>
 </html>
 `;
@@ -1202,16 +1528,8 @@ function buildLeagueStandingsJs(data) {
     : null;
 
   const standingsArray = data.standings.map((s) => ({
-    rank: s.rank,
-    team: s.team,
-    gamesPlayed: s.gamesPlayed,
-    wins: s.wins,
-    draws: s.draws,
-    losses: s.losses,
-    goals: s.goals,
-    goalDiff: s.goalDiff,
-    points: s.points,
-    ...(s.isSekta ? { isSekta: true } : {}),
+    rank: s.rank, team: s.team, gamesPlayed: s.gamesPlayed, wins: s.wins, draws: s.draws, losses: s.losses,
+    goals: s.goals, goalDiff: s.goalDiff, points: s.points, ...(s.isSekta ? { isSekta: true } : {}),
   }));
 
   return `// Automaattisesti päivitetty Tulospalvelusta (${data.updated.display})
@@ -1229,24 +1547,27 @@ export const sektaStanding = leagueStandings.find((t) => t.isSekta) || null;
 
 async function main() {
   const data = await fetchTulospalveluData();
-  const historicalSeasons = loadHistoricalArchive(data.league.season);
-  const allTime = computeAllTimeData(data, historicalSeasons);
+  const archive = loadHistoricalArchive(data.league.season);
+  const allTime = computeAllTimeData(data, archive);
 
   fs.mkdirSync(outDir, { recursive: true });
   const htmlPath = path.join(outDir, 'sekta-sarja.html');
   const jsonPath = path.join(outDir, 'sekta-sarja.json');
 
-  const html = buildStaticHtml(data, historicalSeasons, allTime);
+  const html = buildStaticHtml(data, archive.seasons, allTime);
   const fullJson = {
     ...data,
     allTime: {
       clubTotals: allTime.clubTotals,
       records: allTime.records,
+      clubs: allTime.clubs,
+      familyClans: allTime.familyClans,
       skaters: allTime.allTimeSkaters,
       goalies: allTime.allTimeGoalies,
       seasonsSummary: allTime.seasonsSummary,
+      analytics: allTime.analytics,
     },
-    historicalSeasons,
+    historicalSeasons: archive.seasons,
   };
 
   fs.writeFileSync(htmlPath, html, 'utf8');
@@ -1254,8 +1575,8 @@ async function main() {
 
   console.log(`[OK] Kirjoitettu staattinen HTML: ${htmlPath} (${(Buffer.byteLength(html) / 1024).toFixed(1)} kt)`);
   console.log(`[OK] Kirjoitettu JSON: ${jsonPath} (${(fs.statSync(jsonPath).size / 1024).toFixed(1)} kt)`);
-  console.log(`     Kuluva kausi (${data.league.season}): ${data.standings.length} joukkuetta | ${data.skaters.length} pelaajaa | ${data.goalies.length} MV`);
-  console.log(`     Kaikkien aikojen tilasto (${allTime.clubTotals.seasonsCount} kautta, ${allTime.clubTotals.firstSeason}–${allTime.clubTotals.latestSeason}): ${allTime.clubTotals.gamesPlayed} O | ${allTime.allTimeSkaters.length} kenttäpelaajaa | ${allTime.allTimeGoalies.length} maalivahtia`);
+  console.log(`     Kuluva kausi (${data.league.season}): ${data.standings.length} joukkuetta | ${data.skaters.length} pelaajaa | ${data.playedMatches.length} pelattua | ${data.upcomingMatches.length} tulevaa`);
+  console.log(`     Kaikkien aikojen arkisto (${allTime.clubTotals.seasonsCount} kautta): ${allTime.clubTotals.totalMatchesArchived} ottelua | ${allTime.clubTotals.totalUniquePeople} pelaajaa | ${allTime.clubTotals.uniqueOpponents} vastustajaa | ${allTime.clubTotals.uniqueVenues} hallia`);
 
   if (leagueJsPath) {
     fs.writeFileSync(leagueJsPath, buildLeagueStandingsJs(data), 'utf8');

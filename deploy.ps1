@@ -4,7 +4,7 @@ Write-Host "Aloitetaan paivitysten julkaisu osoitteeseen https://kokoonpano.web.
 
 # 1. Tallenna ja tyonna GitHubiin (main & gh-pages)
 git add .
-git commit -m "v86.0: SekTa 21 kauden (2006-2027) kaikkien aikojen tilastot, ennatykset & kausihistoria staattisella sivulla (Grok-yhteensopiva)"
+git commit -m "v87.0: SekTan kaikkien 21 kauden täydelliset joukkue-, ottelu-, vastustaja-, halli- ja erikoistilastot (Grok-yhteensopiva)"
 git push origin main
 git checkout gh-pages
 git merge main
