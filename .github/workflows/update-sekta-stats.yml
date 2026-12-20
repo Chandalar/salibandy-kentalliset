@@ -61,8 +61,19 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./
 
+      - name: Check Firebase deploy secret
+        id: check_firebase
+        env:
+          FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LINE_UP_A773B }}
+        run: |
+          if [ -n "$FB_SA" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy to Firebase Hosting (kokoonpano.web.app, jos salaisuus asetettu)
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LINE_UP_A773B != '' }}
+        if: steps.check_firebase.outputs.enabled == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
